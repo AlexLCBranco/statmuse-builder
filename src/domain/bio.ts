@@ -36,6 +36,8 @@ export interface Bio {
   espn?: string
   /** His page's name on CraftedNBA; missing: the site has no page for him (SM-5). */
   crafted?: string
+  /** His team now, as the NBA writes it ("SAC"), for the NBA.com team table (SM-8). */
+  team?: string
 }
 
 /**

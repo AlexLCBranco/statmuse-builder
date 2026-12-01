@@ -1,8 +1,8 @@
 import { isGameLog, isLeague, isLeaders } from './availability'
 import type { Bio } from './bio'
 import { TEAMS } from './options'
-import { effectiveStat, playerBoxTeam, subject, type QueryState } from './query'
-import { TEAM_TRICODES } from './rotations'
+import { effectivePeriod, effectiveStat, playerBoxTeam, subject, type QueryState } from './query'
+import { possessive, TEAM_TRICODES } from './rotations'
 
 /**
  * Links to other stats sites for the current selection (SM-5). Each site is
@@ -18,13 +18,15 @@ import { TEAM_TRICODES } from './rotations'
  *   20 of the league in every number at once.
  * - CraftedNBA: the shot chart and skill ratings (how well he shoots,
  *   passes, defends, compared with the league). StatMuse has neither.
+ * - NBA.com (SM-8): potential assists, from its passing table. StatMuse
+ *   does not know this number.
  *
  * Each link opens the same thing as the question where the site has it, or
  * the closest page. Every kind of link is checked on the live sites
  * (scripts/check-sites.mjs, and e2e/sites.spec.ts in live runs).
  */
 
-export type Site = 'rotations' | 'espn' | 'bbref' | 'crafted'
+export type Site = 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba'
 
 export interface SiteLink {
   site: Site
@@ -41,6 +43,7 @@ export interface SiteLink {
 const ESPN = 'https://www.espn.com'
 const BBREF = 'https://www.basketball-reference.com'
 const CRAFTED = 'https://craftednba.com'
+const NBA_PASSING = 'https://www.nba.com/stats/players/passing'
 
 /** ESPN writes six teams its own way in addresses. */
 const ESPN_CODES: Readonly<Record<string, string>> = { GSW: 'gs', NOP: 'no', NYK: 'ny', SAS: 'sa', UTA: 'utah', WAS: 'wsh' }
@@ -68,6 +71,82 @@ const ESPN_SORT: Readonly<Record<string, readonly [table: string, column: string
   minutes: ['general', 'avgMinutes'],
 }
 
+/** NBA.com's id for each team, read from the Team menu on its passing page (2026-12-01). */
+export const NBA_TEAM_IDS: Readonly<Record<string, string>> = {
+  ATL: '1610612737', BOS: '1610612738', BKN: '1610612751', CHA: '1610612766', CHI: '1610612741',
+  CLE: '1610612739', DAL: '1610612742', DEN: '1610612743', DET: '1610612765', GSW: '1610612744',
+  HOU: '1610612745', IND: '1610612754', LAC: '1610612746', LAL: '1610612747', MEM: '1610612763',
+  MIA: '1610612748', MIL: '1610612749', MIN: '1610612750', NOP: '1610612740', NYK: '1610612752',
+  OKC: '1610612760', ORL: '1610612753', PHI: '1610612755', PHX: '1610612756', POR: '1610612757',
+  SAC: '1610612758', SAS: '1610612759', TOR: '1610612761', UTA: '1610612762', WAS: '1610612764',
+}
+
+/** "2026-27" -> "2025-26". */
+export function previousSeason(season: string): string {
+  const start = Number(season.slice(0, 4)) - 1
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`
+}
+
+/**
+ * The playoffs the link shows: this season's from April 15 of the year it
+ * ends (they start about then), else last season's, so the table is not
+ * empty. `today` is "YYYY-MM-DD".
+ */
+export function playoffSeason(season: string, today: string): string {
+  return today >= `${seasonEndYear(season)}-04-15` ? season : previousSeason(season)
+}
+
+/** What the question asks that NBA.com's address has no place for, in plain words. */
+function nbaLeftOut(query: QueryState): string[] {
+  const out: string[] = []
+  if (query.quarter) out.push(query.quarter.replace(/^in /, ''))
+  if (!isLeaders(query) && query.vsPlayer.trim()) out.push(`games against ${query.vsPlayer.trim()}`)
+  if (!isLeaders(query) && query.without.trim()) out.push(`games without ${query.without.trim()}`)
+  if (query.rest) out.push('back-to-backs')
+  if (effectivePeriod(query) === 'career') out.push('a whole career')
+  return out
+}
+
+/**
+ * NBA.com's passing table (SM-8) with every filter of the question that its
+ * address understands (each one checked on the live page, 2026-12-01): the
+ * team, last N games, the opponent, home or away, wins or losses, last
+ * season and the playoffs. It has no filter for one player, so a player
+ * gets his team's table. Game by game asks for totals (NBA.com has no list
+ * of games); otherwise the page's own per-game numbers.
+ */
+export function nbaPassingUrl(query: QueryState, teamTricode: string | null, season: string, today: string): string {
+  const params: [string, string][] = []
+  const teamId = teamTricode ? NBA_TEAM_IDS[teamTricode] : undefined
+  if (teamId) params.push(['TeamID', teamId])
+  if (isGameLog(query)) params.push(['PerMode', 'Totals'])
+  const period = effectivePeriod(query)
+  const lastN = /^last (\d+) games$/.exec(period)?.[1]
+  if (lastN) params.push(['LastNGames', lastN])
+  if (period === 'last season') params.push(['Season', previousSeason(season)])
+  if (period === 'in the playoffs') params.push(['Season', playoffSeason(season, today)], ['SeasonType', 'Playoffs'])
+  const opponent = query.opponent ? NBA_TEAM_IDS[TEAM_TRICODES[query.opponent] ?? ''] : undefined
+  if (opponent) params.push(['OpponentTeamID', opponent])
+  if (query.court === 'at home') params.push(['Location', 'Home'])
+  if (query.court === 'on the road') params.push(['Location', 'Road'])
+  if (query.result === 'in wins') params.push(['Outcome', 'W'])
+  if (query.result === 'in losses') params.push(['Outcome', 'L'])
+  return params.length ? `${NBA_PASSING}?${new URLSearchParams(params).toString()}` : NBA_PASSING
+}
+
+const POTENTIAL = 'A potential assist is a pass to a teammate who shoots right away, made or missed.'
+
+/** The NBA.com button: whose table opens, what a potential assist is, and what it can't show. */
+function nbaLink(query: QueryState, href: string | null, whose: string, find?: string): SiteLink {
+  const leftOut = nbaLeftOut(query)
+  const tip = [
+    `NBA.com: how ${whose} players pass, with potential assists. ${POTENTIAL}`,
+    find,
+    leftOut.length ? `NBA.com can't pick ${leftOut.join(', ')}, so it shows all games for that.` : undefined,
+  ]
+  return { site: 'nba', name: 'NBA.com', what: 'Potential assists', href, tip: tip.filter(Boolean).join(' ') }
+}
+
 /** The league's players sorted by a stat, most first. An unknown stat sorts by points. */
 export function espnLeagueUrl(stat: string): string {
   const [table, column] = ESPN_SORT[stat] ?? ESPN_SORT.points!
@@ -92,7 +171,12 @@ export interface SitePlayer {
  * team, or a player each get the pages that fit; a player's ESPN link is
  * his splits (Averages) or his game log (Game by game).
  */
-export function siteLinks(query: QueryState, player: SitePlayer, season: string): SiteLink[] {
+export function siteLinks(
+  query: QueryState,
+  player: SitePlayer,
+  season: string,
+  today: string = new Date().toISOString().slice(0, 10),
+): SiteLink[] {
   const who = subject(query)
   if (!who) return []
   const year = seasonEndYear(season)
@@ -113,6 +197,7 @@ export function siteLinks(query: QueryState, player: SitePlayer, season: string)
         href: `${BBREF}/leagues/NBA_${year}_leaders.html`,
         tip: 'Basketball-Reference: the top 20 of the league in every number, all on one page.',
       },
+      nbaLink(query, nbaPassingUrl(query, null, season, today), "the league's"),
     ]
   }
 
@@ -135,6 +220,7 @@ export function siteLinks(query: QueryState, player: SitePlayer, season: string)
         href: `${BBREF}/teams/${bbrefTeamCode(tricode)}/${year}.html`,
         tip: `Basketball-Reference: the ${team} season on one page: the roster, the results and every player's numbers.`,
       },
+      nbaLink(query, nbaPassingUrl(query, tricode, season, today), `the ${team}`),
     ]
   }
 
@@ -187,6 +273,17 @@ export function siteLinks(query: QueryState, player: SitePlayer, season: string)
           ? `CraftedNBA: where ${name} shoots from, and how good he is at shooting, passing and defending next to the rest of the league.`
           : `CraftedNBA has no page for ${name} yet.`,
     })
+    // His team's table: NBA.com has no page for one player. Not a link until his record says which team.
+    const teamCode = player.bio?.team
+    const teamName = teamCode ? Object.keys(TEAM_TRICODES).find((t) => TEAM_TRICODES[t] === teamCode) : undefined
+    links.push(
+      nbaLink(
+        query,
+        teamCode && NBA_TEAM_IDS[teamCode] ? nbaPassingUrl(query, teamCode, season, today) : null,
+        teamName ? `the ${teamName}` : `${possessive(name)} team's`,
+        `Find ${name} on the list.`,
+      ),
+    )
   }
   return links
 }

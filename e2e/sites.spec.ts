@@ -15,7 +15,7 @@ test.beforeEach(async ({ context, page }) => {
 
 const playerBox = (page: Page) => page.getByRole('combobox', { name: 'Player', exact: true })
 const sites = (page: Page) => page.getByRole('group', { name: 'Other sites', exact: true })
-const site = (page: Page, name: 'rotations' | 'espn' | 'bbref' | 'crafted') => page.getByTestId(`site-${name}`)
+const site = (page: Page, name: 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba') => page.getByTestId(`site-${name}`)
 
 test.describe('at 1280x800', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
@@ -25,15 +25,15 @@ test.describe('at 1280x800', () => {
     await expect(sites(page)).toHaveCount(0)
 
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'ESPNHome, away, wins↗', 'Basketball-ReferenceWhole career↗', 'CraftedNBAShot chart↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'ESPNHome, away, wins↗', 'Basketball-ReferenceWhole career↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/splits/_/id/5104157')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Victor+Wembanyama')
     await expect(site(page, 'crafted')).toHaveAttribute('href', 'https://craftednba.com/players/victor-wembanyama')
-    for (const name of ['espn', 'bbref', 'crafted'] as const) {
+    for (const name of ['espn', 'bbref', 'crafted', 'nba'] as const) {
       await expect(site(page, name)).toHaveAttribute('target', '_blank')
       await expect(site(page, name)).toHaveAttribute('rel', 'noopener noreferrer')
       // The hover says what opens and why, starting with the site's name.
-      expect(await site(page, name).getAttribute('title')).toMatch(/^(ESPN|Basketball-Reference|CraftedNBA): .{30,}/)
+      expect(await site(page, name).getAttribute('title')).toMatch(/^(ESPN|Basketball-Reference|CraftedNBA|NBA.com): .{30,}/)
     }
 
     await page.getByRole('group', { name: 'How', exact: true }).getByRole('button', { name: 'Game by game' }).click()
@@ -67,7 +67,7 @@ test.describe('at 1280x800', () => {
   test('a team and the league: the team pages, and the league table sorted by the chosen stat', async ({ page }) => {
     // A team in the Player box.
     await playerBox(page).fill('warriors')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/team/stats/_/name/gs')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/teams/GSW/2027.html')
 
@@ -82,11 +82,29 @@ test.describe('at 1280x800', () => {
 
     // The league: sorted by the stat chip.
     await page.goto('/?mode=leaders&team=NBA&stat=blocks')
-    await expect(sites(page).getByRole('link')).toHaveText(['ESPNWhole league↗', 'Basketball-ReferenceLeague leaders↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['ESPNWhole league↗', 'Basketball-ReferenceLeague leaders↗', 'NBA.comPotential assists↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/stats/player/_/table/defensive/sort/avgBlocks/dir/desc')
     await page.getByRole('group', { name: 'Stat', exact: true }).getByRole('button', { name: 'Assists', exact: true }).click()
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/stats/player/_/table/offensive/sort/avgAssists/dir/desc')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/leagues/NBA_2027_leaders.html')
+  })
+
+  test('NBA.com potential assists: the team passing table, with the filters NBA.com understands', { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill('Domantas Sabonis')
+    const nba = site(page, 'nba')
+    await expect(nba).toHaveText('NBA.comPotential assists↗')
+    await expect(nba).toHaveAttribute('href', 'https://www.nba.com/stats/players/passing?TeamID=1610612758')
+    await expect(nba).toHaveAttribute('title', /^NBA.com: how the Kings players pass, with potential assists. A potential assist is a pass to a teammate who shoots right away, made or missed. Find Domantas Sabonis on the list.$/)
+
+    // Game by game asks for totals; home and wins go along.
+    await page.goto('/?player=Domantas+Sabonis&view=gamelog&court=at+home&result=in+wins')
+    await expect(nba).toHaveAttribute('href', 'https://www.nba.com/stats/players/passing?TeamID=1610612758&PerMode=Totals&Location=Home&Outcome=W')
+
+    // A team and the league.
+    await page.goto('/?mode=leaders&team=Celtics')
+    await expect(nba).toHaveAttribute('href', 'https://www.nba.com/stats/players/passing?TeamID=1610612738')
+    await page.goto('/?mode=leaders&team=NBA')
+    await expect(nba).toHaveAttribute('href', 'https://www.nba.com/stats/players/passing')
   })
 
   test('a link with a player: the buttons are there from the first paint and nothing jumps', async ({ page }) => {

@@ -8,6 +8,11 @@
 // pages, both searches, and CraftedNBA. (Every roster player's CraftedNBA
 // page is checked one by one in scripts/sync-bios.mjs.)
 //
+// Not checked here: NBA.com (SM-8). It answers scripts with 403 "Access
+// Denied", even in real Chrome, so its passing-table filters were checked by
+// hand in a normal browser on 2026-12-01 (see nbaPassingUrl in sites.ts), and
+// e2e/sites.spec.ts checks the addresses the buttons get.
+//
 // Basketball-Reference allows about 20 pages a minute, so its checks wait
 // between pages; the whole run takes about three minutes.
 import { chromium } from '@playwright/test'

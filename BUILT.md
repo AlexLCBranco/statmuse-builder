@@ -4,6 +4,12 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-01
+- SM-8 — Potential assists link (NBA.com passing) (v0.25.0)
+  A new "NBA.com · Potential assists" button under "Other sites" opens NBA.com's passing table for the player's team (or the team, or the league), with the filters it understands.
+### Internal
+- Player list and bios re-synced from ESPN (531 players); bios now hold each player's team
+
 ## 2026-11-24
 - SM-7 — Hoop Rotations link moves to the "Other sites" row, first and highlighted (v0.24.0)
   The rotations link is now the first button under "Other sites", with "Hoop Rotations" in orange; it is gone from the row of Copy / Clear buttons.

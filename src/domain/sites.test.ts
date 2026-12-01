@@ -5,12 +5,23 @@ import { BIOS } from './data/bios'
 import { STAT_OPTIONS, TEAMS } from './options'
 import { DEFAULT_QUERY, type QueryState } from './query'
 import { TEAM_TRICODES } from './rotations'
-import { bbrefTeamCode, espnLeagueUrl, espnTeamCode, seasonEndYear, siteLinks, type SitePlayer } from './sites'
+import {
+  bbrefTeamCode,
+  espnLeagueUrl,
+  espnTeamCode,
+  NBA_TEAM_IDS,
+  nbaPassingUrl,
+  playoffSeason,
+  previousSeason,
+  seasonEndYear,
+  siteLinks,
+  type SitePlayer,
+} from './sites'
 
 const q = (changes: Partial<QueryState>): QueryState => ({ ...DEFAULT_QUERY, ...changes })
 const SEASON = '2026-27'
 const NOBODY: SitePlayer = { name: null, bio: null }
-const LEBRON: Bio = { espn: '1966', crafted: 'lebron-james' }
+const LEBRON: Bio = { espn: '1966', crafted: 'lebron-james', team: 'LAL' }
 const hrefs = (query: QueryState, player: SitePlayer = NOBODY) =>
   siteLinks(query, player, SEASON).map((link) => `${link.name} · ${link.what} -> ${link.href}`)
 
@@ -25,6 +36,7 @@ describe('siteLinks', () => {
       'ESPN · Home, away, wins -> https://www.espn.com/nba/player/splits/_/id/1966',
       'Basketball-Reference · Whole career -> https://www.basketball-reference.com/search/search.fcgi?search=LeBron+James',
       'CraftedNBA · Shot chart -> https://craftednba.com/players/lebron-james',
+      'NBA.com · Potential assists -> https://www.nba.com/stats/players/passing?TeamID=1610612747&Outcome=W',
     ])
   })
 
@@ -36,9 +48,11 @@ describe('siteLinks', () => {
 
   it('while his record loads: the same three buttons, ESPN as a search, CraftedNBA not yet a link', () => {
     const links = siteLinks(q({ player: 'LeBron James' }), { name: 'LeBron James', bio: null }, SEASON)
-    expect(links.map((l) => l.site)).toEqual(['espn', 'bbref', 'crafted'])
+    expect(links.map((l) => l.site)).toEqual(['espn', 'bbref', 'crafted', 'nba'])
     expect(links[0]!.href).toBe('https://www.espn.com/search/_/q/LeBron%20James')
     expect(links[2]!.href).toBeNull()
+    expect(links[3]!.href).toBeNull()
+    expect(links[3]!.tip).toContain("LeBron James' team's")
   })
 
   it('a roster player CraftedNBA has no page for: the button says so and goes nowhere', () => {
@@ -59,6 +73,7 @@ describe('siteLinks', () => {
     const celtics = [
       'ESPN · Whole team -> https://www.espn.com/nba/team/stats/_/name/bos',
       'Basketball-Reference · Team season -> https://www.basketball-reference.com/teams/BOS/2027.html',
+      'NBA.com · Potential assists -> https://www.nba.com/stats/players/passing?TeamID=1610612738',
     ]
     expect(hrefs(q({ mode: 'leaders', team: 'Celtics' }))).toEqual(celtics)
     expect(hrefs(q({ player: 'celtics' }))).toEqual(celtics)
@@ -70,6 +85,7 @@ describe('siteLinks', () => {
     expect(hrefs(q({ mode: 'leaders', team: 'NBA', stat: 'assists' }))).toEqual([
       'ESPN · Whole league -> https://www.espn.com/nba/stats/player/_/table/offensive/sort/avgAssists/dir/desc',
       'Basketball-Reference · League leaders -> https://www.basketball-reference.com/leagues/NBA_2027_leaders.html',
+      'NBA.com · Potential assists -> https://www.nba.com/stats/players/passing',
     ])
     // "All stats" is not a leaders stat: leaders mode falls back to points.
     expect(hrefs(q({ mode: 'leaders', team: 'NBA', stat: 'stats' }))[0]).toContain('/sort/avgPoints/')
@@ -84,7 +100,7 @@ describe('siteLinks', () => {
     ]
     for (const link of all) {
       expect(link.name && link.what && link.tip.startsWith(link.name)).toBeTruthy()
-      expect(link.href).toMatch(/^https:\/\/(www\.espn\.com|www\.basketball-reference\.com|craftednba\.com)\//)
+      expect(link.href).toMatch(/^https:\/\/(www\.espn\.com|www\.basketball-reference\.com|craftednba\.com|www\.nba\.com)\//)
     }
   })
 })
@@ -94,7 +110,7 @@ describe('addresses', () => {
     expect(['GSW', 'NOP', 'NYK', 'SAS', 'UTA', 'WAS', 'BOS'].map(espnTeamCode)).toEqual(['gs', 'no', 'ny', 'sa', 'utah', 'wsh', 'bos'])
     expect(['BKN', 'CHA', 'PHX', 'BOS'].map(bbrefTeamCode)).toEqual(['BRK', 'CHO', 'PHO', 'BOS'])
     // Every team gets both.
-    for (const team of TEAMS) expect(siteLinks(q({ mode: 'leaders', team }), NOBODY, SEASON), team).toHaveLength(2)
+    for (const team of TEAMS) expect(siteLinks(q({ mode: 'leaders', team }), NOBODY, SEASON), team).toHaveLength(3)
     expect(Object.keys(TEAM_TRICODES)).toHaveLength(30)
   })
 
@@ -117,11 +133,61 @@ describe('addresses', () => {
   })
 })
 
+describe('NBA.com potential assists (SM-8)', () => {
+  const TODAY = '2026-12-01'
+  const url = (changes: Partial<QueryState>, team: string | null = 'SAC', today = TODAY) =>
+    nbaPassingUrl(q({ player: 'Domantas Sabonis', ...changes }), team, SEASON, today).replace('https://www.nba.com/stats/players/passing', '')
+
+  it('a player: his team table; the league: the plain page', () => {
+    expect(url({})).toBe('?TeamID=1610612758')
+    expect(url({}, null)).toBe('')
+  })
+
+  it('passes on every filter NBA.com understands', () => {
+    expect(url({ view: 'gamelog' })).toBe('?TeamID=1610612758&PerMode=Totals')
+    expect(url({ period: 'last 10 games' })).toBe('?TeamID=1610612758&LastNGames=10')
+    expect(url({ period: 'this season', lastN: '7' })).toBe('?TeamID=1610612758&LastNGames=7')
+    expect(url({ period: 'last season' })).toBe('?TeamID=1610612758&Season=2025-26')
+    expect(url({ opponent: 'Lakers' })).toBe('?TeamID=1610612758&OpponentTeamID=1610612747')
+    expect(url({ court: 'at home', result: 'in wins' })).toBe('?TeamID=1610612758&Location=Home&Outcome=W')
+    expect(url({ court: 'on the road', result: 'in losses' })).toBe('?TeamID=1610612758&Location=Road&Outcome=L')
+  })
+
+  it('the playoffs: last season\'s until this season\'s start in mid-April', () => {
+    expect(url({ period: 'in the playoffs' })).toBe('?TeamID=1610612758&Season=2025-26&SeasonType=Playoffs')
+    expect(url({ period: 'in the playoffs' }, 'SAC', '2027-05-02')).toBe('?TeamID=1610612758&Season=2026-27&SeasonType=Playoffs')
+    expect(playoffSeason('2026-27', '2027-04-14')).toBe('2025-26')
+    expect(playoffSeason('2026-27', '2027-04-15')).toBe('2026-27')
+    expect(previousSeason('2000-01')).toBe('1999-00')
+  })
+
+  it('leaves out what NBA.com cannot pick, and says so in the hover', () => {
+    const query = { quarter: 'in the 4th quarter', rest: 'on the second night of a back to back', without: 'Zach LaVine', vsPlayer: 'LeBron James', period: 'career' }
+    expect(url(query)).toBe('?TeamID=1610612758')
+    const link = siteLinks(q({ player: 'Domantas Sabonis', ...query }), { name: 'Domantas Sabonis', bio: { espn: '1', team: 'SAC' } }, SEASON, TODAY).at(-1)!
+    expect(link.tip).toBe(
+      'NBA.com: how the Kings players pass, with potential assists. A potential assist is a pass to a teammate who shoots right away, made or missed. ' +
+        "Find Domantas Sabonis on the list. NBA.com can't pick the 4th quarter, games against LeBron James, games without Zach LaVine, back-to-backs, a whole career, so it shows all games for that.",
+    )
+  })
+
+  it('a player not on a roster gets no NBA.com button', () => {
+    expect(siteLinks(q({ player: 'Michael Jordan' }), NOBODY, SEASON).map((l) => l.site)).not.toContain('nba')
+  })
+
+  it('has an id for every team', () => {
+    expect(Object.keys(NBA_TEAM_IDS).sort()).toEqual(Object.values(TEAM_TRICODES).sort())
+    expect(new Set(Object.values(NBA_TEAM_IDS)).size).toBe(30)
+  })
+})
+
 describe('the synced data', () => {
   it('has an ESPN id for every roster player, and a CraftedNBA page for nearly all', () => {
     const bios = Object.values(BIOS)
     expect(bios.every((bio) => /^\d+$/.test(bio.espn ?? ''))).toBe(true)
     expect(bios.filter((bio) => bio.crafted).length / bios.length).toBeGreaterThan(0.9)
     for (const bio of bios) if (bio.crafted) expect(bio.crafted).toMatch(/^[a-z0-9.'-]+$/)
+    // Every player's team, as NBA.com knows it (SM-8).
+    for (const bio of bios) expect(NBA_TEAM_IDS[bio.team ?? '']).toBeDefined()
   })
 })
