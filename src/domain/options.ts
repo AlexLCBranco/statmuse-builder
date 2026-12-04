@@ -83,6 +83,11 @@ export const VIEW_OPTIONS: readonly Option[] = [
     label: 'Career highs',
     tip: 'Their one best game ever. Pick a time (like Last season) to get the best game in that time.',
   },
+  {
+    value: 'season',
+    label: 'Season highs',
+    tip: 'Their one best game this season. Pick Last season to see last year.',
+  },
 ]
 
 /** Team nicknames as StatMuse understands them ("vs Lakers"), A to Z. */

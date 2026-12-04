@@ -1380,3 +1380,30 @@ test('Career highs asks for the best game ever, for a player or a team', { tag: 
   await expect(chip(page, 'Stat', 'All stats')).toBeVisible()
   await expect(question(page)).toHaveText('Lakers rebounds on the road last season')
 })
+
+test('Season highs asks for the best game this season or last season', { tag: '@live' }, async ({ page }) => {
+  await playerBox(page).fill('Stephen Curry')
+  await chip(page, 'How', 'Season highs').click()
+  await expect(chip(page, 'How', 'Season highs')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/view=season/)
+  await expect(question(page)).toHaveText('Stephen Curry most points in a game this season')
+  // Only the two seasons, This season picked, no "last N games" box.
+  await expect(group(page, 'Period').getByRole('button')).toHaveText(['This season', 'Last season'])
+  await expect(chip(page, 'Period', 'This season')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('spinbutton', { name: 'Last N games' })).toHaveCount(0)
+  await expect(resetButton(page, 'Period')).toHaveCount(0)
+
+  await chip(page, 'Stat', '3PM').click()
+  await chip(page, 'Result', 'Wins').click()
+  await chip(page, 'Period', 'Last season').click()
+  await expect(question(page)).toHaveText('Stephen Curry most three pointers made in a game in wins last season')
+  expect(await ask(page)).toBe(`${ASK}stephen-curry-most-three-pointers-made-in-a-game-in-wins-last-season`)
+
+  // Career highs keeps the stat; the period "Last season" still applies there.
+  await chip(page, 'How', 'Career highs').click()
+  await expect(question(page)).toHaveText('Stephen Curry most three pointers made in a game in wins last season')
+  // A period Season highs can't use falls back to This season.
+  await chip(page, 'Period', 'Career').click()
+  await chip(page, 'How', 'Season highs').click()
+  await expect(question(page)).toHaveText('Stephen Curry most three pointers made in a game in wins this season')
+})

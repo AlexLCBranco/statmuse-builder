@@ -81,3 +81,10 @@ describe('best game in the address', () => {
     expect(searchToQuery('?view=best&player=LeBron+James&stat=points')).toEqual(best)
   })
 })
+
+describe('season highs in the address', () => {
+  it('round-trips view=season', () => {
+    const season = q({ view: 'season', player: 'Lakers', period: 'last season' })
+    expect(searchToQuery(queryToSearch(season))).toEqual(season)
+  })
+})

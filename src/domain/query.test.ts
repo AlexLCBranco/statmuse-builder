@@ -592,3 +592,43 @@ describe('best game (career high)', () => {
     expect(buildQuestion(leaders({ view: 'best' }))).toBe('Celtics points leaders')
   })
 })
+
+describe('season highs', () => {
+  /** A season-high query. */
+  const season = (overrides: Partial<QueryState>): QueryState => q({ player: 'LeBron James', view: 'season', ...overrides })
+
+  it('asks for the best game this season (checked on StatMuse 2026-12-04)', () => {
+    expect(buildQuestion(season({}))).toBe('LeBron James most points in a game this season')
+    expect(buildQuestion(season({ player: 'Lakers' }))).toBe('Lakers most points in a game this season')
+  })
+
+  it('can be last season instead', () => {
+    expect(buildQuestion(season({ stat: 'three pointers made', result: 'in wins', period: 'last season' }))).toBe(
+      'LeBron James most three pointers made in a game in wins last season',
+    )
+  })
+
+  it('always has a season: other periods and "last N games" fall back to this season', () => {
+    expect(buildQuestion(season({ period: 'career' }))).toBe('LeBron James most points in a game this season')
+    expect(buildQuestion(season({ period: 'last 5 games' }))).toBe('LeBron James most points in a game this season')
+    expect(buildQuestion(season({ lastN: '7' }))).toBe('LeBron James most points in a game this season')
+  })
+
+  it('this season is the default, so it needs no reset button', () => {
+    expect(isRowDefault(season({}), 'period')).toBe(true)
+    expect(isRowDefault(season({ period: 'last season' }), 'period')).toBe(false)
+    expect(buildQuestion(resetRow(season({ period: 'last season' }), 'period'))).toBe('LeBron James most points in a game this season')
+  })
+
+  it('keeps the other period for when you switch back', () => {
+    expect(buildQuestion(q({ player: 'LeBron James', view: 'best', period: 'career' }))).toBe('LeBron James most points in a game career')
+  })
+
+  it('takes the other filters, in the usual order', () => {
+    expect(buildQuestion(season({ stat: 'rebounds', court: 'on the road' }))).toBe('LeBron James most rebounds in a game on the road this season')
+  })
+
+  it('only applies in player mode', () => {
+    expect(buildQuestion(leaders({ view: 'season' }))).toBe('Celtics points leaders')
+  })
+})

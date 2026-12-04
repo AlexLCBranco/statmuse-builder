@@ -1,16 +1,16 @@
-import { isBestGame, isGameLog, isLeaders, offersFilter, offersLastN, periodOptions, statOptions, type FilterKey } from './availability'
+import { defaultPeriod, isBestGame, isGameLog, isLeaders, offersFilter, offersLastN, periodOptions, statOptions, type FilterKey } from './availability'
 import { MAX_LAST_N } from './options'
 import { exactTeam } from './teamSearch'
 
 export type Mode = 'player' | 'leaders'
-export type View = 'averages' | 'gamelog' | 'best'
+export type View = 'averages' | 'gamelog' | 'best' | 'season'
 
-export const VIEWS: readonly View[] = ['averages', 'gamelog', 'best']
+export const VIEWS: readonly View[] = ['averages', 'gamelog', 'best', 'season']
 
 /**
  * Everything the user has chosen. `mode` picks the kind of question: one
  * player's numbers, or a ranked list of a team's leaders. `view` (player mode
- * only) picks averages, one row per game, or the one best game. Each mode keeps its own subject:
+ * only) picks averages, one row per game, or the one best game (career or season high). Each mode keeps its own subject:
  * `player` is free text, `team` is a nickname from TEAMS or LEAGUE.
  *
  * Each filter holds the exact question words from `options.ts` ('' = no
@@ -76,7 +76,7 @@ export function effectiveStat(query: QueryState): string {
  */
 export function effectivePeriod(query: QueryState): string {
   if (query.lastN && offersLastN(query)) return `last ${query.lastN} games`
-  return periodOptions(query).some((o) => o.value === query.period) ? query.period : ''
+  return periodOptions(query).some((o) => o.value === query.period) ? query.period : defaultPeriod(query)
 }
 
 /**
@@ -153,7 +153,7 @@ export interface QuestionPart {
  * The stat part of the question. Game by game: "game log" for "All stats",
  * "points game log" for one stat. Leaders: "points leaders". Best game:
  * "most points in a game" (StatMuse reads it as a career high, or the best
- * game in the chosen period).
+ * game in the chosen period; a season high always has a season).
  */
 function statWords(query: QueryState, stat: string): string {
   if (isLeaders(query)) return `${stat} leaders`
@@ -202,7 +202,7 @@ export function tooManyFilters(query: QueryState): boolean {
 /** Whether a filter row shows its default, so it needs no reset button. */
 export function isRowDefault(query: QueryState, key: FilterKey): boolean {
   if (key === 'stat') return effectiveStat(query) === defaultStat(query)
-  if (key === 'period') return effectivePeriod(query) === ''
+  if (key === 'period') return effectivePeriod(query) === defaultPeriod(query)
   return query[key].trim() === ''
 }
 

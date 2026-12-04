@@ -75,3 +75,16 @@ describe('best game stats', () => {
     expect(labels(statOptions(best))).toEqual(labels(STAT_OPTIONS).filter((l) => l !== 'All stats'))
   })
 })
+
+describe('season highs', () => {
+  const season: QueryState = { ...DEFAULT_QUERY, view: 'season' }
+
+  it('offers only This season and Last season, and no "last N games" box', () => {
+    expect(labels(periodOptions(season))).toEqual(['This season', 'Last season'])
+    expect(offersLastN(season)).toBe(false)
+  })
+
+  it('needs one stat, like career highs', () => {
+    expect(labels(statOptions(season))).not.toContain('All stats')
+  })
+})

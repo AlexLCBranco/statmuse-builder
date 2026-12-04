@@ -224,6 +224,7 @@ const PHONE_PAGES: [name: string, url: string][] = [
   ['Player, empty', '/'],
   ['Player, game by game', '/?view=gamelog&player=Shai+Gilgeous-Alexander&stat=points'],
   ['Player, best game', '/?view=best&player=Shai+Gilgeous-Alexander&stat=points'],
+  ['Player, season highs', '/?view=season&player=Shai+Gilgeous-Alexander&stat=points'],
   ['Team leaders', '/?mode=leaders&team=Trail+Blazers&stat=assists'],
   ['League leaders', '/?mode=leaders&team=NBA'],
 ]
@@ -368,12 +369,12 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
 
 // ---- Career highs on a phone ----
 
-test('Career highs: the three How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {
+test('Career highs: the four How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {
   await playerBox(page).fill('Lakers')
   await chip(page, 'How', 'Career highs').tap()
   await expect(chip(page, 'How', 'Career highs')).toHaveAttribute('aria-pressed', 'true')
   // Side by side, all inside the 390px width, text not cut off.
-  for (const name of ['Averages', 'Game by game', 'Career highs']) {
+  for (const name of ['Averages', 'Game by game', 'Career highs', 'Season highs']) {
     const button = chip(page, 'How', name)
     const box = (await button.boundingBox())!
     expect(box.x, name).toBeGreaterThanOrEqual(0)
@@ -383,4 +384,13 @@ test('Career highs: the three How choices fit at 390px and a tap builds the care
   await chip(page, 'Period', 'Last season').tap()
   await expect(page.getByTestId('question')).toHaveText('Lakers most points in a game last season')
   await expectFits(page, testInfo, 'best-game')
+})
+
+test('Season highs on a phone: a tap builds the best game this season', async ({ page }, testInfo) => {
+  await playerBox(page).fill('Celtics')
+  await chip(page, 'How', 'Season highs').tap()
+  await chip(page, 'Stat', 'Assists').tap()
+  await chip(page, 'Court', 'Home').tap()
+  await expect(page.getByTestId('question')).toHaveText('Celtics most assists in a game at home this season')
+  await expectFits(page, testInfo, 'season-highs')
 })

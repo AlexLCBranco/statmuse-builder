@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-03, v0.26.1_
+_Last updated: 2026-12-04, v0.27.0_
 
 ## What it is
 
@@ -69,8 +69,13 @@ Layers: `app -> features -> lib -> domain -> styles`
 - `reference/statmuse-builder.html` — the original single-file build this was
   ported from.
 
-## What works now (v0.26.1)
+## What works now (v0.27.0)
 
+- **Season highs** (v0.27.0): a fourth How choice. "LeBron James most
+  points in a game this season"; Period offers only This season (the
+  default) and Last season, no "last N games". Other periods stay saved and
+  come back in the other views. `isSeasonHigh` and `defaultPeriod` in
+  `domain/availability.ts`. On a phone the four How choices are a 2 x 2 grid.
 - **Career highs** (v0.26.0; named "Best game" until v0.26.1, the owner
   found "Career highs" clearer): a third How choice beside
   Averages and Game by game. "LeBron James most points in a game" is his
@@ -223,7 +228,10 @@ Layers: `app -> features -> lib -> domain -> styles`
     career high, or the best game in the chosen period ("last season" gives
     a season high). Works for a team in the Player box ("Lakers most points
     in a game"). Every filter; every stat but "All stats" (Points is the
-    default). On a phone the three How choices share the width
+    default)
+  - Player / Season highs (v0.27.0, view `season`): "LeBron James most
+    points in a game this season" (or last season). Period offers only
+    those two. On a phone the four How choices sit in two rows of two
   - Team leaders: "Celtics points leaders in the 4th quarter in wins last 10
     games" (a ranked list). The first row is a team box, with "League (NBA)"
     first for league-wide leaders. No "All stats", Turnovers, Vs player or
@@ -325,6 +333,19 @@ Layers: `app -> features -> lib -> domain -> styles`
 
 Rule: a chip or filter is only offered in a mode where a real StatMuse page
 answered that phrasing correctly. The rules live in `domain/availability.ts`.
+
+### Checked 2026-12-04 (Season highs)
+
+Fetched; answer sentence only. Each answered one game in the right season.
+
+| Question | Result |
+|---|---|
+| LeBron James most points in a game this season | answered: 25 vs Heat, 11/25/2026 (2026-27) |
+| LeBron James season high points | the same game (not used: "most ... in a game" takes filters) |
+| Lakers most points in a game this season | answered: 138 vs Heat, 11/2/2026 |
+| Jayson Tatum most rebounds in a game on the road this season | answered: 10 at Golden State, 11/22/2026 |
+| Stephen Curry most three pointers made in a game in wins last season | answered: 9 at San Antonio, 11/14/2025 (a win) |
+| Celtics most assists in a game at home this season | answered: 34 vs Dallas, 11/15/2026 |
 
 ### Checked 2026-12-03 (Best game: career highs)
 

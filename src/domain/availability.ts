@@ -19,12 +19,19 @@ export const isGameLog = (query: Pick<Context, 'mode' | 'view'>): boolean =>
   query.mode === 'player' && query.view === 'gamelog'
 
 /**
- * Best game (player mode only): the one game with the most of a stat, a
- * career high ("LeBron James most points in a game"). Checked on StatMuse
- * 2026-12-03 for players and teams, with every filter.
+ * Career highs and season highs (player mode only): the one game with the
+ * most of a stat ("LeBron James most points in a game"). Checked on
+ * StatMuse 2026-12-03/04 for players and teams, with every filter.
  */
 export const isBestGame = (query: Pick<Context, 'mode' | 'view'>): boolean =>
-  query.mode === 'player' && query.view === 'best'
+  query.mode === 'player' && (query.view === 'best' || query.view === 'season')
+
+/** Season highs: a best game inside one season, this one or the last. */
+export const isSeasonHigh = (query: Pick<Context, 'mode' | 'view'>): boolean =>
+  query.mode === 'player' && query.view === 'season'
+
+/** The periods a season high offers. "This season" is its default. */
+const SEASONS: readonly string[] = ['this season', 'last season']
 
 export const isLeague = (query: Context): boolean => isLeaders(query) && query.team === LEAGUE
 
@@ -52,6 +59,7 @@ export function statOptions(query: Context): readonly Option[] {
 const LAST_GAMES = /^last \d+ games$/
 
 export function periodOptions(query: Context): readonly Option[] {
+  if (isSeasonHigh(query)) return PERIOD_OPTIONS.filter((o) => SEASONS.includes(o.value))
   // League-wide, StatMuse reads "last 10 games" as each player's own last
   // 10 games, all-time (the answer was Kobe Bryant), so it is not offered.
   if (isLeague(query)) return PERIOD_OPTIONS.filter((o) => !LAST_GAMES.test(o.value))
@@ -60,5 +68,10 @@ export function periodOptions(query: Context): readonly Option[] {
 
 /** Whether the custom "last N games" box is offered. */
 export function offersLastN(query: Context): boolean {
-  return !isLeague(query)
+  return !isLeague(query) && !isSeasonHigh(query)
+}
+
+/** The period used when none is picked: a season high needs a season. */
+export function defaultPeriod(query: Context): string {
+  return isSeasonHigh(query) ? 'this season' : ''
 }

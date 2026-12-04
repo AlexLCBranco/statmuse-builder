@@ -334,13 +334,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Three views fill the width in equal parts, so they fit a 390px phone. */
+  /* Four views don't fit one line on a 390px phone: two rows of two. */
   .how .switch {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 
   .how .switchOption {
-    flex: 1 1 0;
     padding: 0 var(--space-2);
   }
 

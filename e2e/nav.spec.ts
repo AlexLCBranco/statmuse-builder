@@ -21,6 +21,7 @@ const MAIN: [name: string, url: string][] = [
   ['Player, averages', '/?player=LeBron+James&stat=points&period=last+10+games'],
   ['Player, game by game', '/?view=gamelog&player=LeBron+James'],
   ['Player, best game', '/?view=best&player=LeBron+James&stat=assists'],
+  ['Player, season highs', '/?view=season&player=LeBron+James&stat=rebounds'],
   ['Team leaders', '/?mode=leaders&team=Celtics&stat=assists'],
   ['League leaders', '/?mode=leaders&team=NBA&stat=points'],
   ['Player, every filter', BUSIEST],
