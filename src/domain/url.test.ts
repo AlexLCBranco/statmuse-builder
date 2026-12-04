@@ -73,3 +73,11 @@ describe('searchToQuery', () => {
     for (const screen of screens) expect(searchToQuery(queryToSearch(screen, start), start)).toEqual(screen)
   })
 })
+
+describe('best game in the address', () => {
+  it('round-trips view=best', () => {
+    const best = q({ view: 'best', player: 'LeBron James', stat: 'points' })
+    expect(queryToSearch(best)).toBe('?view=best&player=LeBron+James&stat=points')
+    expect(searchToQuery('?view=best&player=LeBron+James&stat=points')).toEqual(best)
+  })
+})

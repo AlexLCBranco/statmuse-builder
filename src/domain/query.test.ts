@@ -555,3 +555,40 @@ describe('a team in the Player box', () => {
     )
   })
 })
+
+describe('best game (career high)', () => {
+  /** A best-game query. */
+  const best = (overrides: Partial<QueryState>): QueryState => q({ player: 'LeBron James', view: 'best', ...overrides })
+
+  it('asks for the one game with the most of a stat (checked on StatMuse 2026-12-03)', () => {
+    expect(buildQuestion(best({ stat: 'points' }))).toBe('LeBron James most points in a game')
+    expect(buildQuestion(best({ stat: 'rebounds', quarter: 'in the 4th quarter' }))).toBe(
+      'LeBron James most rebounds in a game in the 4th quarter',
+    )
+  })
+
+  it('works for a team in the Player box', () => {
+    expect(buildQuestion(best({ player: 'Lakers', stat: 'points', period: 'last season' }))).toBe(
+      'Lakers most points in a game last season',
+    )
+  })
+
+  it('needs one stat: "All stats" becomes points', () => {
+    expect(buildQuestion(best({ stat: 'stats' }))).toBe('LeBron James most points in a game')
+    expect(isRowDefault(best({ stat: 'stats' }), 'stat')).toBe(true)
+    expect(resetRow(best({ stat: 'assists' }), 'stat').stat).toBe('points')
+  })
+
+  it('keeps "All stats" for when you switch back to averages', () => {
+    expect(buildQuestion(q({ player: 'LeBron James', stat: 'stats' }))).toBe('LeBron James stats')
+  })
+
+  it('takes every filter, in the usual order', () => {
+    const all = { stat: 'points', court: 'on the road', opponent: 'Warriors', without: 'Anthony Davis', result: 'in wins', period: 'career' }
+    expect(buildQuestion(best(all))).toBe('LeBron James most points in a game on the road vs Warriors without Anthony Davis in wins career')
+  })
+
+  it('only applies in player mode', () => {
+    expect(buildQuestion(leaders({ view: 'best' }))).toBe('Celtics points leaders')
+  })
+})

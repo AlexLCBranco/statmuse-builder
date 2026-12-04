@@ -18,6 +18,14 @@ export const isLeaders = (query: Pick<Context, 'mode'>): boolean => query.mode =
 export const isGameLog = (query: Pick<Context, 'mode' | 'view'>): boolean =>
   query.mode === 'player' && query.view === 'gamelog'
 
+/**
+ * Best game (player mode only): the one game with the most of a stat, a
+ * career high ("LeBron James most points in a game"). Checked on StatMuse
+ * 2026-12-03 for players and teams, with every filter.
+ */
+export const isBestGame = (query: Pick<Context, 'mode' | 'view'>): boolean =>
+  query.mode === 'player' && query.view === 'best'
+
 export const isLeague = (query: Context): boolean => isLeaders(query) && query.team === LEAGUE
 
 /** Leaders questions have no single player to match up or sit out. */
@@ -35,7 +43,10 @@ export function offersFilter(query: Context, key: FilterKey): boolean {
 const NOT_LEADER_STATS: readonly string[] = ['stats', 'turnovers']
 
 export function statOptions(query: Context): readonly Option[] {
-  return isLeaders(query) ? STAT_OPTIONS.filter((o) => !NOT_LEADER_STATS.includes(o.value)) : STAT_OPTIONS
+  if (isLeaders(query)) return STAT_OPTIONS.filter((o) => !NOT_LEADER_STATS.includes(o.value))
+  // "Most stats in a game" is not a question: a best game needs one stat.
+  if (isBestGame(query)) return STAT_OPTIONS.filter((o) => o.value !== 'stats')
+  return STAT_OPTIONS
 }
 
 const LAST_GAMES = /^last \d+ games$/

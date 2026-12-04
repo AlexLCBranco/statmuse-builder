@@ -1,14 +1,16 @@
-import { isGameLog, isLeaders, offersFilter, offersLastN, periodOptions, statOptions, type FilterKey } from './availability'
+import { isBestGame, isGameLog, isLeaders, offersFilter, offersLastN, periodOptions, statOptions, type FilterKey } from './availability'
 import { MAX_LAST_N } from './options'
 import { exactTeam } from './teamSearch'
 
 export type Mode = 'player' | 'leaders'
-export type View = 'averages' | 'gamelog'
+export type View = 'averages' | 'gamelog' | 'best'
+
+export const VIEWS: readonly View[] = ['averages', 'gamelog', 'best']
 
 /**
  * Everything the user has chosen. `mode` picks the kind of question: one
  * player's numbers, or a ranked list of a team's leaders. `view` (player mode
- * only) picks averages or one row per game. Each mode keeps its own subject:
+ * only) picks averages, one row per game, or the one best game. Each mode keeps its own subject:
  * `player` is free text, `team` is a nickname from TEAMS or LEAGUE.
  *
  * Each filter holds the exact question words from `options.ts` ('' = no
@@ -58,9 +60,9 @@ export const DEFAULT_QUERY: QueryState = {
   result: '',
 }
 
-/** The stat a mode starts on: a leaders question needs one specific stat. */
-export function defaultStat(query: Pick<QueryState, 'mode'>): string {
-  return isLeaders(query) ? 'points' : 'stats'
+/** The stat a mode starts on: leaders and best game need one specific stat. */
+export function defaultStat(query: Pick<QueryState, 'mode' | 'view'>): string {
+  return isLeaders(query) || isBestGame(query) ? 'points' : 'stats'
 }
 
 /** The stat that goes into the question: the chosen one, if this mode offers it. */
@@ -149,10 +151,13 @@ export interface QuestionPart {
 
 /**
  * The stat part of the question. Game by game: "game log" for "All stats",
- * "points game log" for one stat. Leaders: "points leaders".
+ * "points game log" for one stat. Leaders: "points leaders". Best game:
+ * "most points in a game" (StatMuse reads it as a career high, or the best
+ * game in the chosen period).
  */
 function statWords(query: QueryState, stat: string): string {
   if (isLeaders(query)) return `${stat} leaders`
+  if (isBestGame(query)) return `most ${stat} in a game`
   if (isGameLog(query)) return stat === defaultStat(query) ? 'game log' : `${stat} game log`
   return stat
 }

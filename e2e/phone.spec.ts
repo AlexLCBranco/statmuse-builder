@@ -223,6 +223,7 @@ test('a question built by tapping gives the same StatMuse link as on desktop', {
 const PHONE_PAGES: [name: string, url: string][] = [
   ['Player, empty', '/'],
   ['Player, game by game', '/?view=gamelog&player=Shai+Gilgeous-Alexander&stat=points'],
+  ['Player, best game', '/?view=best&player=Shai+Gilgeous-Alexander&stat=points'],
   ['Team leaders', '/?mode=leaders&team=Trail+Blazers&stat=assists'],
   ['League leaders', '/?mode=leaders&team=NBA'],
 ]
@@ -363,4 +364,23 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   await page.getByRole('listbox', { name: 'Leader teams' }).getByRole('option', { name: 'Trail Blazers' }).tap()
   await expect(sites.getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
   await expectFits(page, testInfo, 'other-sites-team')
+})
+
+// ---- Best game (career high) on a phone ----
+
+test('Best game: the three How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {
+  await playerBox(page).fill('Lakers')
+  await chip(page, 'How', 'Best game').tap()
+  await expect(chip(page, 'How', 'Best game')).toHaveAttribute('aria-pressed', 'true')
+  // Side by side, all inside the 390px width, text not cut off.
+  for (const name of ['Averages', 'Game by game', 'Best game']) {
+    const button = chip(page, 'How', name)
+    const box = (await button.boundingBox())!
+    expect(box.x, name).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width, name).toBeLessThanOrEqual(390)
+    expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth), name).toBe(true)
+  }
+  await chip(page, 'Period', 'Last season').tap()
+  await expect(page.getByTestId('question')).toHaveText('Lakers most points in a game last season')
+  await expectFits(page, testInfo, 'best-game')
 })

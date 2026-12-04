@@ -1,4 +1,4 @@
-import { DEFAULT_QUERY, type Mode, type QueryState } from './query'
+import { DEFAULT_QUERY, VIEWS, type Mode, type QueryState, type View } from './query'
 
 /** A question the user sent to StatMuse, with the choices that built it. */
 export interface RecentSearch {
@@ -119,7 +119,7 @@ export function parseQuery(saved: unknown): QueryState {
     if (key === 'mode') {
       if (value === 'player' || value === 'leaders') merged.mode = value
     } else if (key === 'view') {
-      if (value === 'averages' || value === 'gamelog') merged.view = value
+      if ((VIEWS as readonly string[]).includes(value)) merged.view = value as View
     } else {
       merged[key] = value
     }

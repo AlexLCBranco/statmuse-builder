@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-03
+- Best game: career highs for players and teams (v0.26.0)
+  A third "How" choice, "Best game", asks StatMuse for the one game with the most of a stat ("LeBron James most points in a game"); add a period for a season high, and it works for a team typed in the Player box.
+
 ## 2026-12-01
 - SM-8 — Potential assists link (NBA.com passing) (v0.25.0)
   A new "NBA.com · Potential assists" button under "Other sites" opens NBA.com's passing table for the player's team (or the team, or the league), with the filters it understands.

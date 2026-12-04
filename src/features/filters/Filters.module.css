@@ -334,6 +334,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Three views fill the width in equal parts, so they fit a 390px phone. */
+  .how .switch {
+    display: flex;
+  }
+
+  .how .switchOption {
+    flex: 1 1 0;
+    padding: 0 var(--space-2);
+  }
+
   .rowLabel {
     grid-column: 1 / -1;
     min-height: 0;

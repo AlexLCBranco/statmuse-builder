@@ -78,6 +78,11 @@ export const MODE_OPTIONS: readonly Option[] = [
 export const VIEW_OPTIONS: readonly Option[] = [
   { value: 'averages', label: 'Averages', tip: 'The usual numbers per game' },
   { value: 'gamelog', label: 'Game by game', tip: 'One line for each game' },
+  {
+    value: 'best',
+    label: 'Best game',
+    tip: 'Their one best game: a career high. Pick a time (like Last season) to get the best game in that time.',
+  },
 ]
 
 /** Team nicknames as StatMuse understands them ("vs Lakers"), A to Z. */

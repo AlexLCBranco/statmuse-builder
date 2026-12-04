@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-01, v0.25.0_
+_Last updated: 2026-12-03, v0.26.0_
 
 ## What it is
 
@@ -69,8 +69,13 @@ Layers: `app -> features -> lib -> domain -> styles`
 - `reference/statmuse-builder.html` — the original single-file build this was
   ported from.
 
-## What works now (v0.23.1)
+## What works now (v0.26.0)
 
+- **Best game: career highs** (v0.26.0): a third How choice beside
+  Averages and Game by game. "LeBron James most points in a game" is his
+  career high; a period makes it a season high; a team in the Player box
+  gets the team's best game. `isBestGame` in `domain/availability.ts`, the
+  words in `statWords` (`domain/query.ts`).
 - **Tests name a missing site file** (v0.23.1, tests only): every e2e test
   fails with a plain message when the site does not serve one of its built
   files (`e2e/test.ts`, `watchAssets`). Found 2026-11-20: seconds after a
@@ -213,6 +218,11 @@ Layers: `app -> features -> lib -> domain -> styles`
     row per game on StatMuse). Offers exactly what Averages offers (v0.12.0):
     every stat, filter and period. "All stats" is a plain "game log"; one
     stat goes in front ("LeBron James points game log last 5 games")
+  - Player / Best game (v0.26.0): "LeBron James most points in a game" — a
+    career high, or the best game in the chosen period ("last season" gives
+    a season high). Works for a team in the Player box ("Lakers most points
+    in a game"). Every filter; every stat but "All stats" (Points is the
+    default). On a phone the three How choices share the width
   - Team leaders: "Celtics points leaders in the 4th quarter in wins last 10
     games" (a ranked list). The first row is a team box, with "League (NBA)"
     first for league-wide leaders. No "All stats", Turnovers, Vs player or
@@ -314,6 +324,27 @@ Layers: `app -> features -> lib -> domain -> styles`
 
 Rule: a chip or filter is only offered in a mode where a real StatMuse page
 answered that phrasing correctly. The rules live in `domain/availability.ts`.
+
+### Checked 2026-12-03 (Best game: career highs)
+
+Fetched. Every page answered with one game (or one quarter / half) and
+applied every filter.
+
+| Question | Result |
+|---|---|
+| LeBron James most points in a game | answered: 61 vs Charlotte, 3/3/2014 (all-time) |
+| LeBron James career high points | the same game (not used: "most ... in a game" takes filters) |
+| LeBron James most points in a game career | the same game |
+| LeBron James most points in a game last season | answered: 36 at the Clippers, 12/20/2025 (2025-26) |
+| LeBron James most points in a game vs Warriors in wins | answered: 56, 3/5/2022 |
+| LeBron James most rebounds in a game in the 4th quarter | answered: 9 in a 4th quarter, 12/23/2009 |
+| LeBron James most three pointers made in a game in the playoffs | answered: 7, 4/30/2006 |
+| LeBron James most points in a game last 10 games | answered: best of his last 10 (25, 11/25/2026) |
+| LeBron James most points in a game without Anthony Davis on the road | answered: 57 at Washington, 11/3/2017 |
+| Lakers most points in a game | answered: 162 vs Golden State, 3/19/1972 (franchise all-time) |
+| Lakers most points in a game last season | answered: 143 at Utah, 12/18/2025 |
+| Lakers most points in a game career | the franchise all-time game again |
+| Lakers most assists in a game in the 1st half at home | answered: 22 in a home 1st half (tied 4 times) |
 
 ### Checked 2026-11-18 (back-to-backs, SM-3 step 1)
 

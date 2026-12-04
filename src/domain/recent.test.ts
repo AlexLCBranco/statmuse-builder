@@ -7,6 +7,7 @@ import {
   canPin,
   MAX_PINNED,
   MAX_RECENT,
+  parseQuery,
   parseRecent,
   pin,
   recentPlayers,
@@ -222,5 +223,11 @@ describe('parseRecent', () => {
     const many = Array.from({ length: 20 }, (_, i) => entry(`q${i}`))
     expect(parseRecent(many)).toHaveLength(MAX_RECENT)
     expect(parseRecent(many, 3)).toHaveLength(3)
+  })
+})
+
+describe('parseQuery and best game', () => {
+  it('keeps a saved best-game view', () => {
+    expect(parseQuery({ view: 'best', player: 'Lakers' })).toMatchObject({ view: 'best', player: 'Lakers' })
   })
 })

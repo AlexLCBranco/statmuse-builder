@@ -68,3 +68,10 @@ describe('what each mode offers', () => {
     expect(offered({ ...leaders, view: 'gamelog' })).toEqual(offered(leaders))
   })
 })
+
+describe('best game stats', () => {
+  it('offers every stat but "All stats" (a best game needs one stat)', () => {
+    const best: QueryState = { ...DEFAULT_QUERY, view: 'best' }
+    expect(labels(statOptions(best))).toEqual(labels(STAT_OPTIONS).filter((l) => l !== 'All stats'))
+  })
+})

@@ -1351,3 +1351,32 @@ test('shows its version in the bottom-right corner and serves /version.json', { 
   // The live site must not cache it (vercel.json); the local preview server sets no such header.
   if (process.env.BASE_URL) expect(response.headers()['cache-control']).toContain('no-cache')
 })
+
+// ---- Best game: career highs for players and teams ----
+
+test('Best game asks for a career high, for a player or a team', { tag: '@live' }, async ({ page }) => {
+  await playerBox(page).fill('LeBron James')
+  await chip(page, 'How', 'Best game').click()
+  await expect(chip(page, 'How', 'Best game')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/view=best/)
+  // One stat is needed: "All stats" is not offered, Points is picked.
+  await expect(chip(page, 'Stat', 'All stats')).toHaveCount(0)
+  await expect(chip(page, 'Stat', 'Points')).toHaveAttribute('aria-pressed', 'true')
+  await expect(question(page)).toHaveText('LeBron James most points in a game')
+  expect(await ask(page)).toBe(`${ASK}lebron-james-most-points-in-a-game`)
+
+  // Filters still work: a season high on the road.
+  await chip(page, 'Stat', 'Rebounds').click()
+  await chip(page, 'Court', 'Away').click()
+  await chip(page, 'Period', 'Last season').click()
+  await expect(question(page)).toHaveText('LeBron James most rebounds in a game on the road last season')
+
+  // A team in the Player box: the team's best game.
+  await playerBox(page).fill('Lakers')
+  await expect(question(page)).toHaveText('Lakers most rebounds in a game on the road last season')
+
+  // Back to Averages: "All stats" is back, the stat chosen stays.
+  await chip(page, 'How', 'Averages').click()
+  await expect(chip(page, 'Stat', 'All stats')).toBeVisible()
+  await expect(question(page)).toHaveText('Lakers rebounds on the road last season')
+})

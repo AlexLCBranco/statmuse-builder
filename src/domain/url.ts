@@ -9,7 +9,7 @@ import {
   TEAMS,
   type Option,
 } from './options'
-import { DEFAULT_QUERY, parseLastN, type QueryState } from './query'
+import { DEFAULT_QUERY, parseLastN, VIEWS, type QueryState } from './query'
 
 /**
  * The whole screen in the address bar (SM-6): every choice is a `?name=value`
@@ -47,7 +47,7 @@ const values = (options: readonly Option[]): readonly string[] => options.map((o
 /** The values each field accepts from an address; a field not listed is free text. */
 const ALLOWED: Partial<Record<keyof QueryState, readonly string[]>> = {
   mode: ['player', 'leaders'],
-  view: ['averages', 'gamelog'],
+  view: VIEWS,
   team: [LEAGUE, ...TEAMS],
   stat: values(STAT_OPTIONS),
   quarter: values(QUARTER_OPTIONS),
