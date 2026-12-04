@@ -1352,12 +1352,12 @@ test('shows its version in the bottom-right corner and serves /version.json', { 
   if (process.env.BASE_URL) expect(response.headers()['cache-control']).toContain('no-cache')
 })
 
-// ---- Best game: career highs for players and teams ----
+// ---- Career highs for players and teams ----
 
-test('Best game asks for a career high, for a player or a team', { tag: '@live' }, async ({ page }) => {
+test('Career highs asks for the best game ever, for a player or a team', { tag: '@live' }, async ({ page }) => {
   await playerBox(page).fill('LeBron James')
-  await chip(page, 'How', 'Best game').click()
-  await expect(chip(page, 'How', 'Best game')).toHaveAttribute('aria-pressed', 'true')
+  await chip(page, 'How', 'Career highs').click()
+  await expect(chip(page, 'How', 'Career highs')).toHaveAttribute('aria-pressed', 'true')
   await expect(page).toHaveURL(/view=best/)
   // One stat is needed: "All stats" is not offered, Points is picked.
   await expect(chip(page, 'Stat', 'All stats')).toHaveCount(0)

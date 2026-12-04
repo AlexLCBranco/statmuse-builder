@@ -80,8 +80,8 @@ export const VIEW_OPTIONS: readonly Option[] = [
   { value: 'gamelog', label: 'Game by game', tip: 'One line for each game' },
   {
     value: 'best',
-    label: 'Best game',
-    tip: 'Their one best game: a career high. Pick a time (like Last season) to get the best game in that time.',
+    label: 'Career highs',
+    tip: 'Their one best game ever. Pick a time (like Last season) to get the best game in that time.',
   },
 ]
 

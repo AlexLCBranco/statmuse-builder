@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-03
+- The "Best game" choice is now called "Career highs" (v0.26.1)
+  Same questions as before; only the button's name changed.
 - Best game: career highs for players and teams (v0.26.0)
   A third "How" choice, "Best game", asks StatMuse for the one game with the most of a stat ("LeBron James most points in a game"); add a period for a season high, and it works for a team typed in the Player box.
 

@@ -366,14 +366,14 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   await expectFits(page, testInfo, 'other-sites-team')
 })
 
-// ---- Best game (career high) on a phone ----
+// ---- Career highs on a phone ----
 
-test('Best game: the three How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {
+test('Career highs: the three How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {
   await playerBox(page).fill('Lakers')
-  await chip(page, 'How', 'Best game').tap()
-  await expect(chip(page, 'How', 'Best game')).toHaveAttribute('aria-pressed', 'true')
+  await chip(page, 'How', 'Career highs').tap()
+  await expect(chip(page, 'How', 'Career highs')).toHaveAttribute('aria-pressed', 'true')
   // Side by side, all inside the 390px width, text not cut off.
-  for (const name of ['Averages', 'Game by game', 'Best game']) {
+  for (const name of ['Averages', 'Game by game', 'Career highs']) {
     const button = chip(page, 'How', name)
     const box = (await button.boundingBox())!
     expect(box.x, name).toBeGreaterThanOrEqual(0)

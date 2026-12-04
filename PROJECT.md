@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-03, v0.26.0_
+_Last updated: 2026-12-03, v0.26.1_
 
 ## What it is
 
@@ -69,9 +69,10 @@ Layers: `app -> features -> lib -> domain -> styles`
 - `reference/statmuse-builder.html` — the original single-file build this was
   ported from.
 
-## What works now (v0.26.0)
+## What works now (v0.26.1)
 
-- **Best game: career highs** (v0.26.0): a third How choice beside
+- **Career highs** (v0.26.0; named "Best game" until v0.26.1, the owner
+  found "Career highs" clearer): a third How choice beside
   Averages and Game by game. "LeBron James most points in a game" is his
   career high; a period makes it a season high; a team in the Player box
   gets the team's best game. `isBestGame` in `domain/availability.ts`, the
@@ -218,7 +219,7 @@ Layers: `app -> features -> lib -> domain -> styles`
     row per game on StatMuse). Offers exactly what Averages offers (v0.12.0):
     every stat, filter and period. "All stats" is a plain "game log"; one
     stat goes in front ("LeBron James points game log last 5 games")
-  - Player / Best game (v0.26.0): "LeBron James most points in a game" — a
+  - Player / Career highs (v0.26.0, view `best`): "LeBron James most points in a game" — a
     career high, or the best game in the chosen period ("last season" gives
     a season high). Works for a team in the Player box ("Lakers most points
     in a game"). Every filter; every stat but "All stats" (Points is the
