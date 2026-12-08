@@ -3,6 +3,6 @@
 Planned work only, nothing built. Shipped items move to `BUILT.md` (rules: CLAUDE.md, "Feature backlog, built list and ideas").
 Specs are written here from Claude chat. Item IDs are SM-1, SM-2, ... (never reused; SM is this repo's prefix, unique across the owner's repos).
 Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude Code session builds one batch, top batch first (rules: CLAUDE.md, "Batches").
-Dropped, never built, IDs not to be reused: SM-9 (2026-12-07, owner found the Team leaders switch and said it is fine as it is).
+Dropped, never built, IDs not to be reused: SM-9 (2026-12-07, owner found the Team leaders switch and said it is fine as it is), SM-2 (the number was skipped on 2026-11-18 and was never an item).
 
 ## Ready
