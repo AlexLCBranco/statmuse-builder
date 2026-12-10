@@ -25,7 +25,9 @@ const chip = (page: Page, groupName: string, name: string) => group(page, groupN
 const playerBox = (page: Page) => page.getByRole('combobox', { name: 'Player', exact: true })
 const playerList = (page: Page) => page.getByRole('listbox', { name: 'Players and teams', exact: true })
 const teamsList = (page: Page) => page.getByRole('listbox', { name: 'Teams', exact: true })
-const askLink = (page: Page) => page.getByRole('link', { name: /Ask StatMuse/ })
+/** The question card's Ask (the phone's Ask bar has one too, SM-13). */
+const askLink = (page: Page) => page.getByRole('region', { name: 'Your question' }).getByRole('link', { name: /Ask StatMuse/ })
+const askBar = (page: Page) => page.getByTestId('ask-bar')
 const recent = (page: Page) => page.getByTestId('recent')
 
 const entry = (i: number) => ({
@@ -146,8 +148,62 @@ test('the back-to-back preset works with a tap', async ({ page }) => {
   await expect(page.getByTestId('question')).toHaveText('LeBron James stats on the second night of a back to back')
 })
 
-test('Ask StatMuse is on the first screen', async ({ page }) => {
-  await expect(askLink(page)).toBeInViewport({ ratio: 1 })
+// ---- SM-13: filters first, Ask always at the bottom ----
+
+test('SM-13: the Player box comes first and the Ask bar stays on screen', { tag: '@live' }, async ({ page }, testInfo) => {
+  // The empty builder: nothing to ask, no bar; the Player box is on the first screen.
+  await expect(playerBox(page)).toBeInViewport({ ratio: 1 })
+  await expect(askBar(page)).toHaveCount(0)
+
+  await playerBox(page).fill('LeBron James')
+  // The keyboard is up while the box has the focus: no bar.
+  await expect(askBar(page)).toHaveCount(0)
+  await playerBox(page).blur()
+  await expect(askBar(page)).toBeVisible()
+  await expect(playerBox(page)).toBeInViewport({ ratio: 1 })
+  // The card is under the filters.
+  const card = (await page.getByRole('region', { name: 'Your question' }).boundingBox())!
+  const lastFilter = page.getByTestId('filter-row').last()
+  expect(card.y).toBeGreaterThan((await lastFilter.boundingBox())!.y)
+
+  // Down at the last filter: the bar's Ask is on screen, same link as the card's, and the filter is not under the bar.
+  await lastFilter.scrollIntoViewIfNeeded()
+  const barAsk = askBar(page).getByRole('link', { name: /Ask StatMuse/ })
+  await expect(barAsk).toBeInViewport({ ratio: 1 })
+  expect(await barAsk.getAttribute('href')).toBe(await askLink(page).getAttribute('href'))
+  await expect(askBar(page)).toContainText('LeBron James stats')
+  const bar = (await askBar(page).boundingBox())!
+  const filter = (await lastFilter.boundingBox())!
+  expect(filter.y + filter.height).toBeLessThanOrEqual(bar.y + 0.5)
+  // The bar sits on the bottom edge; the version label is above it, not on it.
+  expect(Math.round(bar.y + bar.height)).toBe(844)
+  const badge = (await page.getByTestId('site-version').boundingBox())!
+  expect(badge.y + badge.height).toBeLessThanOrEqual(bar.y + 0.5)
+  await expectFits(page, testInfo, 'ask-bar')
+
+  // A long question is cut to one line.
+  await chip(page, 'Quarter', '2nd half').tap()
+  await chip(page, 'Court', 'Away').tap()
+  await chip(page, 'Result', 'Losses').tap()
+  const text = askBar(page).locator('p')
+  expect(await text.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+  expect((await text.boundingBox())!.height).toBeLessThan(30)
+
+  // Ask from the bar opens StatMuse and saves to Recent, like the card's.
+  const popup = page.waitForEvent('popup')
+  await barAsk.tap()
+  expect((await popup).url()).toBe(await askLink(page).getAttribute('href'))
+  await expect(recent(page).getByRole('link')).toHaveCount(1)
+})
+
+test('SM-13: the bar hides while typing in the Last N box too', async ({ page }) => {
+  await playerBox(page).fill('LeBron James')
+  await playerBox(page).blur()
+  await expect(askBar(page)).toBeVisible()
+  await page.getByRole('spinbutton', { name: 'Last N games' }).tap()
+  await expect(askBar(page)).toHaveCount(0)
+  await page.getByText('Your question').tap()
+  await expect(askBar(page)).toBeVisible()
 })
 
 test('tooltips with information open on tap and close on a tap outside', async ({ page }) => {

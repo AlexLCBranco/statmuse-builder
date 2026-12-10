@@ -1,0 +1,23 @@
+import { expect, test, type Page } from './test.js'
+
+/**
+ * Batch C (SM-13 to SM-16) changes only the phone layout. These run in the
+ * desktop project (1280px wide) and check the desktop page did not change.
+ * The phone side is in phone.spec.ts.
+ */
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/?player=LeBron+James')
+  await page.evaluate(() => document.fonts.ready)
+})
+
+const card = (page: Page) => page.getByRole('region', { name: 'Your question' })
+
+test('SM-13: desktop has no Ask bar and keeps the question card above the filters', async ({ page }) => {
+  await expect(page.getByTestId('question')).toHaveText('LeBron James stats')
+  await expect(page.getByTestId('ask-bar')).toHaveCount(0)
+  const cardTop = (await card(page).boundingBox())!.y
+  const playerTop = (await page.getByRole('combobox', { name: 'Player', exact: true }).boundingBox())!.y
+  expect(cardTop).toBeLessThan(playerTop)
+})

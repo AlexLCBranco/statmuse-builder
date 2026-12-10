@@ -99,5 +99,9 @@
   /* Header changes fade briefly instead of snapping. */
   --duration-nav: 0.12s;
   --z-header: 8;
+
+  /* ---- The Ask bar at the bottom of a phone screen (SM-13) ---- */
+  /* Without the phone's own bottom inset: the bar adds that itself. */
+  --ask-bar-h: calc(var(--input-h) + 2 * var(--space-2) + 1px);
 }
 

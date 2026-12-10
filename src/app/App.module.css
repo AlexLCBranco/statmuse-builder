@@ -9,6 +9,11 @@
   flex-direction: column;
 }
 
+/* SM-13: the phone's Ask bar is showing; the version label sits above it. */
+.withBar {
+  --version-bottom: calc(var(--ask-bar-h) + env(safe-area-inset-bottom, 0px) + var(--space-1));
+}
+
 /* Everything under the header. */
 .body {
   flex: 1;

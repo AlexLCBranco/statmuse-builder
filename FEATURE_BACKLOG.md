@@ -22,22 +22,6 @@ Blocked: waits for gauntlet GT-35
 - Works at 390 px and 1280 px.
 **Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
 
-### SM-13 — Phone: filters first, Ask always at the bottom
-**In short:** On a phone the Player box and the filters come first, and a slim bar stuck to the bottom always shows your question and the Ask StatMuse button.
-**Batch:** C
-From Claude chat, 2026-12-10 (owner: "put everything in and then ill check how it looks"). Seen at 390x844 on v0.27.0
-with a player chosen: the question card, the bio and "Other sites" fill the whole first screen, the Player box and
-every filter are under them, the page is about 3.2 screens tall, and Ask scrolls away once you go down to the filters.
-- Under 640 px the order is: Player box and filters, then the question card (with bio and "Other sites"), then Recent.
-- A bar fixed to the bottom of the screen: the question on one line (cut with "…" when long) and the Ask StatMuse
-  button, same link as the card's. With no player or team chosen the bar is not shown.
-- The bar hides while the keyboard is open and comes back when it closes. It never covers the last filter (the page
-  gets bottom padding of the bar's height) and the version badge does not sit on top of it.
-- Desktop (641 px and up) is unchanged.
-**Tests:** e2e phone: with a player chosen, the Player box is in the first screen; after scrolling to the last filter
-the bar's Ask link is in the viewport and has the same href as the card's; the bar is absent on the empty builder and
-on desktop.
-
 ### SM-14 — Phone: bio and "Other sites" take far less room
 **In short:** On a phone the player's draft, college and hometown fit on one line, and the "Other sites" buttons sit two per row.
 **Batch:** C

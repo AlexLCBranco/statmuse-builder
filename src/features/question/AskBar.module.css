@@ -1,0 +1,41 @@
+/* The last thing in the page's column, under the part that scrolls: it is
+   always on screen and never covers a filter. */
+.bar {
+  flex: none;
+  min-height: var(--ask-bar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) max(var(--gutter-phone), env(safe-area-inset-right, 0px)) calc(var(--space-2) + env(safe-area-inset-bottom, 0px))
+    max(var(--gutter-phone), env(safe-area-inset-left, 0px));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+}
+
+/* One line; a long question is cut with "…" (the card above has it all). */
+.question {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ask {
+  flex: none;
+  min-height: var(--input-h);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-control);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+  text-decoration: none;
+}

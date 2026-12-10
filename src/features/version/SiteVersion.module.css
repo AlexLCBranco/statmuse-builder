@@ -5,7 +5,8 @@
 .corner {
   position: fixed;
   right: max(var(--space-2), env(safe-area-inset-right, 0px));
-  bottom: max(var(--space-1), env(safe-area-inset-bottom, 0px));
+  /* --version-bottom: set by the page while the phone's Ask bar shows, to sit above it. */
+  bottom: var(--version-bottom, max(var(--space-1), env(safe-area-inset-bottom, 0px)));
 }
 
 /* A button only so a tap can show the tooltip; it looks like plain text. */

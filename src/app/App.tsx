@@ -3,15 +3,18 @@ import { useEffect, useMemo, useRef } from 'react'
 import { isLeaders } from '../domain/availability'
 import { applyFactory, startQuery } from '../domain/defaults'
 import { pageTitle } from '../domain/nav'
-import { buildQuestion, clearAll, swapPlayers, type QueryState } from '../domain/query'
+import { buildQuestion, clearAll, isReady, swapPlayers, type QueryState } from '../domain/query'
 import { DefaultsMenu } from '../features/defaults/DefaultsMenu'
 import { useDefaults } from '../features/defaults/useDefaults'
 import { Filters } from '../features/filters/Filters'
 import { Header } from '../features/nav/Header'
+import { AskBar } from '../features/question/AskBar'
 import { QuestionCard } from '../features/question/QuestionCard'
 import { RecentList } from '../features/recent/RecentList'
 import { useSaved } from '../features/recent/useSaved'
 import { SiteVersion } from '../features/version/SiteVersion'
+import { PHONE_QUERY, useMediaQuery } from '../lib/useMediaQuery'
+import { useTyping } from '../lib/useTyping'
 import styles from './App.module.css'
 import { useUrlQuery } from './useUrlQuery'
 
@@ -31,6 +34,11 @@ export function App() {
   const askRef = useRef<HTMLAnchorElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const question = buildQuestion(query)
+  const phone = useMediaQuery(PHONE_QUERY)
+  const typing = useTyping()
+  // SM-13: on a phone, Ask stays on screen in a bar at the bottom, once there
+  // is something to ask; it steps aside while the keyboard is up.
+  const showBar = phone && isReady(query) && !typing
 
   const update = (changes: Partial<QueryState>) => go({ ...query, ...changes })
   // The first box: the player, or the team in leaders mode.
@@ -76,8 +84,20 @@ export function App() {
     }
   }
 
+  const card = (
+    <QuestionCard
+      query={query}
+      askRef={askRef}
+      onAsk={() => add({ question, query })}
+      onMissingSubject={() => focusFirst()}
+      onClear={clear}
+      onSwap={() => go(swapPlayers(query))}
+    />
+  )
+  const filters = <Filters query={query} onChange={update} onReplace={go} onSubmit={ask} saved={saved} />
+
   return (
-    <div className={styles.page}>
+    <div className={showBar ? `${styles.page} ${styles.withBar}` : styles.page}>
       <Header
         query={query}
         onGo={jump}
@@ -87,21 +107,16 @@ export function App() {
       <div className={styles.body}>
         <div className={styles.layout}>
           <main ref={mainRef} className={styles.main}>
-            <QuestionCard
-              query={query}
-              askRef={askRef}
-              onAsk={() => add({ question, query })}
-              onMissingSubject={() => focusFirst()}
-              onClear={clear}
-              onSwap={() => go(swapPlayers(query))}
-            />
-            <Filters query={query} onChange={update} onReplace={go} onSubmit={ask} saved={saved} />
+            {/* SM-13: on a phone the Player box and filters come first. */}
+            {phone ? filters : card}
+            {phone ? card : filters}
           </main>
           <RecentList saved={saved} onEdit={jump} onRemove={removeRecent} onPin={pin} onUnpin={unpin} />
         </div>
         {/* Fixed in the corner, over this box's bottom padding. */}
         <SiteVersion />
       </div>
+      {showBar && <AskBar query={query} onAsk={() => add({ question, query })} />}
     </div>
   )
 }
