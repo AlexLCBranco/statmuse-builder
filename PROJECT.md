@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-10, v0.31.0_
+_Last updated: 2026-12-10, v0.34.0_
 
 ## What it is
 
@@ -73,8 +73,18 @@ Layers: `app -> features -> lib -> domain -> styles`
 - `reference/statmuse-builder.html` — the original single-file build this was
   ported from.
 
-## What works now (v0.31.0)
+## What works now (v0.34.0)
 
+- **Phones, Batch D** (v0.32.0 to v0.34.0, SM-17 to SM-19):
+  - SM-17: installable. `public/manifest.webmanifest` (standalone, dark
+    `--color-bg` as background and theme colour) and PNG icons in
+    `public/icons/`, drawn from the favicon by `scripts/make-icons.mjs`
+    (re-run it if the favicon changes). No service worker, no offline mode.
+  - SM-18: under 640px, once something is saved, a Recent button in the
+    header (left of the gear) scrolls the Recent heading to the top. The
+    Recent section is at least a screen tall on phones so it can.
+  - SM-19: the name boxes (`PlayerCombobox`, `TeamCombobox`) set
+    `autoCapitalize="words"`, `autoCorrect="off"`, `enterKeyHint="done"`.
 - **Phone layout, Batch C** (v0.28.0 to v0.31.0, SM-13 to SM-16), under
   640px only; desktop is unchanged (`e2e/phoneOnly.spec.ts` checks that):
   - SM-13: the Player box and filters come first, then the question card,
@@ -327,8 +337,8 @@ Layers: `app -> features -> lib -> domain -> styles`
 - Dark theme only (the opt-in light theme was removed in v0.7.0)
 - Old Recent entries (saved before v0.7, without mode/team/view) load as
   player mode, averages
-- Tests: 292 unit tests (domain + the version check), 106 Playwright e2e tests (84 desktop, 22 phone; four run only in `e2e:prod`, two only locally). `npm run check`
-  runs lint + typecheck + unit + e2e; `npm run e2e:prod` runs the 20 tests
+- Tests: 292 unit tests (domain + the version check), 110 Playwright e2e tests (86 desktop, 24 phone; four run only in `e2e:prod`, two only locally). `npm run check`
+  runs lint + typecheck + unit + e2e; `npm run e2e:prod` runs the 23 tests
   tagged `@live` against the live site
 - **Live test runs stay under Vercel's DDoS mitigation** (2026-11-18): a
   full `e2e:prod` run (desktop + phone) tripped Vercel's automatic DDoS
@@ -500,7 +510,7 @@ This is a sample, not proof that every combination works.
 ## Open problems
 
 - The full e2e suite never runs against the live site (Vercel's DDoS
-  mitigation; pausing it needs the Pro plan). Only the 20 `@live` tests do.
+  mitigation; pausing it needs the Pro plan). Only the 23 `@live` tests do.
   If even that run is challenged, it fails with "element(s) not found" and
   timeouts, not app errors: wait until the site answers 200 and re-run.
 - StatMuse now hides the result table behind a sign-up prompt after a few
