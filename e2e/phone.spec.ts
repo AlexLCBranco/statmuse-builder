@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 
 import { cacheAssets, devices, expect, test, type Browser, type Page, type TestInfo } from './test.js'
+import { expectEveryListUnderItsBox } from './listPlace.js'
 
 /**
  * SM-1: the site on a phone. Runs only in the `phone` project
@@ -393,4 +394,8 @@ test('Season highs on a phone: a tap builds the best game this season', async ({
   await chip(page, 'Court', 'Home').tap()
   await expect(page.getByTestId('question')).toHaveText('Celtics most assists in a game at home this season')
   await expectFits(page, testInfo, 'season-highs')
+})
+
+test('SM-10: every suggestion list opens under its box, never over it', async ({ page }) => {
+  await expectEveryListUnderItsBox(page, (target) => target.tap())
 })

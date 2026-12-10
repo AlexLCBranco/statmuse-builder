@@ -7,19 +7,6 @@ Dropped, never built, IDs not to be reused: SM-9 (2026-12-07, owner found the Te
 
 ## Ready
 
-### SM-10 — The player suggestions open under the box, never over it
-**In short:** When you type a player's name, the list of suggestions opens below the box, so you can still see what you typed.
-**Batch:** A
-From the owner, 2026-12-10, with a screenshot (typed "Y" in Player: the first suggestion, "Yang Hansen", sits where the
-text box is, and the list runs down over the STAT, QUARTER, COURT, OPPONENT and VS PLAYER rows): "the suggestion box is
-going over the actual text box here".
-- The list starts right under the box's bottom edge, in every box that suggests (Player, Vs player, Opponent, team),
-  at 1280 px and at 390 px.
-- When there is no room under the box (phone, keyboard open), the list gets shorter and scrolls; it never moves up
-  over the box.
-**Tests:** e2e, desktop and phone: with the list open, the box's rectangle and the list's rectangle do not overlap, in
-each box that suggests.
-
 ### SM-11 — "Other sites": a button for what ShotCreator used to show
 **In short:** The "Other sites" row gets one more button, for a site that does what ShotCreator did before it shut down.
 **Batch:** A

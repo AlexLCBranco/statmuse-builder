@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-04, v0.27.0_
+_Last updated: 2026-12-10, v0.27.1_
 
 ## What it is
 
@@ -185,9 +185,10 @@ Layers: `app -> features -> lib -> domain -> styles`
   `domain/recent.ts`
 - **Dropdowns float over the page** (v0.16.0): a suggestion list is
   `position: fixed`, placed from its box (`SuggestionList`). It no longer
-  makes the builder column taller, follows its box while a column scrolls,
-  and opens upward when there is little room below (Opponent at 1366x768);
-  its height is capped to the room there
+  makes the builder column taller and follows its box on every frame while
+  open. Since v0.27.1 (SM-10) it always opens under the box, never upward
+  over the rows above: with little room below it gets shorter (down to
+  `--list-min-h`, about two names) and scrolls
 - **Swap players** (v0.15.0): "⇄ Swap players" right after "Clear all"
   swaps the Player and Vs player boxes ("Luka Doncic stats vs Devin Booker"
   -> "Devin Booker stats vs Luka Doncic"); every other filter stays. Shown

@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-10
+- SM-10 — The player suggestions open under the box, never over it (v0.27.1)
+  The list of names always opens right under the box you type in, so you can still see what you typed; with little room it gets shorter and scrolls.
+
 ## 2026-12-04
 - Season highs for players and teams (v0.27.0)
   A fourth "How" choice, "Season highs", asks for the one best game this season ("LeBron James most points in a game this season"), or last season with one tap; on a phone the four choices sit in two rows.

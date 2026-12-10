@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 import { expect, test, type Locator, type Page } from './test.js'
+import { expectEveryListUnderItsBox } from './listPlace.js'
 
 const ASK = 'https://www.statmuse.com/nba/ask/'
 
@@ -1406,4 +1407,8 @@ test('Season highs asks for the best game this season or last season', { tag: '@
   await chip(page, 'Period', 'Career').click()
   await chip(page, 'How', 'Season highs').click()
   await expect(question(page)).toHaveText('Stephen Curry most three pointers made in a game in wins this season')
+})
+
+test('SM-10: every suggestion list opens under its box, never over it', { tag: '@live' }, async ({ page }) => {
+  await expectEveryListUnderItsBox(page, (target) => target.click())
 })

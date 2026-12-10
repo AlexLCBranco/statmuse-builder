@@ -22,7 +22,7 @@ interface Props {
  * code in the comboboxes does not need to know about groups.
  *
  * The list floats over the page (position: fixed), placed from its box's
- * position on screen. Inside the scrolling builder column a plain absolute
+ * position on screen, always under the box. Inside the scrolling builder column a plain absolute
  * list would make that column taller and get clipped by its edge instead.
  */
 export function SuggestionList({ id, label, groups, active, optionId, hidden, emptyText }: Props) {
@@ -66,15 +66,17 @@ export function SuggestionList({ id, label, groups, active, optionId, hidden, em
   )
 }
 
-/** Opening upward needs at least this much more room above than below. */
-const MIN_BELOW = 240
-
 /**
- * Where the open list goes: under the box it belongs to (the list's parent),
- * or above it when the window has little room below. Follows the box while
- * any column scrolls or the window resizes. "The window" is the visual
- * viewport: on a phone that is the part above the on-screen keyboard. Gaps and the height cap stay in
- * CSS; this only passes the measured numbers in.
+ * Where the open list goes: always right under the box it belongs to (the
+ * list's parent), never over it (SM-10). --room is the space left between the
+ * box and the bottom of the window; CSS caps the list's height with it, so
+ * with little room (a phone with its keyboard open) the list gets shorter and
+ * scrolls. "The window" is the visual viewport: on a phone, the part above
+ * the keyboard.
+ *
+ * The box is re-measured on every frame while the list is open, so the list
+ * follows it whatever moves it: a scroll, a resize, the keyboard, or the page
+ * changing above it as you type. It only re-renders when a number changes.
  */
 function useFloatingPlace(ref: RefObject<HTMLDivElement | null>, hidden: boolean): CSSProperties | undefined {
   const [place, setPlace] = useState<CSSProperties>()
@@ -82,34 +84,22 @@ function useFloatingPlace(ref: RefObject<HTMLDivElement | null>, hidden: boolean
   useLayoutEffect(() => {
     const anchor = ref.current?.parentElement
     if (hidden || !anchor) return
+    let last = ''
+    let frame = 0
     function measure() {
       const box = anchor!.getBoundingClientRect()
       const view = window.visualViewport
-      const viewTop = view?.offsetTop ?? 0
-      const viewBottom = viewTop + (view?.height ?? window.innerHeight)
-      const below = viewBottom - box.bottom
-      const above = box.top - viewTop
-      const up = below < MIN_BELOW && above > below
-      setPlace({
-        left: box.left,
-        width: box.width,
-        ...(up ? { top: 'auto', bottom: document.documentElement.clientHeight - box.top } : { top: box.bottom }),
-        ['--room' as string]: `${Math.floor(up ? above : below)}px`,
-      })
+      const viewBottom = (view?.offsetTop ?? 0) + (view?.height ?? window.innerHeight)
+      const room = Math.max(0, Math.floor(viewBottom - box.bottom))
+      const key = `${box.left} ${box.width} ${box.bottom} ${room}`
+      if (key !== last) {
+        last = key
+        setPlace({ left: box.left, width: box.width, top: box.bottom, ['--room' as string]: `${room}px` })
+      }
+      frame = requestAnimationFrame(measure)
     }
     measure()
-    // Capture: a scroll in any column (they don't bubble) moves the box.
-    window.addEventListener('scroll', measure, true)
-    window.addEventListener('resize', measure)
-    // The phone keyboard opening or closing resizes only the visual viewport.
-    window.visualViewport?.addEventListener('resize', measure)
-    window.visualViewport?.addEventListener('scroll', measure)
-    return () => {
-      window.removeEventListener('scroll', measure, true)
-      window.removeEventListener('resize', measure)
-      window.visualViewport?.removeEventListener('resize', measure)
-      window.visualViewport?.removeEventListener('scroll', measure)
-    }
+    return () => cancelAnimationFrame(frame)
   }, [ref, hidden])
 
   return hidden ? undefined : place
