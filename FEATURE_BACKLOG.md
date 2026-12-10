@@ -20,11 +20,11 @@ going over the actual text box here".
 **Tests:** e2e, desktop and phone: with the list open, the box's rectangle and the list's rectangle do not overlap, in
 each box that suggests.
 
-### SM-11 — "Other sites": a ShotCreator button
-**In short:** The "Other sites" row gets one more button, ShotCreator.
+### SM-11 — "Other sites": a button for what ShotCreator used to show
+**In short:** The "Other sites" row gets one more button, for a site that does what ShotCreator did before it shut down.
 **Batch:** A
 From the owner, 2026-12-10, with a screenshot of the row (Hoop Rotations, ESPN, Basketball-Reference, CraftedNBA,
 NBA.com): "put like shotcreator crying emoji in here".
-Blocked: which site is ShotCreator (its address), what should its few words say (the others say "When he plays", "Shot chart"…), and does the crying emoji go on the button? Claude searched on 2026-12-10 and did not find the site.
-- Once answered: same button as the others (name, a few plain words, ↗), opening the current player's page there, and
+Blocked: ShotCreator is gone (owner, 2026-12-10: "the crying emoji is because its gone man"), so what did it show that you want back in this row: which numbers or picture, for a player or a team? Claude searched on 2026-12-10, did not find the site and does not know what it showed; with the answer Claude looks for a free site that still does it.
+- Once a site is chosen: same button as the others (name, a few plain words, ↗), opening the current player's page there, and
   off with a plain reason when the site has no page for him (as CraftedNBA, SM-5).
