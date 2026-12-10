@@ -22,3 +22,21 @@ Blocked: waits for gauntlet GT-35
 - Works at 390 px and 1280 px.
 **Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
 
+### SM-20 — "With" a teammate, next to "Without"
+**In short:** A new "With" box asks for a player's numbers in the games a chosen teammate played, the opposite of "Without".
+**Batch:** E
+From the owner, 2026-12-10, with a screenshot of the Opponent / Vs player / Without row: "with player is also useful
+here".
+Today (`src/features/filters/Filters.tsx`, `src/domain/query.ts`): "Vs player" and "Without" (a teammate who sat out),
+both free text with suggestions.
+- First, before building anything: try the wording on StatMuse itself (owner's rule: never assume StatMuse
+  understands), with at least three real questions, e.g. "Jamal Murray stats this season with Nikola Jokic", one with an
+  opponent and one with last N games. Write the exact wording that works in the report. If StatMuse does not answer
+  any wording right, stop: put `Blocked:` with what was tried and build nothing.
+- A "With" box in the same row as "Without", same look, same suggestions, placeholder "A teammate who played", its own
+  × to clear. It works wherever "Without" works (Player mode, a team typed in the Player box), and it is part of "save
+  as default", "Clear all" and the recent searches.
+- With and Without can both be filled; the question says both.
+- The row still fits one line at 1280 px and the layout works at 390 px (this app is used on the phone).
+**Tests:** unit for the question's text with With, with With + Without, with a team as the subject; e2e desktop and
+phone; one `@live` test of a With question on StatMuse.
