@@ -486,6 +486,66 @@ test('SM-14: the bio is one or two lines and the site buttons sit two per row', 
   }
 })
 
+// ---- SM-15: one Share button, one row of actions ----
+
+/** Gives the page a share menu that records what it gets (or says the menu was closed). */
+async function stubShare(page: Page, outcome: 'shared' | 'closed' = 'shared') {
+  await page.addInitScript((closed) => {
+    const shared: ShareData[] = []
+    Object.assign(window, { shared })
+    Navigator.prototype.share = (data?: ShareData) => {
+      shared.push(data!)
+      return closed ? Promise.reject(new DOMException('Share canceled', 'AbortError')) : Promise.resolve()
+    }
+  }, outcome === 'closed')
+  await page.reload()
+}
+
+const actionNames = (page: Page) => page.getByRole('region', { name: 'Your question' }).locator('button:not([aria-label])')
+
+test('SM-15: with a share menu, one Share button sends the question and its link', { tag: '@live' }, async ({ page }, testInfo) => {
+  await stubShare(page)
+  await playerBox(page).fill('Jayson Tatum')
+  await page.getByRole('combobox', { name: 'Vs player' }).fill('LeBron James')
+  await page.getByRole('combobox', { name: 'Vs player' }).blur()
+  await expect(page.getByRole('button', { name: 'Copy question' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Copy link' })).toHaveCount(0)
+  await expect(actionNames(page)).toHaveText(['Share', 'Clear all', '⇄ Swap players'])
+  // Share, Swap players and Clear all on one row, under Ask.
+  const tops = await actionNames(page).evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
+  expect(new Set(tops).size).toBe(1)
+  expect(tops[0]).toBeGreaterThan((await askLink(page).boundingBox())!.y)
+  await page.getByRole('button', { name: 'Share', exact: true }).scrollIntoViewIfNeeded()
+  await expectFits(page, testInfo, 'sm15-share')
+
+  await page.getByRole('button', { name: 'Share', exact: true }).tap()
+  const href = await askLink(page).getAttribute('href')
+  expect(await page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared)).toEqual([
+    { text: 'Jayson Tatum stats vs LeBron James', url: href },
+  ])
+})
+
+test('SM-15: closing the share menu shows nothing', async ({ page }) => {
+  await stubShare(page, 'closed')
+  await playerBox(page).fill('Jayson Tatum')
+  await playerBox(page).blur()
+  await page.getByRole('button', { name: 'Share', exact: true }).tap()
+  await page.waitForFunction(() => (window as unknown as { shared: ShareData[] }).shared.length === 1)
+  await page.waitForTimeout(200)
+  await expect(page.getByRole('region', { name: 'Your question' }).getByRole('status')).toHaveText('')
+})
+
+test('SM-15: without a share menu the two copy buttons stay', async ({ page }) => {
+  await page.addInitScript(() => {
+    delete (Navigator.prototype as Partial<Navigator>).share
+  })
+  await page.reload()
+  await playerBox(page).fill('Jayson Tatum')
+  await playerBox(page).blur()
+  await expect(actionNames(page)).toHaveText(['Copy question', 'Copy link', 'Clear all'])
+  await expect(page.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0)
+})
+
 // ---- Career highs on a phone ----
 
 test('Career highs: the four How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {

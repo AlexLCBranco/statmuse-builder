@@ -31,3 +31,13 @@ test('SM-14: desktop keeps the bio on one cut line and the site buttons with the
   // The site buttons are a row of chips, not a two-column grid.
   expect(await page.getByTestId('sites').evaluate((el) => getComputedStyle(el).display)).toBe('flex')
 })
+
+test('SM-15: desktop keeps the copy buttons, even when the browser can share', async ({ page }) => {
+  await page.addInitScript(() => {
+    Navigator.prototype.share = () => Promise.resolve()
+  })
+  await page.reload()
+  await expect(card(page).getByRole('button', { name: 'Copy question' })).toBeVisible()
+  await expect(card(page).getByRole('button', { name: 'Copy link' })).toBeVisible()
+  await expect(card(page).getByRole('button', { name: 'Share', exact: true })).toHaveCount(0)
+})

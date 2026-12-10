@@ -22,21 +22,6 @@ Blocked: waits for gauntlet GT-35
 - Works at 390 px and 1280 px.
 **Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
 
-### SM-15 — Phone: one Share button, one row of actions
-**In short:** On a phone one Share button opens Android's share menu with your question and its link, and the action buttons fit in one row.
-**Batch:** C
-From Claude chat, 2026-12-10. Seen at 390 px: Copy question, Copy link and Clear all take two rows; the app does not
-use the phone's share menu.
-- Under 640 px, when the browser has `navigator.share`: a "Share" button replaces "Copy question" and "Copy link". It
-  shares the question as the text and the StatMuse link as the url. Closing the share menu is not an error and shows
-  nothing.
-- Without `navigator.share` the two copy buttons stay as they are.
-- Under 640 px the action buttons (Share, Swap players when it shows, Clear all, and later SM-12's button) sit in one
-  row, wrapping only when four are showing.
-- Desktop is unchanged.
-**Tests:** unit for what is shared; e2e phone with `navigator.share` stubbed: Share is there, the copy buttons are not,
-the stub gets the question and the link; e2e phone without it: the copy buttons are there; desktop keeps the copy buttons.
-
 ### SM-16 — Phone: no link text above the Ask button
 **In short:** On a phone the long statmuse.com address under your question is hidden, since the button right under it opens that same address.
 **Batch:** C

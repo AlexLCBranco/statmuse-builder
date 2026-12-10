@@ -4,8 +4,11 @@ import { isLeaders } from '../../domain/availability'
 import { bioPlayer } from '../../domain/bio'
 import { PLAYERS } from '../../domain/data/players'
 import { buildQuestion, canSwapPlayers, isReady, questionParts, tooManyFilters, type QueryState } from '../../domain/query'
+import { shareContent } from '../../domain/share'
 import { statmuseUrl } from '../../domain/slug'
 import { copyText, selectContents } from '../../lib/clipboard'
+import { canShare, share } from '../../lib/share'
+import { PHONE_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { BioLine } from '../bio/BioLine'
 import { SiteLinks } from '../sites/SiteLinks'
 import styles from './QuestionCard.module.css'
@@ -34,6 +37,9 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
   const bioName = bioPlayer(query, PLAYERS)
   const urlElement = useRef<HTMLDivElement>(null)
   const [toast, setToast] = useState('')
+  // SM-15: on a phone with a share menu, one Share button replaces the two copy buttons.
+  const phone = useMediaQuery(PHONE_QUERY)
+  const withShare = phone && canShare()
 
   // Clear the toast a moment after it appears; a new toast restarts the timer.
   useEffect(() => {
@@ -49,6 +55,13 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
       if (urlElement.current) selectContents(urlElement.current)
       setToast('Press Ctrl/Cmd+C to copy')
     }
+  }
+
+  async function shareQuestion() {
+    const content = shareContent(query)
+    if (!content) return
+    // Closing the menu without sharing is fine: nothing to say.
+    if ((await share(content)) === 'failed') setToast("Sharing didn't work")
   }
 
   function handleAsk(event: MouseEvent<HTMLAnchorElement>) {
@@ -105,22 +118,30 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
         >
           Ask StatMuse <span aria-hidden="true">↗</span>
         </a>
-        <button
-          type="button"
-          className={styles.button}
-          aria-disabled={!ready}
-          onClick={() => ready && void copy(question, 'Question')}
-        >
-          Copy question
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          aria-disabled={!ready}
-          onClick={() => ready && void copy(url, 'Link')}
-        >
-          Copy link
-        </button>
+        {withShare ? (
+          <button type="button" className={styles.button} aria-disabled={!ready} onClick={() => ready && void shareQuestion()}>
+            Share
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={styles.button}
+              aria-disabled={!ready}
+              onClick={() => ready && void copy(question, 'Question')}
+            >
+              Copy question
+            </button>
+            <button
+              type="button"
+              className={styles.button}
+              aria-disabled={!ready}
+              onClick={() => ready && void copy(url, 'Link')}
+            >
+              Copy link
+            </button>
+          </>
+        )}
         <button type="button" className={styles.button} onClick={onClear}>
           Clear all
         </button>

@@ -107,3 +107,19 @@
   font-size: var(--text-base);
   color: var(--color-muted);
 }
+
+/* Phones (SM-15): Ask gets a line of its own; the other actions (Share,
+   Swap players, Clear all) share the next line, wrapping only when a
+   fourth one shows. */
+@media (max-width: 640px) {
+  .primary {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
+  .button:not(.primary) {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 var(--space-2);
+  }
+}
