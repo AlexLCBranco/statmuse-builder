@@ -12,7 +12,7 @@ Dropped, never built, IDs not to be reused: SM-9 (2026-12-07, owner found the Te
 **Batch:** A
 From the owner, 2026-12-10, with a screenshot of the row (Hoop Rotations, ESPN, Basketball-Reference, CraftedNBA,
 NBA.com): "put like shotcreator crying emoji in here".
-Blocked: ShotCreator is gone (owner, 2026-12-10: "the crying emoji is because its gone man"), so what did it show that you want back in this row: which numbers or picture, for a player or a team? Claude searched on 2026-12-10, did not find the site and does not know what it showed; with the answer Claude looks for a free site that still does it.
+Blocked: ShotCreator (https://shotcreator.com/, link from the owner 2026-12-10, who says the app no longer works) had four things, per its own home page: (1) shot charts you filter by shot type and zone, where a tap plays the video of the makes or misses; (2) a clip finder to watch and download plays of any player or team; (3) player pages with percentile ranks and sortable game logs; (4) custom leaderboards with filters. Which of the four do you want back in this row? With the answer Claude looks for a free site that still does it.
 - Once a site is chosen: same button as the others (name, a few plain words, ↗), opening the current player's page there, and
   off with a plain reason when the site has no page for him (as CraftedNBA, SM-5).
 
