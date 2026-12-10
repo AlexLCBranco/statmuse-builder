@@ -128,26 +128,22 @@
   white-space: nowrap;
 }
 
-/* Phones: the slot is a line of its own and its parts wrap instead of being
-   cut; each link is a finger-sized target. */
+/* Phones (SM-14): the slot is a line of its own. Its parts sit on one line
+   split by dots, and wrap whole onto a second line when they must, instead
+   of being cut; each link is a finger-sized target. */
 @media (max-width: 640px) {
   .slot {
     flex-basis: 100%;
     align-items: flex-start;
   }
 
-  /* One part per line, no dots between them. */
   .line {
     flex: 1 1 auto;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+    row-gap: 0;
     white-space: normal;
     overflow: visible;
-  }
-
-  .dot {
-    display: none;
   }
 
   .text {

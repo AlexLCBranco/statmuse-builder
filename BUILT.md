@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-10
+- SM-14 — Phone: bio and "Other sites" take far less room (v0.29.0)
+  On a phone the player's draft, college and hometown sit side by side split by dots, and the "Other sites" buttons show just the site's name, two per row.
 - SM-13 — Phone: filters first, Ask always at the bottom (v0.28.0)
   On a phone the Player box and the filters come first, and a slim bar at the bottom always shows your question and the Ask StatMuse button.
 - SM-10 — The player suggestions open under the box, never over it (v0.27.1)

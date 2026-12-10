@@ -22,19 +22,6 @@ Blocked: waits for gauntlet GT-35
 - Works at 390 px and 1280 px.
 **Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
 
-### SM-14 — Phone: bio and "Other sites" take far less room
-**In short:** On a phone the player's draft, college and hometown fit on one line, and the "Other sites" buttons sit two per row.
-**Batch:** C
-From Claude chat, 2026-12-10. Seen at 390 px: the bio is three stacked lines and the five sites are one per row, about
-half a screen together.
-- Under 640 px the bio is one line of text, parts split by " · " (wraps to a second line when it must). Its link and
-  its ⓘ keep working, with 44 px tap targets.
-- Under 640 px each site button shows the site's name and ↗ only (no describing words), two per row. Hoop Rotations
-  stays first and in the accent colour.
-- Desktop is unchanged.
-**Tests:** e2e phone: with LeBron James chosen, the bio block is at most two lines tall and the sites block is at most
-three rows tall; every site link keeps its desktop href; tap targets stay 44 px or more.
-
 ### SM-15 — Phone: one Share button, one row of actions
 **In short:** On a phone one Share button opens Android's share menu with your question and its link, and the action buttons fit in one row.
 **Batch:** C

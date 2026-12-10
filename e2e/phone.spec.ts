@@ -360,10 +360,13 @@ test('the background line fits and works by tap', async ({ page }, testInfo) => 
   await playerBox(page).fill('Jalen Brunson')
   await playerBox(page).blur()
   const line = page.getByTestId('bio-line')
-  // One part per line here (the dots between them are hidden).
+  // SM-14: parts side by side, split by dots, wrapping whole when they must.
+  // His draft part alone is most of a line, so he needs three rows (LeBron
+  // fits in two, see the SM-14 test).
   await expect(line).toHaveText('Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
+  await expect(line.getByText('·').first()).toBeVisible()
   const tops = await line.locator('a, [data-testid="bio-home"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
-  expect(new Set(tops).size).toBe(3)
+  expect(new Set(tops).size).toBeLessThanOrEqual(3)
   await line.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'background-line')
   // Both links are finger-sized.
@@ -422,6 +425,65 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   await page.getByRole('listbox', { name: 'Leader teams' }).getByRole('option', { name: 'Trail Blazers' }).tap()
   await expect(sites.getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
   await expectFits(page, testInfo, 'other-sites-team')
+})
+
+// ---- SM-14: bio and Other sites take less room ----
+
+test('SM-14: the bio is one or two lines and the site buttons sit two per row', { tag: '@live' }, async ({ page, browser }, testInfo) => {
+  await playerBox(page).fill('LeBron James')
+  await playerBox(page).blur()
+  const line = page.getByTestId('bio-line')
+  await expect(line).toContainText('·')
+  // At most two lines of finger-sized (44px) parts.
+  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(2 * 44 + 1)
+  for (const part of ['bio-draft', 'bio-home']) {
+    const box = (await page.getByTestId(part).boundingBox())!
+    expect(box.height, part).toBeGreaterThanOrEqual(44)
+  }
+  const more = page.getByRole('button', { name: 'More about where LeBron James comes from' })
+  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+
+  // The sites: name and arrow only, two per row, three rows at most.
+  const sites = page.getByRole('group', { name: 'Other sites', exact: true })
+  const links = sites.getByRole('link')
+  await expect(links).toHaveCount(5)
+  await sites.scrollIntoViewIfNeeded()
+  await expectFits(page, testInfo, 'sm14-bio-and-sites')
+  await expect(links.first()).toHaveAccessibleName('Hoop Rotations')
+  await expect(sites.locator('a span:nth-child(2)').first()).toBeHidden()
+  const boxes = await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x, y, width, height })))
+  expect(new Set(boxes.map((b) => Math.round(b.y))).size).toBeLessThanOrEqual(3)
+  expect(Math.round(boxes[0]!.y)).toBe(Math.round(boxes[1]!.y))
+  for (const box of boxes) {
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.width).toBeGreaterThanOrEqual(44)
+  }
+  // Hoop Rotations first, in the accent colour.
+  await expect(links.first()).toHaveAttribute('data-testid', 'site-rotations')
+  const accent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim())
+  const nameColor = await page.getByTestId('site-rotations').locator('span').first().evaluate((el) => getComputedStyle(el).color)
+  expect(await page.evaluate(([a, b]) => {
+    const probe = document.createElement('i')
+    probe.style.color = a!
+    document.body.append(probe)
+    const same = getComputedStyle(probe).color === b
+    probe.remove()
+    return same
+  }, [accent, nameColor])).toBe(true)
+
+  // Every site link goes where it goes on desktop.
+  const phoneHrefs = await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))
+  const context = await browser.newContext({ ...devices['Desktop Chrome'] })
+  await cacheAssets(context)
+  try {
+    const desktop = await context.newPage()
+    await desktop.goto(new URL('/?player=LeBron+James', page.url()).href)
+    const desktopLinks = desktop.getByRole('group', { name: 'Other sites', exact: true }).getByRole('link')
+    await expect(desktopLinks).toHaveCount(5)
+    expect(await desktopLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(phoneHrefs)
+  } finally {
+    await context.close()
+  }
 })
 
 // ---- Career highs on a phone ----

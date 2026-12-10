@@ -57,3 +57,33 @@
   border-color: var(--color-line);
   color: var(--color-muted);
 }
+
+/* Phones (SM-14): the label on its own line, then the buttons two per row,
+   each showing only the site's name and the arrow (the hover tip still says
+   what opens). */
+@media (max-width: 640px) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Both buttons of a row equally tall, when one name takes two lines. */
+    align-items: stretch;
+  }
+
+  .label {
+    grid-column: 1 / -1;
+  }
+
+  .what {
+    display: none;
+  }
+
+  .link {
+    justify-content: space-between;
+  }
+
+  /* A long name (Basketball-Reference) breaks at its hyphen rather than being cut. */
+  .name {
+    white-space: normal;
+    min-width: 0;
+  }
+}

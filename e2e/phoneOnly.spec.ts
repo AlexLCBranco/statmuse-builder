@@ -21,3 +21,13 @@ test('SM-13: desktop has no Ask bar and keeps the question card above the filter
   const playerTop = (await page.getByRole('combobox', { name: 'Player', exact: true }).boundingBox())!.y
   expect(cardTop).toBeLessThan(playerTop)
 })
+
+test('SM-14: desktop keeps the bio on one cut line and the site buttons with their words', async ({ page }) => {
+  const line = page.getByTestId('bio-line')
+  await expect(line).toContainText('·')
+  expect(await line.evaluate((el) => getComputedStyle(el).flexWrap)).toBe('nowrap')
+  const espn = page.getByTestId('site-espn')
+  await expect(espn.locator('span').nth(1)).toBeVisible()
+  // The site buttons are a row of chips, not a two-column grid.
+  expect(await page.getByTestId('sites').evaluate((el) => getComputedStyle(el).display)).toBe('flex')
+})
