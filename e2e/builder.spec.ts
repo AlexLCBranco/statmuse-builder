@@ -16,7 +16,8 @@ test.beforeEach(async ({ context, page }) => {
 })
 
 const question = (page: Page) => page.getByTestId('question')
-const askLink = (page: Page) => page.getByRole('link', { name: /Ask StatMuse/ })
+/** The question card's Ask (narrow windows also have the Ask bar's, SM-13). */
+const askLink = (page: Page) => page.getByRole('region', { name: 'Your question' }).getByRole('link', { name: /Ask StatMuse/ })
 const recent = (page: Page) => page.getByTestId('recent')
 const pinned = (page: Page) => page.getByTestId('pinned')
 const group = (page: Page, name: string) => page.getByRole('group', { name, exact: true })
