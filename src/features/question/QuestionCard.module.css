@@ -108,10 +108,15 @@
   color: var(--color-muted);
 }
 
-/* Phones (SM-15): Ask gets a line of its own; the other actions (Share,
+/* Phones. SM-15: Ask gets a line of its own; the other actions (Share,
    Swap players, Clear all) share the next line, wrapping only when a
    fourth one shows. */
 @media (max-width: 640px) {
+  /* SM-16: no address line; the Ask button right under it opens that address. */
+  .url {
+    display: none;
+  }
+
   .primary {
     flex-basis: 100%;
     justify-content: center;

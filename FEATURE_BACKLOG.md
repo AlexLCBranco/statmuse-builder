@@ -22,13 +22,6 @@ Blocked: waits for gauntlet GT-35
 - Works at 390 px and 1280 px.
 **Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
 
-### SM-16 — Phone: no link text above the Ask button
-**In short:** On a phone the long statmuse.com address under your question is hidden, since the button right under it opens that same address.
-**Batch:** C
-From Claude chat, 2026-12-10. Seen at 390 px: the address takes two lines of small text between the question and the button.
-- Under 640 px the address line is not shown. Desktop is unchanged.
-**Tests:** e2e phone: the address line is not visible; desktop: it is.
-
 ### SM-17 — Install on the phone's home screen as an app
 **In short:** "Add to Home screen" on Android gives a real app icon that opens the builder full screen, without the browser's bars.
 **Batch:** D

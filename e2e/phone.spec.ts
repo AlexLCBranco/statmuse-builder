@@ -546,6 +546,16 @@ test('SM-15: without a share menu the two copy buttons stay', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0)
 })
 
+// ---- SM-16: no address line above Ask ----
+
+test('SM-16: the statmuse.com address line is hidden', { tag: '@live' }, async ({ page }) => {
+  await expect(page.getByTestId('question-url')).toBeHidden()
+  await playerBox(page).fill('LeBron James')
+  await playerBox(page).blur()
+  await expect(page.getByTestId('question-url')).toBeHidden()
+  await expect(askLink(page)).toHaveAttribute('href', 'https://www.statmuse.com/nba/ask/lebron-james-stats')
+})
+
 // ---- Career highs on a phone ----
 
 test('Career highs: the four How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {

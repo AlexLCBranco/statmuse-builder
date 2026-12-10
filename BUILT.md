@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-10
+- SM-16 — Phone: no link text above the Ask button (v0.31.0)
+  On a phone the long statmuse.com address under your question is gone, since the Ask button right under it opens that same address.
 - SM-15 — Phone: one Share button, one row of actions (v0.30.0)
   On a phone one Share button opens the phone's share menu with your question and its link, and Ask has its own line with the other buttons in one row under it.
 - SM-14 — Phone: bio and "Other sites" take far less room (v0.29.0)

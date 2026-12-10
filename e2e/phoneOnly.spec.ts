@@ -41,3 +41,8 @@ test('SM-15: desktop keeps the copy buttons, even when the browser can share', a
   await expect(card(page).getByRole('button', { name: 'Copy link' })).toBeVisible()
   await expect(card(page).getByRole('button', { name: 'Share', exact: true })).toHaveCount(0)
 })
+
+test('SM-16: desktop still shows the address line', async ({ page }) => {
+  await expect(page.getByTestId('question-url')).toBeVisible()
+  await expect(page.getByTestId('question-url')).toHaveText('https://www.statmuse.com/nba/ask/lebron-james-stats')
+})
