@@ -58,7 +58,8 @@ export function RecentList({ saved, onEdit, onRemove, onPin, onUnpin }: Props) {
         </section>
       )}
 
-      <section aria-labelledby="recent-heading">
+      {/* SM-18: on a phone, room under it, so the header's Recent button can bring its heading to the top. */}
+      <section aria-labelledby="recent-heading" className={saved.recent.length + saved.pinned.length > 0 ? styles.jumpTarget : undefined}>
         <h2 id="recent-heading" className={styles.heading}>
           Recent
         </h2>

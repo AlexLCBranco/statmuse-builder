@@ -113,3 +113,14 @@
     font-size: var(--text-xs);
   }
 }
+
+/* SM-18: the Recent button (phones only), a place-style button beside the
+   gear: as tall as the places, only as wide as its word. */
+@media (max-width: 700px) {
+  .recent {
+    flex: none;
+    height: var(--place-h-phone);
+    min-width: var(--hit);
+    padding: 0 var(--space-2);
+  }
+}

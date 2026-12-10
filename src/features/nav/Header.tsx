@@ -10,6 +10,8 @@ interface Props {
   onGo: (query: QueryState) => void
   /** Small tools at the right end (the defaults gear). */
   end?: ReactNode
+  /** SM-18, phones: shows a Recent button left of the tools; a tap jumps down to the Recent list. */
+  onRecent?: () => void
 }
 
 /** One small picture per place, drawn in the text colour. */
@@ -29,7 +31,7 @@ const ICONS: Record<Mode, ReactNode> = {
  * The header: the places, and the small tools on the right, on one line. Always at the top, always the same height, on every
  * screen; the rows under it scroll away.
  */
-export function Header({ query, onGo, end }: Props) {
+export function Header({ query, onGo, end, onRecent }: Props) {
   return (
     <header className={styles.header} data-testid="top-bar">
       <h1 className="visually-hidden">StatMuse Builder</h1>
@@ -57,7 +59,19 @@ export function Header({ query, onGo, end }: Props) {
           )
         })}
       </nav>
-      <span className={styles.end}>{end}</span>
+      <span className={styles.end}>
+        {onRecent && (
+          <button type="button" className={`${styles.place} ${styles.recent}`} title="Your Recent and Pinned questions" data-testid="go-recent" onClick={onRecent}>
+            {/* A clock. */}
+            <svg className={styles.placeIcon} viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className={styles.placeLabel}>Recent</span>
+          </button>
+        )}
+        {end}
+      </span>
     </header>
   )
 }

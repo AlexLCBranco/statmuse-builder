@@ -96,12 +96,21 @@ export function App() {
   )
   const filters = <Filters query={query} onChange={update} onReplace={go} onSubmit={ask} saved={saved} />
 
+  // SM-18: on a phone, Recent sits under the whole builder; the header's
+  // Recent button jumps to it (shown once something is saved).
+  const hasSaved = saved.recent.length > 0 || saved.pinned.length > 0
+  function goRecent() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById('recent-heading')?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' })
+  }
+
   return (
     <div className={showBar ? `${styles.page} ${styles.withBar}` : styles.page}>
       <Header
         query={query}
         onGo={jump}
         end={<DefaultsMenu onSave={() => saveDefaults(query)} onReset={factoryReset} />}
+        onRecent={phone && hasSaved ? goRecent : undefined}
       />
 
       <div className={styles.body}>

@@ -22,16 +22,6 @@ Blocked: waits for gauntlet GT-35
 - Works at 390 px and 1280 px.
 **Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
 
-### SM-18 — Phone: Recent and Pinned one tap away
-**In short:** On a phone a "Recent" button in the top bar opens your Recent and Pinned lists right away, so you don't scroll to the bottom of the page for them.
-**Batch:** D
-From Claude chat, 2026-12-10. Under 1100 px Recent sits below the whole builder, about three screens down on a phone.
-- Under 640 px the header gets a "Recent" button (icon and word, same style as the header's other places), left of
-  the gear. A tap scrolls the page to the Recent heading; the heading ends at the top of the screen, under the header.
-- Shown only when Recent or Pinned has something in it. Desktop is unchanged.
-**Tests:** e2e phone: with entries saved, a tap on Recent puts the Recent heading in the viewport; with none, the
-button is absent; the header still fits 390 px with no sideways scroll.
-
 ### SM-19 — Phone keyboard: names typed the easy way
 **In short:** When you type a player's name on a phone, the keyboard starts each word with a capital, does not autocorrect names, and its Enter key says "Done".
 **Batch:** D

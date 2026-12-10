@@ -46,3 +46,12 @@ test('SM-16: desktop still shows the address line', async ({ page }) => {
   await expect(page.getByTestId('question-url')).toBeVisible()
   await expect(page.getByTestId('question-url')).toHaveText('https://www.statmuse.com/nba/ask/lebron-james-stats')
 })
+
+test('SM-18: desktop has no Recent button in the header, even with saved questions', async ({ page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem('smb.recent', JSON.stringify([{ question: 'LeBron James stats', query: { mode: 'player', view: 'averages', player: 'LeBron James' } }])),
+  )
+  await page.reload()
+  await expect(page.getByTestId('recent').getByRole('link')).toHaveCount(1)
+  await expect(page.getByTestId('go-recent')).toHaveCount(0)
+})

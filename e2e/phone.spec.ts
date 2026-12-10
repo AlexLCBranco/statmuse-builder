@@ -556,6 +556,50 @@ test('SM-16: the statmuse.com address line is hidden', { tag: '@live' }, async (
   await expect(askLink(page)).toHaveAttribute('href', 'https://www.statmuse.com/nba/ask/lebron-james-stats')
 })
 
+// ---- SM-18: Recent one tap away ----
+
+test('SM-18: the header Recent button jumps to the Recent list', { tag: '@live' }, async ({ page }, testInfo) => {
+  // Nothing saved: no button.
+  await expect(page.getByTestId('go-recent')).toHaveCount(0)
+
+  await page.evaluate(
+    ([recentList, pinnedList]) => {
+      localStorage.setItem('smb.recent', JSON.stringify(recentList))
+      localStorage.setItem('smb.pinned', JSON.stringify(pinnedList))
+    },
+    [Array.from({ length: 5 }, (_, i) => entry(i)), [entry(100)]],
+  )
+  await page.reload()
+  await page.evaluate(() => document.fonts.ready)
+  const button = page.getByTestId('go-recent')
+  await expect(button).toHaveText('Recent')
+  await expect(button.locator('svg')).toBeVisible()
+  // The header still fits, every button finger-sized, the Recent button left of the gear.
+  const header = page.getByTestId('top-bar')
+  expect((await header.boundingBox())!.width).toBe(390)
+  expect(await header.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(390)
+  for (const b of await header.getByRole('button').all()) {
+    const box = (await b.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.width).toBeGreaterThanOrEqual(44)
+  }
+  for (const tab of ['Player', 'Team leaders']) {
+    await expect(place(page, tab)).toBeInViewport({ ratio: 1 })
+    expect(await place(page, tab).evaluate((el) => el.scrollWidth <= el.clientWidth), tab).toBe(true)
+  }
+  const gear = (await page.getByRole('button', { name: 'Default selections' }).boundingBox())!
+  expect((await button.boundingBox())!.x).toBeLessThan(gear.x)
+  await expectFits(page, testInfo, 'sm18-header')
+
+  const heading = page.getByRole('heading', { name: 'Recent', exact: true })
+  await expect(heading).not.toBeInViewport()
+  await button.tap()
+  await expect(heading).toBeInViewport({ ratio: 1 })
+  // Its top at the top of the screen, just under the header.
+  const headerBottom = (await header.boundingBox())!.height
+  await expect.poll(async () => Math.round((await heading.boundingBox())!.y - headerBottom)).toBeLessThanOrEqual(24)
+})
+
 // ---- Career highs on a phone ----
 
 test('Career highs: the four How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {

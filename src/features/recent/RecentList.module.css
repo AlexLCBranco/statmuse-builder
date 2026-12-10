@@ -126,3 +126,12 @@
     overflow-y: visible;
   }
 }
+
+/* SM-18: on a phone, Recent is the last thing on the page. At least one
+   screen tall (the area under the header), so a jump can bring its heading
+   to the top even when the list is short. */
+@media (max-width: 640px) {
+  .recent > .jumpTarget {
+    min-height: calc(100dvh - var(--header-h-phone) - var(--space-3) - var(--space-6));
+  }
+}
