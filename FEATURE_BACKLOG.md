@@ -22,20 +22,6 @@ Blocked: waits for gauntlet GT-35
 - Works at 390 px and 1280 px.
 **Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
 
-### SM-17 — Install on the phone's home screen as an app
-**In short:** "Add to Home screen" on Android gives a real app icon that opens the builder full screen, without the browser's bars.
-**Batch:** D
-From Claude chat, 2026-12-10. The site has no web app manifest (only `favicon.svg`), so today the home-screen icon is a
-browser shortcut.
-- A web app manifest: name "StatMuse Builder", short name "StatMuse", `display: standalone`, start at `/`, the
-  theme's dark background as `background_color` and `theme_color`, PNG icons 192 and 512 plus a maskable 512, drawn
-  from the favicon. `index.html` links it and sets `theme-color`.
-- No service worker and no offline mode (the app needs StatMuse anyway).
-- Links to StatMuse and the other sites keep opening outside the app, as now.
-**Tests:** e2e: `/manifest.webmanifest` answers 200 with those fields and every icon file it lists answers 200.
-By hand (cannot be automated): on the Android phone, Chrome menu > "Add to Home screen" / "Install app", then open it
-from the icon.
-
 ### SM-18 — Phone: Recent and Pinned one tap away
 **In short:** On a phone a "Recent" button in the top bar opens your Recent and Pinned lists right away, so you don't scroll to the bottom of the page for them.
 **Batch:** D

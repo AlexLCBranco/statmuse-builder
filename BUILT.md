@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-10
+- SM-17 — Install on the phone's home screen as an app (v0.32.0)
+  On Android, "Add to Home screen" now gives a real StatMuse Builder app icon that opens full screen, without the browser's bars.
 - SM-16 — Phone: no link text above the Ask button (v0.31.0)
   On a phone the long statmuse.com address under your question is gone, since the Ask button right under it opens that same address.
 - SM-15 — Phone: one Share button, one row of actions (v0.30.0)
