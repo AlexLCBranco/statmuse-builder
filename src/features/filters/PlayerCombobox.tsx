@@ -134,6 +134,10 @@ export function PlayerCombobox({ id, value, onChange, onSubmit, placeholder = 'T
           aria-activedescendant={showList && active >= 0 ? optionId(active) : undefined}
           autoComplete="off"
           spellCheck={false}
+          // SM-19, phone keyboards: a capital for each word, no autocorrect on names, Enter says "Done".
+          autoCapitalize="words"
+          autoCorrect="off"
+          enterKeyHint="done"
           value={value}
           onChange={(event) => {
             onChange(event.target.value)

@@ -141,6 +141,10 @@ export function TeamCombobox({
         aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
         autoComplete="off"
         spellCheck={false}
+        // SM-19, phone keyboards: a capital for each word, no autocorrect on names, Enter says "Done".
+        autoCapitalize="words"
+        autoCorrect="off"
+        enterKeyHint="done"
         value={text ?? shown}
         onChange={(event) => {
           setText(event.target.value)

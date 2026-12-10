@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-10
+- SM-19 — Phone keyboard: names typed the easy way (v0.34.0)
+  When you type a name on a phone, the keyboard starts each word with a capital, leaves names alone instead of autocorrecting them, and its Enter key says "Done".
 - SM-18 — Phone: Recent and Pinned one tap away (v0.33.0)
   On a phone a "Recent" button in the top bar takes you straight down to your Recent list, once you have saved questions.
 - SM-17 — Install on the phone's home screen as an app (v0.32.0)

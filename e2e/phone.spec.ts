@@ -600,6 +600,19 @@ test('SM-18: the header Recent button jumps to the Recent list', { tag: '@live' 
   await expect.poll(async () => Math.round((await heading.boundingBox())!.y - headerBottom)).toBeLessThanOrEqual(24)
 })
 
+// ---- SM-19: phone keyboard hints on the name boxes ----
+
+test('SM-19: every name box asks for capitals, no autocorrect and a Done key', { tag: '@live' }, async ({ page }) => {
+  const expectHints = async (box: ReturnType<Page['locator']>, name: string) => {
+    await expect(box, name).toHaveAttribute('autocapitalize', 'words')
+    await expect(box, name).toHaveAttribute('autocorrect', 'off')
+    await expect(box, name).toHaveAttribute('enterkeyhint', 'done')
+  }
+  for (const id of ['player', 'vs-player', 'without', 'opponent']) await expectHints(page.locator(`input#${id}`), id)
+  await place(page, 'Team leaders').tap()
+  await expectHints(page.locator('input#team'), 'team')
+})
+
 // ---- Career highs on a phone ----
 
 test('Career highs: the four How choices fit at 390px and a tap builds the career-high question', async ({ page }, testInfo) => {

@@ -22,10 +22,3 @@ Blocked: waits for gauntlet GT-35
 - Works at 390 px and 1280 px.
 **Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
 
-### SM-19 — Phone keyboard: names typed the easy way
-**In short:** When you type a player's name on a phone, the keyboard starts each word with a capital, does not autocorrect names, and its Enter key says "Done".
-**Batch:** D
-From Claude chat, 2026-12-10. The name boxes set only `autoComplete="off"` and `spellCheck={false}`.
-- Player, Vs player, Without and the team boxes get `autoCapitalize="words"`, `autoCorrect="off"` and
-  `enterKeyHint="done"`. What Enter does is unchanged.
-**Tests:** e2e: each of those boxes has the three attributes.
