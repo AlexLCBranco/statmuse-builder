@@ -28,3 +28,18 @@ NBA.com): "put like shotcreator crying emoji in here".
 Blocked: ShotCreator is gone (owner, 2026-12-10: "the crying emoji is because its gone man"), so what did it show that you want back in this row: which numbers or picture, for a player or a team? Claude searched on 2026-12-10, did not find the site and does not know what it showed; with the answer Claude looks for a free site that still does it.
 - Once a site is chosen: same button as the others (name, a few plain words, ↗), opening the current player's page there, and
   off with a plain reason when the site has no page for him (as CraftedNBA, SM-5).
+
+### SM-12 — "Put on whiteboard": send the question to the gauntlet as a live stat card
+**In short:** A new button copies the question you built, so one paste on the gauntlet's whiteboard makes a live table of those numbers.
+**Batch:** B
+From the owner, 2026-12-10 ("ok for everything then"), as part of the live stat card (gauntlet GT-35): he wants a
+player's numbers on the whiteboard without pasting a dead screenshot, and he already builds the question here.
+Blocked: waits for gauntlet GT-35
+- A "Put on whiteboard" button in the question's row of buttons. It copies what gauntlet GT-35's report says its Stats
+  widget reads (the player's ESPN id and name, the opponent, how many games, the stats picked).
+- It is on only for questions the card can draw (a player, with or without an opponent, last N games or the season's
+  games). For the others (quarters, "without player X", team leaders) it is off and says why in plain words: "The
+  whiteboard card can't show this one yet."
+- After the click a short line says what to do next: "Copied. Paste it on the whiteboard."
+- Works at 390 px and 1280 px.
+**Tests:** unit for what is copied and for which questions turn the button off; e2e desktop and phone; one `@live` test.
