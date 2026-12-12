@@ -28,6 +28,7 @@ const teamsList = (page: Page) => page.getByRole('listbox', { name: 'Teams', exa
 /** The question card's Ask (the phone's Ask bar has one too, SM-13). */
 const askLink = (page: Page) => page.getByRole('region', { name: 'Your question' }).getByRole('link', { name: /Ask StatMuse/ })
 const askBar = (page: Page) => page.getByTestId('ask-bar')
+const question = (page: Page) => page.getByTestId('question')
 const recent = (page: Page) => page.getByTestId('recent')
 
 const entry = (i: number) => ({
@@ -68,6 +69,7 @@ test('every state fits a 390px screen with no sideways scroll', async ({ page },
     await chip(page, row!, name!).tap()
   }
   await page.getByRole('combobox', { name: 'Vs player' }).fill('Victor Wembanyama')
+  await page.getByRole('combobox', { name: 'With', exact: true }).fill('Chet Holmgren')
   await page.getByRole('combobox', { name: 'Without' }).fill('Jalen Williams')
   await page.getByRole('combobox', { name: 'Opponent' }).fill('trail')
   await page.getByRole('combobox', { name: 'Opponent' }).press('Enter')
@@ -600,6 +602,24 @@ test('SM-18: the header Recent button jumps to the Recent list', { tag: '@live' 
   await expect.poll(async () => Math.round((await heading.boundingBox())!.y - headerBottom)).toBeLessThanOrEqual(24)
 })
 
+// ---- SM-20: the With box on a phone ----
+
+test('SM-20: the With box sits full width between Vs player and Without, and a tap on a suggestion fills it', async ({ page }) => {
+  await playerBox(page).fill('Jamal Murray')
+  const box = (name: string) => page.getByRole('combobox', { name, exact: true })
+  const [vs, withBox, without] = await Promise.all(['Vs player', 'With', 'Without'].map(async (name) => (await box(name).boundingBox())!))
+  expect(withBox.y).toBeGreaterThan(vs!.y)
+  expect(without!.y).toBeGreaterThan(withBox!.y)
+  expect(withBox!.width).toBeGreaterThan(280)
+  // A phone scrolls a focused box up above its keyboard; Playwright only
+  // brings it to the bottom edge, where the list would open off screen.
+  await box('With').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await box('With').fill('nikola jok')
+  await page.getByRole('listbox', { name: 'Teammates who played' }).getByRole('option', { name: 'Nikola Jokic' }).tap()
+  await expect(box('With')).toHaveValue('Nikola Jokic')
+  await expect(question(page)).toHaveText('Jamal Murray stats with Nikola Jokic')
+})
+
 // ---- SM-19: phone keyboard hints on the name boxes ----
 
 test('SM-19: every name box asks for capitals, no autocorrect and a Done key', { tag: '@live' }, async ({ page }) => {
@@ -608,7 +628,7 @@ test('SM-19: every name box asks for capitals, no autocorrect and a Done key', {
     await expect(box, name).toHaveAttribute('autocorrect', 'off')
     await expect(box, name).toHaveAttribute('enterkeyhint', 'done')
   }
-  for (const id of ['player', 'vs-player', 'without', 'opponent']) await expectHints(page.locator(`input#${id}`), id)
+  for (const id of ['player', 'vs-player', 'with-player', 'without', 'opponent']) await expectHints(page.locator(`input#${id}`), id)
   await place(page, 'Team leaders').tap()
   await expectHints(page.locator('input#team'), 'team')
 })

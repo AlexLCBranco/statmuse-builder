@@ -196,11 +196,10 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
           <TeamCombobox id="opponent" value={query.opponent} onChange={(opponent) => onChange({ opponent })} />,
           'opponent',
         )}
-      </Row>
-
-      {offers('vsPlayer') && offers('without') && (
-        <Row>
-          {filter(
+        {/* The two "vs" filters share a row; With and Without get the next
+            one, so three boxes never squeeze into one line (SM-20). */}
+        {offers('vsPlayer') &&
+          filter(
             'vsPlayer',
             'Vs player',
             <PlayerCombobox
@@ -212,6 +211,23 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
               listLabel="Opponent players"
             />,
             'vs-player',
+          )}
+      </Row>
+
+      {offers('withPlayer') && offers('without') && (
+        <Row>
+          {filter(
+            'withPlayer',
+            'With',
+            <PlayerCombobox
+              id="with-player"
+              value={query.withPlayer}
+              onChange={(withPlayer) => onChange({ withPlayer })}
+              onSubmit={onSubmit}
+              placeholder="A teammate who played"
+              listLabel="Teammates who played"
+            />,
+            'with-player',
           )}
           {filter(
             'without',

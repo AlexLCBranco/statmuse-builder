@@ -10,7 +10,7 @@ const gameLog: QueryState = { ...DEFAULT_QUERY, view: 'gamelog' }
 const leaders: QueryState = { ...DEFAULT_QUERY, mode: 'leaders', team: 'Lakers' }
 const league: QueryState = { ...leaders, team: 'NBA' }
 
-const ALL_FILTERS: FilterKey[] = ['stat', 'quarter', 'court', 'opponent', 'vsPlayer', 'without', 'result', 'period']
+const ALL_FILTERS: FilterKey[] = ['stat', 'quarter', 'court', 'opponent', 'vsPlayer', 'withPlayer', 'without', 'result', 'period']
 const offered = (query: QueryState) => ALL_FILTERS.filter((key) => offersFilter(query, key))
 
 describe('STAT_OPTIONS', () => {
@@ -43,7 +43,7 @@ describe('what each mode offers', () => {
     expect(offersLastN(player)).toBe(true)
   })
 
-  it('leaders: no All stats, no Turnovers, no Vs player or Without', () => {
+  it('leaders: no All stats, no Turnovers, no Vs player, With or Without', () => {
     expect(offered(leaders)).toEqual(['stat', 'quarter', 'court', 'opponent', 'result', 'period'])
     expect(labels(statOptions(leaders))).toEqual([
       'Points', 'Rebounds', 'Assists', 'FGA', 'FGM', '3PA', '3PM', 'Steals', 'Blocks', 'Minutes',

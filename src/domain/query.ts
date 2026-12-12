@@ -16,7 +16,8 @@ export const VIEWS: readonly View[] = ['averages', 'gamelog', 'best', 'season']
  * Each filter holds the exact question words from `options.ts` ('' = no
  * filter). `lastN` is the custom "last N games" box, kept as a string because
  * it mirrors a text input ('' = empty). `vsPlayer` is a typed player matchup
- * ("vs Kon Knueppel") and `without` a teammate who sat out, both free text.
+ * ("vs Kon Knueppel"), `withPlayer` a teammate who played (SM-20) and `without`
+ * a teammate who sat out, all free text.
  * `rest` is the back-to-back preset.
  */
 export interface QueryState {
@@ -29,6 +30,7 @@ export interface QueryState {
   court: string
   opponent: string
   vsPlayer: string
+  withPlayer: string
   without: string
   rest: string
   period: string
@@ -53,6 +55,7 @@ export const DEFAULT_QUERY: QueryState = {
   court: '',
   opponent: '',
   vsPlayer: '',
+  withPlayer: '',
   without: '',
   rest: '',
   period: '',
@@ -135,6 +138,7 @@ function filterWords(query: QueryState): [FilterKey, string][] {
     ['court', query.court],
     ['opponent', query.opponent && `vs ${query.opponent}`],
     ['vsPlayer', query.vsPlayer.trim() && `vs ${query.vsPlayer.trim()}`],
+    ['withPlayer', query.withPlayer.trim() && `with ${query.withPlayer.trim()}`],
     ['without', query.without.trim() && `without ${query.without.trim()}`],
     ['rest', query.rest],
     ['result', query.result],
@@ -164,8 +168,9 @@ function statWords(query: QueryState, stat: string): string {
 
 /**
  * The question in order: subject, stat, quarter, court, opponent team,
- * opponent player, without, back-to-back, result, period. StatMuse reads both "vs" parts
- * together ("vs Warriors vs Stephen Curry"). Empty and hidden
+ * opponent player, with, without, back-to-back, result, period. StatMuse reads both "vs" parts
+ * together ("vs Warriors vs Stephen Curry"), and "with X without Y" together
+ * (checked 2026-12-12). Empty and hidden
  * filters are left out; the subject part is always first, even when empty, so
  * the UI can show a placeholder in its place.
  */

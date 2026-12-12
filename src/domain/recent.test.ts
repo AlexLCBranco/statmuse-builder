@@ -209,6 +209,11 @@ describe('parseRecent', () => {
     expect(parseRecent(old)[0]?.query).toMatchObject({ mode: 'player', view: 'averages', team: '' })
   })
 
+  it('keeps the With box (SM-20)', () => {
+    const saved = [{ question: 'x', query: { player: 'Jamal Murray', withPlayer: 'Nikola Jokic' } }]
+    expect(parseRecent(saved)[0]?.query).toMatchObject({ player: 'Jamal Murray', withPlayer: 'Nikola Jokic' })
+  })
+
   it('falls back to the defaults for an unknown mode or view', () => {
     const saved = [{ question: 'x', query: { mode: 'coach', view: 'chart', team: 'Lakers' } }]
     expect(parseRecent(saved)[0]?.query).toMatchObject({ mode: 'player', view: 'averages', team: 'Lakers' })

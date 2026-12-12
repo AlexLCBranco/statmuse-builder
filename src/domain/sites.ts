@@ -101,6 +101,7 @@ function nbaLeftOut(query: QueryState): string[] {
   const out: string[] = []
   if (query.quarter) out.push(query.quarter.replace(/^in /, ''))
   if (!isLeaders(query) && query.vsPlayer.trim()) out.push(`games against ${query.vsPlayer.trim()}`)
+  if (!isLeaders(query) && query.withPlayer.trim()) out.push(`games with ${query.withPlayer.trim()}`)
   if (!isLeaders(query) && query.without.trim()) out.push(`games without ${query.without.trim()}`)
   if (query.rest) out.push('back-to-backs')
   if (effectivePeriod(query) === 'career') out.push('a whole career')

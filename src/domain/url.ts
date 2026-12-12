@@ -32,6 +32,7 @@ const PARAMS: readonly (readonly [keyof QueryState, string])[] = [
   ['court', 'court'],
   ['opponent', 'opponent'],
   ['vsPlayer', 'vs'],
+  ['withPlayer', 'with'],
   ['without', 'without'],
   ['rest', 'rest'],
   ['result', 'result'],

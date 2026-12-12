@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-12, v0.35.0_
+_Last updated: 2026-12-12, v0.36.0_
 
 ## What it is
 
@@ -289,7 +289,7 @@ Layers: `app -> features -> lib -> domain -> styles`
   "Reset done" for 1.5s. It closes on a click outside and on Escape, and
   floats over the page (no extra height). Saved: mode, view, stat, quarter,
   court, result, period and a custom "last N" (`smb.defaults`, with
-  `version: 1`). Never saved: player, team, opponent, vs player, without.
+  `version: 1`). Never saved: player, team, opponent, vs player, with, without.
   On load the saved rows are pressed; a corrupt entry, another version, or a
   value that is no longer a chip falls back to the factory default for that
   row. Reset removes the key and puts the button rows (mode and view too)
@@ -310,7 +310,9 @@ Layers: `app -> features -> lib -> domain -> styles`
   career) + custom "last N games" (1–82, wins over the chips)
 - Opponent box: a dropdown you can type into (nickname or city); only a real
   team is kept
-- Vs player and Without boxes (player mode, both views)
+- Vs player box (next to Opponent), With and Without boxes (a teammate who
+  played / sat out; next to each other) (player mode, every view). "with X
+  without Y" checked on StatMuse 2026-12-12 (SM-20)
 - **Clear**: "Clear all" empties the boxes, puts the filter rows back to the
   saved defaults (factory ones when none are saved), keeps the current mode
   and view, and focuses the first box; each filter has a small ✕ that shows

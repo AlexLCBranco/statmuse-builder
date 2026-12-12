@@ -74,6 +74,7 @@ describe('whiteboardPaste: questions the card cannot draw', () => {
     ['a team in the Player box', q({ player: 'Spurs' }), WEMBY],
     ['a quarter', q({ quarter: 'in the 4th quarter' }), WEMBY],
     ['without a teammate', q({ without: 'De’Aaron Fox' }), WEMBY],
+    ['with a teammate', q({ withPlayer: 'De’Aaron Fox' }), WEMBY],
     ['vs a player', q({ vsPlayer: 'Jayson Tatum' }), WEMBY],
     ['home or away', q({ court: 'at home' }), WEMBY],
     ['a back-to-back', q({ rest: 'on the second night of a back to back' }), WEMBY],

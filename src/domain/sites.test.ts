@@ -162,12 +162,12 @@ describe('NBA.com potential assists (SM-8)', () => {
   })
 
   it('leaves out what NBA.com cannot pick, and says so in the hover', () => {
-    const query = { quarter: 'in the 4th quarter', rest: 'on the second night of a back to back', without: 'Zach LaVine', vsPlayer: 'LeBron James', period: 'career' }
+    const query = { quarter: 'in the 4th quarter', rest: 'on the second night of a back to back', withPlayer: 'DeMar DeRozan', without: 'Zach LaVine', vsPlayer: 'LeBron James', period: 'career' }
     expect(url(query)).toBe('?TeamID=1610612758')
     const link = siteLinks(q({ player: 'Domantas Sabonis', ...query }), { name: 'Domantas Sabonis', bio: { espn: '1', team: 'SAC' } }, SEASON, TODAY).at(-1)!
     expect(link.tip).toBe(
       'NBA.com: how the Kings players pass, with potential assists. A potential assist is a pass to a teammate who shoots right away, made or missed. ' +
-        "Find Domantas Sabonis on the list. NBA.com can't pick the 4th quarter, games against LeBron James, games without Zach LaVine, back-to-backs, a whole career, so it shows all games for that.",
+        "Find Domantas Sabonis on the list. NBA.com can't pick the 4th quarter, games against LeBron James, games with DeMar DeRozan, games without Zach LaVine, back-to-backs, a whole career, so it shows all games for that.",
     )
   })
 

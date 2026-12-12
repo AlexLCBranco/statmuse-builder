@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { FACTORY_SELECTIONS } from './defaults'
 import {
   activeFilterCount,
+  activeFilters,
   buildQuestion,
   clearAll,
   DEFAULT_QUERY,
@@ -46,6 +47,7 @@ describe('DEFAULT_QUERY', () => {
       court: '',
       opponent: '',
       vsPlayer: '',
+      withPlayer: '',
       without: '',
       rest: '',
       period: '',
@@ -106,6 +108,38 @@ describe('buildQuestion (player mode)', () => {
     expect(
       buildQuestion(q({ stat: 'points', opponent: 'Lakers', vsPlayer: 'LeBron James', without: 'Jaylen Brown', result: 'in wins' })),
     ).toBe('Jayson Tatum points vs Lakers vs LeBron James without Jaylen Brown in wins')
+  })
+
+  // SM-20. Checked on StatMuse 2026-12-12: "Jamal Murray stats with Nikola
+  // Jokic" (+ "vs Lakers", + "last 5 games", + "without Aaron Gordon") and
+  // "Nuggets stats with Nikola Jokic" all answered right.
+  it('"with" a teammate: after the vs parts, before "without"', () => {
+    const murray = (changes: Partial<QueryState>) => q({ player: 'Jamal Murray', ...changes })
+    expect(buildQuestion(murray({ withPlayer: 'Nikola Jokic', period: 'this season' }))).toBe(
+      'Jamal Murray stats with Nikola Jokic this season',
+    )
+    expect(buildQuestion(murray({ opponent: 'Lakers', withPlayer: 'Nikola Jokic' }))).toBe(
+      'Jamal Murray stats vs Lakers with Nikola Jokic',
+    )
+    expect(buildQuestion(murray({ withPlayer: 'Nikola Jokic', lastN: '5' }))).toBe(
+      'Jamal Murray stats with Nikola Jokic last 5 games',
+    )
+    expect(activeFilters(murray({ withPlayer: 'Nikola Jokic' }))).toEqual(['withPlayer'])
+  })
+
+  it('"with" and "without" together: the question says both', () => {
+    expect(buildQuestion(q({ player: 'Jamal Murray', withPlayer: 'Nikola Jokic', without: 'Aaron Gordon' }))).toBe(
+      'Jamal Murray stats with Nikola Jokic without Aaron Gordon',
+    )
+  })
+
+  it('"with" works for a team in the Player box', () => {
+    expect(buildQuestion(q({ player: 'Nuggets', withPlayer: 'Nikola Jokic' }))).toBe('Nuggets stats with Nikola Jokic')
+  })
+
+  it('"with" trims spaces and leaves an empty box out', () => {
+    expect(buildQuestion(q({ withPlayer: '  Jaylen Brown ' }))).toBe('Jayson Tatum stats with Jaylen Brown')
+    expect(buildQuestion(q({ withPlayer: '   ' }))).toBe('Jayson Tatum stats')
   })
 
   it('trims spaces around typed names', () => {
@@ -310,6 +344,7 @@ describe('row reset', () => {
     court: 'at home',
     opponent: 'Heat',
     vsPlayer: 'Bam Adebayo',
+    withPlayer: 'Tyler Herro',
     without: 'Jaylen Brown',
     result: 'in wins',
     period: 'career',
@@ -317,7 +352,7 @@ describe('row reset', () => {
   })
 
   it('knows when a row is at its default', () => {
-    for (const key of ['stat', 'quarter', 'court', 'opponent', 'vsPlayer', 'without', 'result', 'period'] as const) {
+    for (const key of ['stat', 'quarter', 'court', 'opponent', 'vsPlayer', 'withPlayer', 'without', 'result', 'period'] as const) {
       expect(isRowDefault(q({}), key)).toBe(true)
       expect(isRowDefault(full, key)).toBe(false)
     }
@@ -330,7 +365,7 @@ describe('row reset', () => {
     expect(isRowDefault(q({ stat: 'points' }), 'stat')).toBe(false)
   })
 
-  it.each(['quarter', 'court', 'opponent', 'vsPlayer', 'without', 'result'] as const)('resets only the %s row', (key) => {
+  it.each(['quarter', 'court', 'opponent', 'vsPlayer', 'withPlayer', 'without', 'result'] as const)('resets only the %s row', (key) => {
     expect(resetRow(full, key)).toEqual({ ...full, [key]: '' })
   })
 

@@ -32,11 +32,11 @@ async function expectFactory(page: Page) {
   await expect(lastN(page)).toHaveValue('')
 }
 
-/** The four boxes that are never saved. */
+/** The five boxes that are never saved. */
 async function expectBoxesEmpty(page: Page) {
   await expect(playerBox(page)).toHaveValue('')
-  for (const name of ['Opponent', 'Vs player', 'Without']) {
-    await expect(page.getByRole('combobox', { name })).toHaveValue('')
+  for (const name of ['Opponent', 'Vs player', 'With', 'Without']) {
+    await expect(page.getByRole('combobox', { name, exact: true })).toHaveValue('')
   }
 }
 
@@ -51,6 +51,7 @@ async function chooseEverything(page: Page) {
   await page.getByRole('combobox', { name: 'Opponent' }).fill('heat')
   await page.getByRole('combobox', { name: 'Opponent' }).press('Enter')
   await page.getByRole('combobox', { name: 'Vs player' }).fill('Kevin Durant')
+  await page.getByRole('combobox', { name: 'With', exact: true }).fill('Austin Reaves')
   await page.getByRole('combobox', { name: 'Without' }).fill('Luka Doncic')
 }
 
@@ -175,7 +176,7 @@ test('Clear all goes back to the saved defaults and empties the boxes', async ({
   await chip(page, 'Result', 'Losses').click()
   await lastN(page).fill('3')
   await expect(question(page)).toHaveText(
-    'LeBron James rebounds in the 1st quarter on the road vs Heat vs Kevin Durant without Luka Doncic in losses last 3 games',
+    'LeBron James rebounds in the 1st quarter on the road vs Heat vs Kevin Durant with Austin Reaves without Luka Doncic in losses last 3 games',
   )
 
   await page.getByRole('button', { name: 'Clear all' }).click()

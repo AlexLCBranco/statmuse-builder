@@ -48,7 +48,7 @@ describe('FACTORY_SELECTIONS', () => {
 
 describe('currentSelections', () => {
   it('takes the button rows and leaves out every box', () => {
-    const query = q({ ...CHOSEN, player: 'LeBron James', team: 'Lakers', opponent: 'Heat', vsPlayer: 'Kevin Durant', without: 'Luka Doncic' })
+    const query = q({ ...CHOSEN, player: 'LeBron James', team: 'Lakers', opponent: 'Heat', vsPlayer: 'Kevin Durant', withPlayer: 'Austin Reaves', without: 'Luka Doncic' })
     expect(currentSelections(query)).toEqual(CHOSEN)
   })
 
@@ -113,9 +113,9 @@ describe('parseDefaults', () => {
   })
 
   it('never saves or restores a box', () => {
-    const saved = parseDefaults({ ...toStored(CHOSEN), player: 'LeBron James', opponent: 'Heat', vsPlayer: 'X', without: 'Y', team: 'Lakers' })
+    const saved = parseDefaults({ ...toStored(CHOSEN), player: 'LeBron James', opponent: 'Heat', vsPlayer: 'X', withPlayer: 'Z', without: 'Y', team: 'Lakers' })
     expect(saved).toEqual(CHOSEN)
-    expect(startQuery(saved)).toMatchObject({ player: '', team: '', opponent: '', vsPlayer: '', without: '' })
+    expect(startQuery(saved)).toMatchObject({ player: '', team: '', opponent: '', vsPlayer: '', withPlayer: '', without: '' })
   })
 })
 

@@ -15,7 +15,7 @@ import { DEFAULT_QUERY, effectivePeriod, effectiveStat, parseLastN, type QuerySt
 /**
  * "Default selections": the buttons the user wants pressed every time the
  * app loads. Only the button rows are saved (see `Selections`); the player,
- * team, opponent, vs player and without boxes always start empty.
+ * team, opponent, vs player, with and without boxes always start empty.
  */
 
 /** Raised when the saved shape changes; other versions are ignored. */

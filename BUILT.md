@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- SM-20 — "With" a teammate, next to "Without" (v0.36.0)
+  A new "With" box asks for a player's (or team's) numbers only in the games a teammate played, like "Jamal Murray stats with Nikola Jokic this season"; it can be used together with "Without".
 - SM-12 — "Put on whiteboard": send the question to the gauntlet as a live stat card (v0.35.0)
   A new "Put on whiteboard" button copies a player's last games (Last 5, 10, 20 or your own number, against one team or any) so one paste on the gauntlet's whiteboard makes the live table; for other questions, like "This season" or a quarter, it is greyed out and says "The whiteboard card can't show this one yet."
 

@@ -27,7 +27,7 @@ const chip = (page: Page, groupName: string, name: string) =>
 /**
  * Opens every box that suggests, one at a time, and checks its list sits
  * under it: Player (retyped with a player already chosen, the owner's case),
- * Opponent, Vs player, Without, and the Team leaders team box.
+ * Opponent, Vs player, With, Without, and the Team leaders team box.
  */
 export async function expectEveryListUnderItsBox(page: Page, click: (target: Locator) => Promise<void>) {
   const player = combo(page, 'Player')
@@ -53,6 +53,12 @@ export async function expectEveryListUnderItsBox(page: Page, click: (target: Loc
   await expectListUnderBox(vs, listbox(page, 'Opponent players'))
   await vs.fill('')
   await vs.blur()
+
+  const withBox = page.getByRole('combobox', { name: 'With', exact: true })
+  await withBox.fill('a')
+  await expectListUnderBox(withBox, listbox(page, 'Teammates who played'))
+  await withBox.fill('')
+  await withBox.blur()
 
   const without = combo(page, 'Without')
   await without.fill('a')

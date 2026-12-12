@@ -8,7 +8,7 @@ import type { QueryState } from './query'
  * Hidden filters keep their value in the state, so switching back restores
  * them; they are just left out of the question.
  */
-export type FilterKey = 'stat' | 'quarter' | 'court' | 'opponent' | 'vsPlayer' | 'without' | 'rest' | 'result' | 'period'
+export type FilterKey = 'stat' | 'quarter' | 'court' | 'opponent' | 'vsPlayer' | 'withPlayer' | 'without' | 'rest' | 'result' | 'period'
 
 type Context = Pick<QueryState, 'mode' | 'view' | 'team'>
 
@@ -35,8 +35,8 @@ const SEASONS: readonly string[] = ['this season', 'last season']
 
 export const isLeague = (query: Context): boolean => isLeaders(query) && query.team === LEAGUE
 
-/** Leaders questions have no single player to match up or sit out. */
-const HIDDEN_IN_LEADERS: readonly FilterKey[] = ['vsPlayer', 'without']
+/** Leaders questions have no single player to match up, play with or sit out. */
+const HIDDEN_IN_LEADERS: readonly FilterKey[] = ['vsPlayer', 'withPlayer', 'without']
 
 /** Player questions (averages and game by game alike) take every filter. */
 export function offersFilter(query: Context, key: FilterKey): boolean {

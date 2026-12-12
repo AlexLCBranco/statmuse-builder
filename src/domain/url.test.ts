@@ -19,11 +19,11 @@ describe('queryToSearch', () => {
   it('writes every field under its own name', () => {
     const full = q({
       mode: 'leaders', view: 'gamelog', player: 'A B', team: 'Celtics', stat: 'assists', quarter: 'in the 4th quarter',
-      court: 'at home', opponent: 'Lakers', vsPlayer: 'C D', without: 'E F', rest: 'on the second night of a back to back',
+      court: 'at home', opponent: 'Lakers', vsPlayer: 'C D', withPlayer: 'G H', without: 'E F', rest: 'on the second night of a back to back',
       result: 'in wins', period: 'career', lastN: '7',
     })
     expect([...new URLSearchParams(queryToSearch(full)).keys()]).toEqual([
-      'mode', 'view', 'player', 'team', 'stat', 'quarter', 'court', 'opponent', 'vs', 'without', 'rest', 'result', 'period', 'lastN',
+      'mode', 'view', 'player', 'team', 'stat', 'quarter', 'court', 'opponent', 'vs', 'with', 'without', 'rest', 'result', 'period', 'lastN',
     ])
   })
 
