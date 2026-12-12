@@ -36,14 +36,18 @@ test.describe('at 1280x800', () => {
     await expect(college).toHaveAttribute('target', '_blank')
     await expect(college).toHaveAttribute('title', 'See the Villanova team of 2017-18')
 
-    // Right after the last action button: at 1280 the card has no room for it
-    // on that line, so it starts the next line, under Ask, inside the card.
+    // Right after the last action button. At 1280 the first line is Ask to
+    // Clear all; Put on whiteboard (SM-12) starts the next line, under Ask,
+    // and the line follows it there, inside the card.
     const clear = (await page.getByRole('button', { name: 'Clear all' }).boundingBox())!
     const ask = (await page.getByRole('link', { name: 'Ask StatMuse' }).boundingBox())!
+    const whiteboard = (await page.getByRole('button', { name: 'Put on whiteboard' }).boundingBox())!
     const slot = (await bio(page).boundingBox())!
     const card = (await page.getByRole('region', { name: 'Your question' }).boundingBox())!
+    expect(whiteboard.y).toBeGreaterThanOrEqual(clear.y + clear.height)
+    expect(Math.abs(whiteboard.x - ask.x)).toBeLessThanOrEqual(1)
     expect(slot.y).toBeGreaterThanOrEqual(clear.y + clear.height)
-    expect(Math.abs(slot.x - ask.x)).toBeLessThanOrEqual(1)
+    expect(slot.x).toBeGreaterThan(whiteboard.x + whiteboard.width)
     expect(slot.x + slot.width).toBeLessThanOrEqual(card.x + card.width)
     // Everything is still on one screen: the page does not scroll.
     expect(await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, scrollY])).toEqual([0, 0])

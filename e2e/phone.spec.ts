@@ -510,11 +510,11 @@ test('SM-15: with a share menu, one Share button sends the question and its link
   await page.getByRole('combobox', { name: 'Vs player' }).blur()
   await expect(page.getByRole('button', { name: 'Copy question' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Copy link' })).toHaveCount(0)
-  await expect(actionNames(page)).toHaveText(['Share', 'Clear all', '⇄ Swap players'])
-  // Share, Swap players and Clear all on one row, under Ask.
+  await expect(actionNames(page)).toHaveText(['Share', 'Clear all', '⇄ Swap players', 'Put on whiteboard'])
+  // Under Ask, in two rows at most (SM-12 added a fourth button, so they wrap).
   const tops = await actionNames(page).evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
-  expect(new Set(tops).size).toBe(1)
-  expect(tops[0]).toBeGreaterThan((await askLink(page).boundingBox())!.y)
+  expect(new Set(tops).size).toBeLessThanOrEqual(2)
+  expect(Math.min(...tops)).toBeGreaterThan((await askLink(page).boundingBox())!.y)
   await page.getByRole('button', { name: 'Share', exact: true }).scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'sm15-share')
 
@@ -542,7 +542,7 @@ test('SM-15: without a share menu the two copy buttons stay', async ({ page }) =
   await page.reload()
   await playerBox(page).fill('Jayson Tatum')
   await playerBox(page).blur()
-  await expect(actionNames(page)).toHaveText(['Copy question', 'Copy link', 'Clear all'])
+  await expect(actionNames(page)).toHaveText(['Copy question', 'Copy link', 'Clear all', 'Put on whiteboard'])
   await expect(page.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0)
 })
 
@@ -643,4 +643,28 @@ test('Season highs on a phone: a tap builds the best game this season', async ({
 
 test('SM-10: every suggestion list opens under its box, never over it', async ({ page }) => {
   await expectEveryListUnderItsBox(page, (target) => target.tap())
+})
+
+// ---- SM-12: Put on whiteboard ----
+
+test('SM-12: Put on whiteboard on a phone: a tap copies, the line under the buttons says what to do', async ({ page, context }, testInfo) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/?player=Victor+Wembanyama&period=last+5+games')
+  const button = page.getByRole('button', { name: 'Put on whiteboard' })
+  const note = page.getByTestId('whiteboard-note')
+  await expect(button).toHaveAttribute('aria-disabled', 'false')
+  await button.scrollIntoViewIfNeeded()
+  await button.tap()
+  await expect(note).toHaveText('Copied. Paste it on the whiteboard.')
+  await expect(note).toBeInViewport()
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toMatchObject({ espn: '5104157', last: 5 })
+  await expectFits(page, testInfo, 'sm12-whiteboard')
+
+  // This season: off, and a tap says why.
+  await page.goto('/?player=Victor+Wembanyama&period=this+season')
+  await expect(button).toHaveAttribute('aria-disabled', 'true')
+  await button.scrollIntoViewIfNeeded()
+  await button.tap({ force: true }) // Playwright skips aria-disabled buttons; a real tap still reaches it.
+  await expect(note).toHaveText("The whiteboard card can't show this one yet.")
+  await expectFits(page, testInfo, 'sm12-whiteboard-off')
 })

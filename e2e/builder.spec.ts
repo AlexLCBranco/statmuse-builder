@@ -440,7 +440,7 @@ const actions = (page: Page) => page.getByRole('region', { name: 'Your question'
 
 test('Hoop Rotations (SM-7): first in Other sites, the same player or team on rotationkit', async ({ page }) => {
   // Not among the action buttons any more, and no button with an empty box.
-  await expect(actions(page)).toHaveText(['Ask StatMuse ↗', 'Copy question', 'Copy link', 'Clear all'])
+  await expect(actions(page)).toHaveText(['Ask StatMuse ↗', 'Copy question', 'Copy link', 'Clear all', 'Put on whiteboard'])
   await expect(page.getByTestId('rotations')).toHaveCount(0)
   await expect(rotations(page)).toHaveCount(0)
 
@@ -452,7 +452,7 @@ test('Hoop Rotations (SM-7): first in Other sites, the same player or team on ro
   await expect(rotations(page)).toHaveAttribute('href', `${ROTATIONKIT}#/player?name=De'Aaron%20Fox`)
   await expect(rotations(page)).toHaveAttribute('target', '_blank')
   await expect(rotations(page)).toHaveAttribute('title', "Opens De'Aaron Fox's rotations on Hoop Rotations: who was on the court, minute by minute.")
-  await expect(actions(page)).toHaveText(['Ask StatMuse ↗', 'Copy question', 'Copy link', 'Clear all'])
+  await expect(actions(page)).toHaveText(['Ask StatMuse ↗', 'Copy question', 'Copy link', 'Clear all', 'Put on whiteboard'])
   // The name is orange, like the player's name in the question; ESPN's is not.
   const color = (testId: string) => page.getByTestId(testId).locator('span').first().evaluate((el) => getComputedStyle(el).color)
   const accent = await page.getByTestId('question').locator('b').first().evaluate((el) => getComputedStyle(el).color)
@@ -1005,7 +1005,7 @@ test.describe('layout at 1920x1080', () => {
     expect(await chip(page, 'Stat', 'Points').evaluate((el) => getComputedStyle(el).paddingLeft)).toBe('20px')
 
     // Action buttons: 52px tall, 17px text; Ask is the widest.
-    const actions = [askLink(page), ...['Copy question', 'Copy link', 'Clear all'].map((name) => page.getByRole('button', { name }))]
+    const actions = [askLink(page), ...['Copy question', 'Copy link', 'Clear all', 'Put on whiteboard'].map((name) => page.getByRole('button', { name }))]
     const sizes = await Promise.all(actions.map(measure))
     for (const { height, fontSize } of sizes) {
       expect(height).toBeGreaterThanOrEqual(52)
@@ -1412,4 +1412,62 @@ test('Season highs asks for the best game this season or last season', { tag: '@
 
 test('SM-10: every suggestion list opens under its box, never over it', { tag: '@live' }, async ({ page }) => {
   await expectEveryListUnderItsBox(page, (target) => target.click())
+})
+
+// ---- SM-12: Put on whiteboard ----
+
+const whiteboardButton = (page: Page) => page.getByRole('button', { name: 'Put on whiteboard' })
+const whiteboardNote = (page: Page) => page.getByTestId('whiteboard-note')
+
+test('SM-12: Put on whiteboard copies the line the gauntlet reads', { tag: '@live' }, async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await playerBox(page).fill('Victor Wembanyama')
+  await page.getByRole('combobox', { name: 'Opponent' }).fill('Celtics')
+  await page.getByRole('combobox', { name: 'Opponent' }).press('Enter')
+  await page.getByRole('spinbutton', { name: 'Last N games' }).fill('2')
+  await chip(page, 'Stat', 'Points').click()
+  await expect(question(page)).toHaveText('Victor Wembanyama points vs Celtics last 2 games')
+  // On once the roster data (with his ESPN id) has loaded.
+  await expect(whiteboardButton(page)).toHaveAttribute('aria-disabled', 'false')
+  await whiteboardButton(page).click()
+  await expect(whiteboardNote(page)).toHaveText('Copied. Paste it on the whiteboard.')
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({
+    gauntlet: 'stats',
+    v: 1,
+    espn: '5104157',
+    player: 'Victor Wembanyama',
+    opp: 'Celtics',
+    last: 2,
+    stats: ['PTS'],
+    statmuse: `${ASK}victor-wembanyama-points-vs-celtics-last-2-games`,
+  })
+})
+
+test('SM-12: questions the card cannot draw: the button is off and says why', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.evaluate(() => navigator.clipboard.writeText('before'))
+  // Nothing picked: off, and pressing it does nothing.
+  await expect(whiteboardButton(page)).toHaveAttribute('aria-disabled', 'true')
+  // force: Playwright skips aria-disabled buttons; a real click still reaches it.
+  await whiteboardButton(page).click({ force: true })
+  await expect(whiteboardNote(page)).toBeHidden()
+
+  // A player but Any period (this season): off, and a press says why.
+  await playerBox(page).fill('Victor Wembanyama')
+  await expect(whiteboardButton(page)).toHaveAttribute('aria-disabled', 'true')
+  await expect(whiteboardButton(page)).toHaveAttribute('title', "The whiteboard card can't show this one yet.")
+  await whiteboardButton(page).click({ force: true })
+  await expect(whiteboardNote(page)).toHaveText("The whiteboard card can't show this one yet.")
+
+  // Last 10: on. A quarter turns it off again.
+  await chip(page, 'Period', 'Last 10').click()
+  await expect(whiteboardButton(page)).toHaveAttribute('aria-disabled', 'false')
+  await chip(page, 'Quarter', 'Q4').click()
+  await expect(whiteboardButton(page)).toHaveAttribute('aria-disabled', 'true')
+
+  // Team leaders: off.
+  await place(page, 'Team leaders').click()
+  await teamBox(page).fill('Spurs')
+  await expect(whiteboardButton(page)).toHaveAttribute('aria-disabled', 'true')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('before')
 })

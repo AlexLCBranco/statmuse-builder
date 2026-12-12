@@ -185,6 +185,11 @@ export function buildQuestion(query: QueryState): string {
     .join(' ')
 }
 
+/** The filters (not counting the stat) that are in the question, in order. */
+export function activeFilters(query: QueryState): FilterKey[] {
+  return filterWords(query).map(([key]) => key)
+}
+
 /** How many filters (not counting the stat) are in the question. */
 export function activeFilterCount(query: QueryState): number {
   return filterWords(query).length

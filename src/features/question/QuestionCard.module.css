@@ -108,9 +108,9 @@
   color: var(--color-muted);
 }
 
-/* Phones. SM-15: Ask gets a line of its own; the other actions (Share,
-   Swap players, Clear all) share the next line, wrapping only when a
-   fourth one shows. */
+/* Phones. SM-15: Ask gets a line of its own; the other actions (Share or
+   the two copy buttons, Put on whiteboard, Clear all, Swap players) share
+   the lines under it, as many per line as fit. */
 @media (max-width: 640px) {
   /* SM-16: no address line; the Ask button right under it opens that address. */
   .url {
@@ -127,4 +127,16 @@
     justify-content: center;
     padding: 0 var(--space-2);
   }
+}
+
+/* SM-12: "Copied. Paste it on the whiteboard." under the buttons. Empty, it
+   takes no room, so nothing moves until there is something to say. */
+.note {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-muted);
+}
+
+.note:empty {
+  display: none;
 }

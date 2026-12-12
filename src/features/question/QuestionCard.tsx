@@ -6,10 +6,12 @@ import { PLAYERS } from '../../domain/data/players'
 import { buildQuestion, canSwapPlayers, isReady, questionParts, tooManyFilters, type QueryState } from '../../domain/query'
 import { shareContent } from '../../domain/share'
 import { statmuseUrl } from '../../domain/slug'
+import { WHITEBOARD_COPIED, WHITEBOARD_OFF, whiteboardPaste } from '../../domain/whiteboard'
 import { copyText, selectContents } from '../../lib/clipboard'
 import { canShare, share } from '../../lib/share'
 import { PHONE_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { BioLine } from '../bio/BioLine'
+import { useBio } from '../bio/useBio'
 import { SiteLinks } from '../sites/SiteLinks'
 import styles from './QuestionCard.module.css'
 
@@ -27,6 +29,8 @@ interface Props {
 }
 
 const TOAST_MS = 1800
+/** The whiteboard line says what to do next: a little more time to read it. */
+const NOTE_MS = 4000
 
 /** The hero: the question as a sentence, its exact URL, and the actions. */
 export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, onSwap }: Props) {
@@ -37,6 +41,11 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
   const bioName = bioPlayer(query, PLAYERS)
   const urlElement = useRef<HTMLDivElement>(null)
   const [toast, setToast] = useState('')
+  // SM-12: the text the whiteboard reads; null when its card can't draw this question.
+  const espn = useBio(bioName)?.espn ?? null
+  const paste = whiteboardPaste(query, espn)
+  // Its message sits under the buttons, by the button pressed: too long for the corner on a phone.
+  const [note, setNote] = useState('')
   // SM-15: on a phone with a share menu, one Share button replaces the two copy buttons.
   const phone = useMediaQuery(PHONE_QUERY)
   const withShare = phone && canShare()
@@ -48,6 +57,12 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
     return () => clearTimeout(timer)
   }, [toast])
 
+  useEffect(() => {
+    if (!note) return
+    const timer = setTimeout(() => setNote(''), NOTE_MS)
+    return () => clearTimeout(timer)
+  }, [note])
+
   async function copy(text: string, what: string) {
     if (await copyText(text)) {
       setToast(`${what} copied`)
@@ -55,6 +70,11 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
       if (urlElement.current) selectContents(urlElement.current)
       setToast('Press Ctrl/Cmd+C to copy')
     }
+  }
+
+  async function putOnWhiteboard() {
+    if (!paste) setNote(WHITEBOARD_OFF)
+    else setNote((await copyText(paste)) ? WHITEBOARD_COPIED : "Copying didn't work. Try again.")
   }
 
   async function shareQuestion() {
@@ -151,9 +171,22 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
             <span aria-hidden="true">⇄</span> Swap players
           </button>
         )}
+        {/* SM-12: off (but still pressable, to say why) when the card can't draw it. */}
+        <button
+          type="button"
+          className={styles.button}
+          aria-disabled={!ready || !paste}
+          title={ready && !paste ? WHITEBOARD_OFF : 'Copies this for the whiteboard: paste it there to make a live stat card.'}
+          onClick={() => ready && void putOnWhiteboard()}
+        >
+          Put on whiteboard
+        </button>
         {/* key: a new player starts with the details closed. */}
         {bioName && <BioLine key={bioName} name={bioName} />}
       </div>
+      <p className={styles.note} role="status" data-testid="whiteboard-note">
+        {note}
+      </p>
       <SiteLinks query={query} />
       {/* In the card's top corner, out of the layout: it never moves a button. */}
       <span className={styles.toast} role="status">

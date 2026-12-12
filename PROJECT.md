@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-10, v0.34.0_
+_Last updated: 2026-12-12, v0.35.0_
 
 ## What it is
 
@@ -50,6 +50,9 @@ Layers: `app -> features -> lib -> domain -> styles`
   - `nav.ts` — the header's rules: the places and the tab title
   - `bio.ts` — the draft / college / hometown line: who gets one, how it
     reads, its links
+  - `whiteboard.ts` — the "Put on whiteboard" button (SM-12): the one line
+    of JSON the gauntlet's Stats card reads (GT-35), or null when the card
+    can't draw the question
   - `sites.ts` — the "Other sites" buttons: which page of ESPN,
     Basketball-Reference, CraftedNBA and NBA.com fits the current selection, and why
     each site is there
@@ -73,8 +76,18 @@ Layers: `app -> features -> lib -> domain -> styles`
 - `reference/statmuse-builder.html` — the original single-file build this was
   ported from.
 
-## What works now (v0.34.0)
+## What works now (v0.35.0)
 
+- **Put on whiteboard, Batch B** (v0.35.0, SM-12): the last button of the
+  question's row (at 1280 it starts the second line) copies `{"gauntlet":"stats","v":1,"espn","player",
+  "opp"?,"last","stats"?,"statmuse"}` for gauntlet's `readStatsPaste`
+  (its `src/stats/espn.ts`). On only for a roster player (ESPN id from the
+  bios chunk), Averages or Game by game, a "last N games" period, an
+  opponent or none, no other filter. Off: "This season" and Any (owner,
+  2026-12-12: the card fills up with older seasons' games), quarters,
+  without, vs player, court, rest, result, highs, teams, leaders. Off it is
+  `aria-disabled` but pressable, and says why in a line under the buttons
+  (the corner toast was too long for a phone).
 - **Phones, Batch D** (v0.32.0 to v0.34.0, SM-17 to SM-19):
   - SM-17: installable. `public/manifest.webmanifest` (standalone, dark
     `--color-bg` as background and theme colour) and PNG icons in

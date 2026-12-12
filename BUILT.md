@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12
+- SM-12 — "Put on whiteboard": send the question to the gauntlet as a live stat card (v0.35.0)
+  A new "Put on whiteboard" button copies a player's last games (Last 5, 10, 20 or your own number, against one team or any) so one paste on the gauntlet's whiteboard makes the live table; for other questions, like "This season" or a quarter, it is greyed out and says "The whiteboard card can't show this one yet."
+
 ## 2026-12-10
 - SM-19 — Phone keyboard: names typed the easy way (v0.34.0)
   When you type a name on a phone, the keyboard starts each word with a capital, leaves names alone instead of autocorrecting them, and its Enter key says "Done".
