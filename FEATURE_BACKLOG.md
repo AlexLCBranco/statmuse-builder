@@ -26,4 +26,9 @@ Blocked: what is the public name? It needs a name of its own; "StatMuse" then go
 - Other sites line: keep only links that work for anyone; Hoop Rotations stays.
 - Share picture and description for links posted on X / Reddit; a simple visit counter that is free and needs no cookie banner (report the options first if none is clearly free).
 - No ads in this item: ads on Vercel need the paid plan (owner, 2026-11-24).
+- Before the link is posted anywhere (owner, 2026-12-13: "send the others to backlogkit"; the step-by-step happens in a new Claude chat):
+  - Owner: create the Tally "report a problem" form and give its address.
+  - Owner: decide if the site gets its own address or stays on `statmuse-builder.vercel.app` (free; fine to start).
+  - Claude chat: check whether StatMuse publishes rules for third-party tools or for linking to its pages, and write what it found here. Not checked yet.
+  - Vercel budget: public visitors spend the 1M requests a month shared by all his apps. The visit counter must show visits per day in one look, so a post that takes off is seen before the limit.
 **Tests:** e2e: a first visit with empty storage shows the explanation and no recent searches; the name and the footer line; the report link.
