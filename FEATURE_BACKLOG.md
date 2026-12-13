@@ -6,3 +6,24 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 Dropped, never built, IDs not to be reused: SM-11 (2026-12-10, owner scrapped the ShotCreator button in "Other sites"; it became idea I-3), SM-9 (2026-12-07, owner found the Team leaders switch and said it is fine as it is), SM-2 (the number was skipped on 2026-11-18 and was never an item).
 
 ## Ready
+
+### SM-21 — The player's photo and shirt number in the question box
+**In short:** When a player is chosen, the question box shows his photo and his shirt number.
+**Batch:** E
+From the owner, 2026-12-13 (picture: "Franz Wagner stats last 5 games", Draft / college / country line): "is it possible to get the statmuse player drawing here or an image and the number or the players jersey".
+- Not StatMuse's drawing: those are StatMuse's own artwork and the site is meant to go public (SM-22). Use the NBA's own headshot for the player, and his current shirt number, from the same free NBA data the app already uses for draft / college / country. Check that source really has both before building; never invent a number. A player with no photo shows no picture; with no number, no number.
+- Place: the empty right side of the "Your question" box, photo about the height of the box's first two lines, "#22" beside the name line. Nothing in the box moves or gets taller; still one screen without scrolling. Team leaders mode: the team's logo instead.
+- Phone: a small photo right of the question; if it would add a line, photo only.
+**Tests:** unit: photo address and number for 3 real players (one retired); e2e: pick a player → photo and number show, page height unchanged; a player with no photo.
+
+### SM-22 — Make the site ready for the public
+**In short:** The site gets what a stranger needs: its own name, a first-visit explanation, a way to report a problem and a "not connected to StatMuse" line.
+From the owner, 2026-12-13: "lets try to make statmuse builder public somehow what do we need to do".
+Blocked: what is the public name? "StatMuse" is another company's name, so the site cannot be called "StatMuse Builder" in public (same as rotationkit → "Hoop Rotations").
+- The new name everywhere the site names itself (page title, header, share picture, address if he gets one). A short line in the footer: built by a fan, not connected to StatMuse, questions open on statmuse.com.
+- First visit: one sentence saying what the site does and one example that fills itself in with a click. Nothing personal by default: no saved defaults of his, recent searches empty.
+- "Report a problem" link (a Tally form, as rotationkit RK-11; the owner creates the form).
+- Other sites line: keep only links that work for anyone; Hoop Rotations stays.
+- Share picture and description for links posted on X / Reddit; a simple visit counter that is free and needs no cookie banner (report the options first if none is clearly free).
+- No ads in this item: ads on Vercel need the paid plan (owner, 2026-11-24).
+**Tests:** e2e: a first visit with empty storage shows the explanation and no recent searches; the name and the footer line; the report link.
