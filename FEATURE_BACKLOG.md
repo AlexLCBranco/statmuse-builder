@@ -19,7 +19,7 @@ From the owner, 2026-12-13 (picture: "Franz Wagner stats last 5 games", Draft / 
 ### SM-22 — Make the site ready for the public
 **In short:** The site gets what a stranger needs: its own name, a first-visit explanation, a way to report a problem and a "not connected to StatMuse" line.
 From the owner, 2026-12-13: "lets try to make statmuse builder public somehow what do we need to do".
-Blocked: what is the public name? "StatMuse" is another company's name, so the site cannot be called "StatMuse Builder" in public (same as rotationkit → "Hoop Rotations").
+Blocked: what is the public name? It needs a name of its own; "StatMuse" then goes only in the line under it, as a description ("an unofficial question builder for StatMuse"), never in the name, the address or the logo. (Owner, 2026-12-13: "its really a statmuse helper what do people in similar positions usually do"; that pattern is the usual one.)
 - The new name everywhere the site names itself (page title, header, share picture, address if he gets one). A short line in the footer: built by a fan, not connected to StatMuse, questions open on statmuse.com.
 - First visit: one sentence saying what the site does and one example that fills itself in with a click. Nothing personal by default: no saved defaults of his, recent searches empty.
 - "Report a problem" link (a Tally form, as rotationkit RK-11; the owner creates the form).
