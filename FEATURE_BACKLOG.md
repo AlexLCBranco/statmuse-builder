@@ -29,6 +29,12 @@ Blocked: what is the public name? It needs a name of its own; "StatMuse" then go
 - Before the link is posted anywhere (owner, 2026-12-13: "send the others to backlogkit"; the step-by-step happens in a new Claude chat):
   - Owner: create the Tally "report a problem" form and give its address.
   - Owner: decide if the site gets its own address or stays on `statmuse-builder.vercel.app` (free; fine to start).
-  - Claude chat: check whether StatMuse publishes rules for third-party tools or for linking to its pages, and write what it found here. Not checked yet.
+  - Claude chat: check whether StatMuse publishes rules for third-party tools or for linking to its pages. Checked 2026-12-13 against statmuse.com/terms (last updated 2026-08-28), read through a summarising tool, not word by word; not legal advice:
+    - Linking to its pages: no rule against it. This site only opens `statmuse.com/nba/ask/...` links and never fetches StatMuse pages, so the bot / scraping / API rules (1.2, 8, 9) do not touch it. Keep it that way: no fetching, no copying answers, no StatMuse artwork.
+    - Name: 3.2 forbids using the StatMuse name, logo or look without written permission, and "StatMuse" in metatags or hidden text. 6.3 treats anyone who makes any reference to StatMuse (and expressly "Muse" in a username or handle on a third-party site) as a "Member" with a licence StatMuse can revoke at any time; 6.4 sets $5,000 a day for continued use after revocation. So the public name, address, logo and page metatags carry neither "StatMuse" nor "Muse". The visible descriptive line ("unofficial ... for StatMuse") is not addressed either way by the terms; open point, see the owner step below.
+    - The address `statmuse-builder.vercel.app` has the name in it: rename the Vercel project to the new name before the link is posted (free).
+    - Money: use is personal and non-commercial only (1.1, 1.2 xiv); commercial requests go to support@statmuse.com. No ads or paid anything on this site without their written yes.
+    - Free visitors: unlimited searches are a paid StatMuse+ benefit, so free visitors have a daily limit; the terms give no number.
+  - Owner: decide whether to email support@statmuse.com for a written yes on the descriptive line before posting the link.
   - Vercel budget: public visitors spend the 1M requests a month shared by all his apps. The visit counter must show visits per day in one look, so a post that takes off is seen before the limit.
 **Tests:** e2e: a first visit with empty storage shows the explanation and no recent searches; the name and the footer line; the report link.
