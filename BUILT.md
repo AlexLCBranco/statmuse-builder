@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-13
+- SM-21 — The player's photo and shirt number in the question box (v0.37.0)
+  When you pick a player, his photo and shirt number (like "#22") show in the top-right corner of "Your question"; for Team leaders it is the team's logo. Photos and numbers come from ESPN (owner's choice, 2026-12-13).
+
 ## 2026-12-12
 - SM-20 — "With" a teammate, next to "Without" (v0.36.0)
   A new "With" box asks for a player's (or team's) numbers only in the games a teammate played, like "Jamal Murray stats with Nikola Jokic this season"; it can be used together with "Without".

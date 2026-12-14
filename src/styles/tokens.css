@@ -103,5 +103,16 @@
   /* ---- The Ask bar at the bottom of a phone screen (SM-13) ---- */
   /* Without the phone's own bottom inset: the bar adds that itself. */
   --ask-bar-h: calc(var(--input-h) + 2 * var(--space-2) + 1px);
+
+  /* ---- The photo and shirt number in the question box (SM-21) ---- */
+  /* About the height of the box's first two lines (the label and the question). */
+  --face-h: 68px;
+  --face-w: 93px;
+  /* The room kept free for it at the right of the question: photo, number and gaps. */
+  --face-room: 170px;
+  --face-h-phone: 46px;
+  --face-w-phone: 63px;
+  --face-room-phone: 72px;
+  --face-number-phone: 12px;
 }
 

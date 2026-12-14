@@ -688,3 +688,36 @@ test('SM-12: Put on whiteboard on a phone: a tap copies, the line under the butt
   await expect(note).toHaveText("The whiteboard card can't show this one yet.")
   await expectFits(page, testInfo, 'sm12-whiteboard-off')
 })
+
+test('SM-21: on a phone, a small photo right of the question with the number on its corner; the box keeps its height', async ({ page, context }, testInfo) => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
+  await context.route('https://a.espncdn.com/**', (route) => route.fulfill({ contentType: 'image/png', body: png }))
+  const cardHeight = () => page.getByRole('region', { name: 'Your question' }).evaluate((el) => Math.round(el.getBoundingClientRect().height))
+
+  // Without the data: the box as it was.
+  await context.route('**/assets/faces-*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: 'throw new Error("test: no faces")' }))
+  // Waits until the page asked for the file, so the check below is not just early.
+  await Promise.all([page.waitForResponse('**/assets/faces-*.js'), page.goto('/?player=Franz+Wagner&stat=points')])
+  await expect(page.getByTestId('bio-line')).toBeVisible()
+  await expect(page.getByTestId('question-picture')).toHaveCount(0)
+  const before = await cardHeight()
+
+  await context.unroute('**/assets/faces-*.js')
+  await page.goto('/?player=Franz+Wagner&stat=points')
+  const photo = page.getByTestId('question-photo')
+  const number = page.getByTestId('shirt-number')
+  await expect(number).toHaveText('#22')
+  await expect(photo).toBeVisible()
+  expect(await cardHeight()).toBe(before)
+
+  const text = (await page.getByTestId('question').getByText('Franz Wagner').boundingBox())!
+  const pic = (await photo.boundingBox())!
+  const num = (await number.boundingBox())!
+  expect(pic.x).toBeGreaterThanOrEqual(text.x + text.width)
+  expect(pic.height).toBeLessThanOrEqual(50)
+  // The number sits on the photo's corner, not on a line of its own.
+  expect(num.x).toBeGreaterThanOrEqual(pic.x)
+  expect(num.x + num.width).toBeLessThanOrEqual(pic.x + pic.width + 1)
+  expect(num.y + num.height).toBeLessThanOrEqual(pic.y + pic.height + 1)
+  await expectFits(page, testInfo, 'sm21-photo')
+})

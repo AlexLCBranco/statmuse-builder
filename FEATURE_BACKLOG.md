@@ -7,15 +7,6 @@ Dropped, never built, IDs not to be reused: SM-11 (2026-12-10, owner scrapped th
 
 ## Ready
 
-### SM-21 — The player's photo and shirt number in the question box
-**In short:** When a player is chosen, the question box shows his photo and his shirt number.
-**Batch:** E
-From the owner, 2026-12-13 (picture: "Franz Wagner stats last 5 games", Draft / college / country line): "is it possible to get the statmuse player drawing here or an image and the number or the players jersey".
-- Not StatMuse's drawing: those are StatMuse's own artwork and the site is meant to go public (SM-22). Use the NBA's own headshot for the player, and his current shirt number, from the same free NBA data the app already uses for draft / college / country. Check that source really has both before building; never invent a number. A player with no photo shows no picture; with no number, no number.
-- Place: the empty right side of the "Your question" box, photo about the height of the box's first two lines, "#22" beside the name line. Nothing in the box moves or gets taller; still one screen without scrolling. Team leaders mode: the team's logo instead.
-- Phone: a small photo right of the question; if it would add a line, photo only.
-**Tests:** unit: photo address and number for 3 real players (one retired); e2e: pick a player → photo and number show, page height unchanged; a player with no photo.
-
 ### SM-22 — Make the site ready for the public
 **In short:** The site gets what a stranger needs: its own name, a first-visit explanation, a way to report a problem and a "not connected to StatMuse" line.
 From the owner, 2026-12-13: "lets try to make statmuse builder public somehow what do we need to do".

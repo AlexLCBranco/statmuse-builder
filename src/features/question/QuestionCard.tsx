@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type Ref } from 'react'
 
 import { isLeaders } from '../../domain/availability'
 import { bioPlayer } from '../../domain/bio'
+import { pictureFor, pictureSlot } from '../../domain/face'
 import { PLAYERS } from '../../domain/data/players'
 import { buildQuestion, canSwapPlayers, isReady, questionParts, tooManyFilters, type QueryState } from '../../domain/query'
 import { shareContent } from '../../domain/share'
@@ -14,6 +15,8 @@ import { BioLine } from '../bio/BioLine'
 import { useBio } from '../bio/useBio'
 import { SiteLinks } from '../sites/SiteLinks'
 import styles from './QuestionCard.module.css'
+import { QuestionPicture } from './QuestionPicture'
+import { useFaces } from './useFaces'
 
 interface Props {
   query: QueryState
@@ -44,6 +47,10 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
   // SM-12: the text the whiteboard reads; null when its card can't draw this question.
   const espn = useBio(bioName)?.espn ?? null
   const paste = whiteboardPaste(query, espn)
+  // SM-21: the player's photo and shirt number (or, for Team leaders, the team's logo).
+  const picture = pictureFor(query, bioName, useFaces(bioName !== null))
+  // Its room beside the question is kept from the first paint, so nothing re-wraps when it lands.
+  const slot = pictureSlot(query, bioName)
   // Its message sits under the buttons, by the button pressed: too long for the corner on a phone.
   const [note, setNote] = useState('')
   // SM-15: on a phone with a share menu, one Share button replaces the two copy buttons.
@@ -95,11 +102,12 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
   }
 
   return (
-    <section className={styles.card} aria-labelledby="question-label">
+    <section className={`${styles.card} ${slot ? styles.withPicture : ''}`} aria-labelledby="question-label">
       <div id="question-label" className={styles.label}>
         Your question
       </div>
       <p className={styles.text} data-testid="question" aria-live="polite">
+        {slot && <span className={styles.pictureRoom} aria-hidden="true" />}
         {questionParts(query).map((part, i) => (
           <span key={i}>
             {i > 0 && ' '}
@@ -188,6 +196,7 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
         {note}
       </p>
       <SiteLinks query={query} />
+      {picture && <QuestionPicture key={picture.src ?? picture.alt} picture={picture} />}
       {/* In the card's top corner, out of the layout: it never moves a button. */}
       <span className={styles.toast} role="status">
         {toast}

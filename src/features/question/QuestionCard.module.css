@@ -140,3 +140,89 @@
 .note:empty {
   display: none;
 }
+
+/* SM-21: the player's photo and shirt number (or the team's logo) in the
+   top-right corner, beside the label and the question. Out of the layout,
+   so nothing moves and the box never gets taller; the question keeps its
+   right side free so it never runs under the picture. */
+.picture {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-5);
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+/* The room kept free at the right of the question's first line only: a
+   float the words wrap around, so a long question's later lines keep the
+   whole width. */
+.pictureRoom {
+  float: right;
+  width: var(--face-room);
+  height: calc(var(--text-hero) * var(--line-tight));
+}
+
+/* The "copied" note moves left of the picture. */
+.withPicture .toast {
+  right: calc(var(--space-5) + var(--face-room));
+}
+
+.photo {
+  display: block;
+  width: var(--face-w);
+  height: var(--face-h);
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--radius-sm);
+}
+
+.logo {
+  display: block;
+  width: var(--face-h);
+  height: var(--face-h);
+  object-fit: contain;
+}
+
+/* "#22", on the question's line. */
+.number {
+  font-family: var(--font-display);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-hero);
+  line-height: var(--line-tight);
+  color: var(--color-muted);
+}
+
+/* Phones: a small photo right of the question, the number on its corner,
+   so the two never take a line of their own. */
+@media (max-width: 640px) {
+  .pictureRoom {
+    width: var(--face-room-phone);
+  }
+
+  .withPicture .toast {
+    right: calc(var(--space-5) + var(--face-room-phone));
+  }
+
+  .photo {
+    width: var(--face-w-phone);
+    height: var(--face-h-phone);
+  }
+
+  .logo {
+    width: var(--face-h-phone);
+    height: var(--face-h-phone);
+  }
+
+  .number {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: var(--face-number-phone);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+}
