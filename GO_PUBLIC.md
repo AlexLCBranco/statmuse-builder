@@ -1,7 +1,7 @@
 # Going public — statmuse-builder
 
 Public name: Hoop Question Builder
-Status: parked. Owner, 2026-12-13: not now; this will not be his first public site.
+Status: parked. Owner, 2026-12-13: not now; this will not be his first public site. Said again 2026-12-14. The build work is idea I-4 in `IDEAS.md` (was SM-22), out of the backlog until his "go".
 
 The steps left before this site is shown to strangers. backlogkit reads this file (backlogkit BL-47).
 One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and the step in plain words.
@@ -10,11 +10,11 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 
 - [x] Claude chat: check StatMuse's rules for linking and for third-party tools (2026-12-13; findings below)
 - [x] Owner: pick the public name → Hoop Question Builder (2026-12-13)
-- [ ] Owner: say "go" for going public (this unblocks SM-22)
+- [ ] Owner: say "go" for going public (then idea I-4, once SM-22, is promoted back to the backlog)
 - [ ] Owner: decide: email support@statmuse.com for a written yes on mentioning their name, or launch without asking (Claude chat's read, 2026-12-13: skip the email; a yes is unlikely, silence is not permission, a no is worse than not asking)
 - [ ] Owner: create the Tally "report a problem" form and give its address
 - [ ] Owner: decide if the site gets its own address or uses the free `hoop-question-builder.vercel.app`
-- [ ] Claude Code: build SM-22 (name, first-visit explanation, footer line, report link, share picture, visit counter)
+- [ ] Claude Code: build the item promoted from idea I-4, once SM-22 (name, first-visit explanation, footer line, report link, share picture, visit counter)
 - [ ] Claude Code: rename the Vercel project so the address no longer has "statmuse" in it
 - [ ] Owner: post the link
 
