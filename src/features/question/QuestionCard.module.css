@@ -122,10 +122,13 @@
     justify-content: center;
   }
 
+  /* They grow to fill each line, so the padding only sets where lines break.
+     Kept small: with 8px, Share + Clear all + Swap players filled 390px to the
+     pixel, and Linux (wider rounded glyphs) broke them onto three lines. */
   .button:not(.primary) {
     flex: 1 1 auto;
     justify-content: center;
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-1);
   }
 }
 

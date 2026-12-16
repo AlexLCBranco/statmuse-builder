@@ -527,6 +527,33 @@ test('SM-15: with a share menu, one Share button sends the question and its link
   ])
 })
 
+test('SM-15: the action rows have room to spare, so a slightly wider font keeps them on two rows', async ({ page }) => {
+  // CI on Linux failed the two-rows check while Windows passed: Linux rounds
+  // glyph widths up (e.g. "Clear all" is 67px there, 65px here), and the first
+  // row (Share, Clear all, Swap players) used to fill its line to the pixel.
+  // Each row's buttons at their own width, plus the gaps, must leave >= 12px.
+  await stubShare(page)
+  await playerBox(page).fill('Jayson Tatum')
+  await page.getByRole('combobox', { name: 'Vs player' }).fill('LeBron James')
+  await page.getByRole('combobox', { name: 'Vs player' }).blur()
+  await expect(actionNames(page)).toHaveCount(4)
+  const rows = await actionNames(page).evaluateAll((els) => {
+    const row = els[0].parentElement!
+    const width = row.getBoundingClientRect().width
+    const gap = parseFloat(getComputedStyle(row).columnGap)
+    const byTop = new Map<number, number[]>()
+    for (const el of els as HTMLElement[]) {
+      const top = Math.round(el.getBoundingClientRect().top)
+      el.style.flexGrow = '0' // its own width, not stretched to fill the line
+      byTop.set(top, [...(byTop.get(top) ?? []), el.getBoundingClientRect().width])
+      el.style.flexGrow = ''
+    }
+    return [...byTop.values()].map((widths) => width - widths.reduce((a, b) => a + b, 0) - gap * (widths.length - 1))
+  })
+  expect(rows).toHaveLength(2)
+  for (const spare of rows) expect(spare).toBeGreaterThanOrEqual(12)
+})
+
 test('SM-15: closing the share menu shows nothing', async ({ page }) => {
   await stubShare(page, 'closed')
   await playerBox(page).fill('Jayson Tatum')

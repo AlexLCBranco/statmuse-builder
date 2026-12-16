@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- Phone: Share, Clear all and Swap players fit on one line again (v0.40.1)
+  On some phones the three buttons under Ask broke onto an extra line; now they keep two lines.
 - SM-25 — Team leaders with "League (NBA)": the NBA logo in the question box (v0.40.0)
   When League (NBA) is picked in Team leaders, the NBA logo shows at the top right of "Your question", where a team's logo shows.
 - Player line: his team now, first half of SM-24 (v0.39.0)
@@ -14,6 +16,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 ### Internal
 - Live-only test of the player line updated for the team part (SM-24)
+- CI green again: the phone test of the action rows failed on Linux since 2026-12-10 (fonts render a little wider there); a new test checks the rows keep room to spare
 
 ## 2026-12-13
 - SM-21 — The player's photo and shirt number in the question box (v0.37.0)
