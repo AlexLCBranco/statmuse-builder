@@ -187,5 +187,5 @@ test('the synced record matches ESPN for Victor Wembanyama (live site only)', { 
 
   // The page says the same.
   await playerBox(page).fill('Victor Wembanyama')
-  await expect(line(page)).toHaveText(`Draft ${athlete.draft!.year}, pick ${athlete.draft!.selection} (SAS) ↗·No US college·${athlete.birthPlace!.country}`)
+  await expect(line(page)).toHaveText(`SAS·Draft ${athlete.draft!.year}, pick ${athlete.draft!.selection} (SAS) ↗·No US college·${athlete.birthPlace!.country}`)
 })

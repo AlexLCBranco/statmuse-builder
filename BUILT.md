@@ -12,6 +12,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - SM-23 — Several players in With and Without, several teams in Opponent (v0.38.0)
   The With, Without and Opponent boxes each take up to 3 names, shown as little tags with an ✕ each, and the question reads "without Luka Doncic and Kyrie Irving" or "vs Celtics, Knicks and Warriors".
 
+### Internal
+- Live-only test of the player line updated for the team part (SM-24)
+
 ## 2026-12-13
 - SM-21 — The player's photo and shirt number in the question box (v0.37.0)
   When you pick a player, his photo and shirt number (like "#22") show in the top-right corner of "Your question"; for Team leaders it is the team's logo. Photos and numbers come from ESPN (owner's choice, 2026-12-13).
