@@ -23,7 +23,7 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
       )}
       {showImage && (
         <img
-          className={picture.kind === 'team' ? styles.logo : styles.photo}
+          className={picture.kind === 'player' ? styles.photo : styles.logo}
           src={picture.src!}
           alt={picture.alt}
           data-testid="question-photo"

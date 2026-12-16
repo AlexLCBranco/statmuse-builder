@@ -16,11 +16,3 @@ From the owner, 2026-12-16 ("can we put player salary and team here").
 - Salary: this season's salary, short ("$13.8M"), with the contract's last season in the hover if the source has it. Source: the same ESPN public data `sync:bios` already reads, if its player record carries the salary. Check that first on five players against a second public page; if ESPN does not have it, or it is wrong, do not use another source on your own: build the team part, and leave this item in the backlog with a `Blocked:` note saying what you found.
 - A player with no salary in the data shows no salary (no "$0", no "unknown"). The line stays one line on desktop; on the phone it may wrap as it does now.
 **Tests:** unit: the line for a player with team and salary, with team only, with neither; e2e: Wembanyama shows SAS and a salary; phone layout has no horizontal scroll.
-
-### SM-25 — Team leaders with "League (NBA)": the NBA logo in the question box
-**In short:** When League (NBA) is picked in Team leaders, the question box shows the NBA logo at the right, where a team's logo shows.
-**Batch:** A
-From the owner, 2026-12-16.
-- Same place and size as a team's logo (SM-21), room kept from the first paint. Use the logo from the same image host as the team logos; alt text "NBA logo". No number beside it.
-- GO_PUBLIC.md: add the NBA logo to the list of borrowed images to review before the site goes public.
-**Tests:** unit: league → a picture of kind "league" (the test "no team (or the whole league): no logo" changes for the league half); e2e: League (NBA) shows the logo, clearing the team removes it.

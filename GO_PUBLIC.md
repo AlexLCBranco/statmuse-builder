@@ -28,6 +28,14 @@ Checked 2026-12-13 against statmuse.com/terms (last updated 2026-08-28), read th
 - Money: use is personal and non-commercial only (1.1, 1.2 xiv); commercial requests go to support@statmuse.com. No ads or paid anything on this site without their written yes.
 - Free visitors: unlimited searches are a paid StatMuse+ benefit, so free visitors have a daily limit; the terms give no number.
 
+## Borrowed images to review
+
+Pictures the site shows but does not own, all loaded from ESPN's image server (`a.espncdn.com`). Check each one's use before the site goes public.
+
+- Player photos in the question box (SM-21).
+- The 30 team logos: in the question box for Team leaders (SM-21) and at the start of the player line (SM-24).
+- The NBA logo in the question box for League (NBA) (SM-25).
+
 ## Names that were dropped
 
 - Hoop Query: hoopquery.com is a live NBA stats question site (invite-only beta).

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- SM-25 — Team leaders with "League (NBA)": the NBA logo in the question box (v0.40.0)
+  When League (NBA) is picked in Team leaders, the NBA logo shows at the top right of "Your question", where a team's logo shows.
 - Player line: his team now, first half of SM-24 (v0.39.0)
   The line under the buttons now starts with the player's team logo and code (like "SAS"); a click shows that team's leaders. The salary half waits for the owner (see SM-24 in the backlog).
 - SM-23 — Several players in With and Without, several teams in Opponent (v0.38.0)

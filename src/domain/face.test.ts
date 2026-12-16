@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { bioPlayer } from './bio'
 import { FACES } from './data/faces'
 import { PLAYERS } from './data/players'
-import { logoUrl, photoUrl, pictureFor, pictureSlot, shirtNumber } from './face'
+import { LEAGUE_LOGO, logoUrl, photoUrl, pictureFor, pictureSlot, shirtNumber } from './face'
 import { DEFAULT_QUERY, type QueryState } from './query'
 
 const q = (changes: Partial<QueryState>): QueryState => ({ ...DEFAULT_QUERY, ...changes })
@@ -71,9 +71,21 @@ describe('the team logo in Team leaders (SM-21)', () => {
     expect(logoUrl('Trail Blazers')).toContain('/500/por.png')
   })
 
-  it('no team (or the whole league): no logo', () => {
+  it('no team: no logo', () => {
     expect(pictureFor(q({ mode: 'leaders', team: '' }), null, FACES)).toBeNull()
     expect(logoUrl('NBA')).toBeNull()
+  })
+
+  it('League (NBA): the NBA logo, with no number (SM-25)', () => {
+    expect(pictureFor(q({ mode: 'leaders', team: 'NBA' }), null, FACES)).toEqual({
+      kind: 'league',
+      src: 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/nba.png&w=128&h=128',
+      alt: 'NBA logo',
+      number: null,
+    })
+    expect(LEAGUE_LOGO).toContain('/i/teamlogos/leagues/500/nba.png')
+    // In Player mode "NBA" is just text: no league logo.
+    expect(pictureFor(q({ player: 'NBA' }), null, FACES)).toBeNull()
   })
 })
 
@@ -83,5 +95,6 @@ describe('room for the picture, kept from the first paint (SM-21)', () => {
     expect(pictureSlot(q({ player: 'Kobe Bryant' }), null)).toBe(false)
     expect(pictureSlot(q({ mode: 'leaders', team: 'Celtics' }), null)).toBe(true)
     expect(pictureSlot(q({ mode: 'leaders', team: '' }), null)).toBe(false)
+    expect(pictureSlot(q({ mode: 'leaders', team: 'NBA' }), null)).toBe(true)
   })
 })

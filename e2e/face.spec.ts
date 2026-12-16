@@ -102,6 +102,15 @@ test.describe('with ESPN pictures stubbed', () => {
     await expect(number(page)).toHaveCount(0)
   })
 
+  test('SM-25: League (NBA) shows the NBA logo; clearing the team removes it', { tag: '@live' }, async ({ page }) => {
+    await page.goto('/?mode=leaders&team=NBA')
+    await expect(photo(page)).toHaveAttribute('alt', 'NBA logo')
+    await expect(photo(page)).toHaveAttribute('src', /teamlogos\/leagues\/500\/nba\.png/)
+    await expect(number(page)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Clear all' }).click()
+    await expect(picture(page)).toHaveCount(0)
+  })
+
   test('the "copied" note sits left of the picture', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/?player=Franz+Wagner')

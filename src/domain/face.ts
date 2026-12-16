@@ -1,4 +1,4 @@
-import { isLeaders } from './availability'
+import { isLeaders, isLeague } from './availability'
 import { TEAM_TRICODES } from './rotations'
 import type { QueryState } from './query'
 
@@ -19,8 +19,8 @@ export interface Face {
 
 /** What the box shows: a photo and a number (either may be missing), or a logo. */
 export interface Picture {
-  /** A player's photo or a team's logo (square, shown whole). */
-  kind: 'player' | 'team'
+  /** A player's photo, a team's logo, or the NBA's logo for League (NBA) (logos: square, shown whole). */
+  kind: 'player' | 'team' | 'league'
   /** The image's address, or null: no photo, so only the number shows. */
   src: string | null
   /** Words for screen readers and for when the image does not load. */
@@ -47,6 +47,9 @@ export function logoUrl(team: string): string | null {
   return `${SMALL}/i/teamlogos/nba/500/${ESPN_TEAM[code] ?? code.toLowerCase()}.png&w=128&h=128`
 }
 
+/** The NBA's logo (SM-25), from the same image server and at the same size as a team's. */
+export const LEAGUE_LOGO = `${SMALL}/i/teamlogos/leagues/500/nba.png&w=128&h=128`
+
 /** "#22", or null when the number is not known. */
 export function shirtNumber(face: Face | null | undefined): string | null {
   return face?.number ? `#${face.number}` : null
@@ -59,16 +62,18 @@ export function shirtNumber(face: Face | null | undefined): string | null {
  * picture lands.
  */
 export function pictureSlot(query: QueryState, player: string | null): boolean {
-  return isLeaders(query) ? logoUrl(query.team) !== null : player !== null
+  return isLeaders(query) ? isLeague(query) || logoUrl(query.team) !== null : player !== null
 }
 
 /**
  * The picture for the question box, or null: nothing to show.
- * - Team leaders with a team: its logo.
+ * - Team leaders with a team: its logo; with League (NBA): the NBA's logo.
  * - A roster player (`player`, from `bioPlayer`): his photo and number,
  *   each only when ESPN has it; null when it has neither.
  */
 export function pictureFor(query: QueryState, player: string | null, faces: Readonly<Record<string, Face>> | null): Picture | null {
+  // SM-25: League (NBA) shows the NBA's logo where a team's would be.
+  if (isLeague(query)) return { kind: 'league', src: LEAGUE_LOGO, alt: 'NBA logo', number: null }
   if (isLeaders(query)) {
     const src = logoUrl(query.team)
     return src ? { kind: 'team', src, alt: `${query.team} logo`, number: null } : null
