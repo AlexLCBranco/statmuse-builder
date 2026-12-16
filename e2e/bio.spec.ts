@@ -25,7 +25,7 @@ test.describe('at 1280x800', () => {
     await playerBox(page).click()
     await playerBox(page).pressSequentially('jalen bru')
     await page.getByRole('listbox', { name: 'Players and teams', exact: true }).getByRole('option', { name: 'Jalen Brunson' }).click()
-    await expect(line(page)).toHaveText('Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
+    await expect(line(page)).toHaveText('NYK·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
 
     const draft = page.getByTestId('bio-draft')
     await expect(draft).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2018.html')
@@ -53,15 +53,30 @@ test.describe('at 1280x800', () => {
     expect(await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, scrollY])).toEqual([0, 0])
   })
 
+  test('SM-24: his team now starts the line; a click shows that team\'s leaders', { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill('Victor Wembanyama')
+    const team = page.getByTestId('bio-team')
+    await expect(team).toHaveText('SAS')
+    await expect(team).toHaveAttribute('title', 'Show the Spurs team leaders')
+    await expect(team.locator('img')).toHaveAttribute('src', /teamlogos\/nba\/500\/sa\.png/)
+    // Still one line on desktop.
+    const box = (await line(page).boundingBox())!
+    expect(box.height).toBeLessThanOrEqual(45)
+    await team.click()
+    await expect(page).toHaveURL(/mode=leaders/)
+    await expect(page.getByRole('combobox', { name: 'Team', exact: true })).toHaveValue('Spurs')
+    await expect(bio(page)).toHaveCount(0)
+  })
+
   test('drafted first, no US college, from abroad; undrafted with two colleges', async ({ page }) => {
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(line(page)).toHaveText('Draft 2023, pick 1 (SAS) ↗·No US college·France')
+    await expect(line(page)).toHaveText('SAS·Draft 2023, pick 1 (SAS) ↗·No US college·France')
     await expect(page.getByTestId('bio-draft')).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2023.html')
     // No college: plain text, not a link.
     expect(await page.getByTestId('bio-college').evaluate((el) => el.tagName)).toBe('SPAN')
 
     await playerBox(page).fill('austin reaves')
-    await expect(line(page)).toHaveText('Not drafted·Oklahoma 2019-21 ↗·Newark, AR')
+    await expect(line(page)).toHaveText('LAL·Not drafted·Oklahoma 2019-21 ↗·Newark, AR')
     expect(await page.getByTestId('bio-draft').evaluate((el) => el.tagName)).toBe('SPAN')
     await expect(page.getByTestId('bio-college')).toHaveAttribute('href', 'https://www.espn.com/mens-college-basketball/team/stats/_/id/201/season/2021')
   })
@@ -113,10 +128,10 @@ test.describe('at 1280x800', () => {
       await expect(bio(page), typed).toHaveCount(0)
     }
     await playerBox(page).fill('LeBron James')
-    await expect(line(page)).toHaveText('Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH')
+    await expect(line(page)).toHaveText('PHI·Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH')
     // Game by game: the same player, the same line.
     await page.getByRole('group', { name: 'How', exact: true }).getByRole('button', { name: 'Game by game' }).click()
-    await expect(line(page)).toHaveText('Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH')
+    await expect(line(page)).toHaveText('PHI·Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH')
     // Team leaders: no player, no line.
     await page.getByTestId('where-leaders').click()
     await expect(bio(page)).toHaveCount(0)

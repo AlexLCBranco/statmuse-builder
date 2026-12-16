@@ -1,6 +1,8 @@
 import { isLeaders } from './availability'
+import { logoUrl } from './face'
 import { normalizeName } from './playerSearch'
 import type { QueryState } from './query'
+import { TEAM_TRICODES } from './rotations'
 
 /**
  * A player's background (SM-4): where he was picked in the draft, his US
@@ -195,4 +197,22 @@ export function bioDetails(bio: Bio): BioDetail[] {
   const place = from && [from.city, from.state, isUsa(from.country) ? '' : from.country].filter(Boolean).join(', ')
   if (place) details.push({ label: 'From', text: `${place}.` })
   return details
+}
+
+/** His team now at the start of the line (SM-24): its logo, its code, and the team to pick in Team leaders. */
+export interface BioTeam {
+  /** As the NBA writes it: "SAS". */
+  code: string
+  /** The team's name as the Team box spells it: "Spurs". */
+  name: string
+  /** Its logo on ESPN's image server. */
+  logo: string
+}
+
+/** His team now, or null when the source has none (a free agent) or the code is not one of the 30 teams. */
+export function bioTeam(bio: Bio): BioTeam | null {
+  if (!bio.team) return null
+  const name = Object.keys(TEAM_TRICODES).find((team) => TEAM_TRICODES[team] === bio.team)
+  const logo = name ? logoUrl(name) : null
+  return name && logo ? { code: bio.team, name, logo } : null
 }

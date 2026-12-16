@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useRef, useState } from 'react'
 
-import { bioDetails, bioParts } from '../../domain/bio'
+import { bioDetails, bioParts, bioTeam } from '../../domain/bio'
 import { useDismiss } from '../../lib/useDismiss'
 import styles from './BioLine.module.css'
 import { useBio } from './useBio'
@@ -8,6 +8,8 @@ import { useBio } from './useBio'
 interface Props {
   /** A roster player, spelled as the roster spells him. */
   name: string
+  /** SM-24: picks his team in Team leaders, as if picked by hand. */
+  onPickTeam: (team: string) => void
 }
 
 /**
@@ -17,8 +19,9 @@ interface Props {
  * when the mouse is over the line or the "i" button is pressed (phones have
  * no hover). The slot keeps its place while the data loads, so nothing jumps.
  */
-export function BioLine({ name }: Props) {
+export function BioLine({ name, onPickTeam }: Props) {
   const bio = useBio(name)
+  const team = bio && bioTeam(bio)
   const [hover, setHover] = useState(false)
   const [pinned, setPinned] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -38,6 +41,25 @@ export function BioLine({ name }: Props) {
       {bio && (
         <>
           <span className={styles.line} data-testid="bio-line">
+            {/* SM-24: his team now, first; a click shows that team's leaders. */}
+            {team && (
+              <>
+                <button
+                  type="button"
+                  className={styles.team}
+                  title={`Show the ${team.name} team leaders`}
+                  aria-label={`${team.code}: show the ${team.name} team leaders`}
+                  data-testid="bio-team"
+                  onClick={() => onPickTeam(team.name)}
+                >
+                  <img className={styles.logo} src={team.logo} alt="" width="16" height="16" />
+                  {team.code}
+                </button>
+                <span className={styles.dot} aria-hidden="true">
+                  ·
+                </span>
+              </>
+            )}
             {bioParts(bio).map((part, i) => (
               <Fragment key={part.key}>
                 {i > 0 && (

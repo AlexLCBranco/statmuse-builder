@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { isLeaders } from '../domain/availability'
 import { applyFactory, startQuery } from '../domain/defaults'
 import { pageTitle } from '../domain/nav'
-import { buildQuestion, clearAll, isReady, swapPlayers, type QueryState } from '../domain/query'
+import { buildQuestion, clearAll, isReady, setMode, swapPlayers, type QueryState } from '../domain/query'
 import { DefaultsMenu } from '../features/defaults/DefaultsMenu'
 import { useDefaults } from '../features/defaults/useDefaults'
 import { Filters } from '../features/filters/Filters'
@@ -92,6 +92,7 @@ export function App() {
       onMissingSubject={() => focusFirst()}
       onClear={clear}
       onSwap={() => go(swapPlayers(query))}
+      onPickTeam={(team) => jump({ ...setMode(query, 'leaders'), team })}
     />
   )
   const filters = <Filters query={query} onChange={update} onReplace={go} onSubmit={ask} saved={saved} />

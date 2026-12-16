@@ -29,6 +29,8 @@ interface Props {
   onClear: () => void
   /** Swaps the Player and Vs player boxes. */
   onSwap: () => void
+  /** SM-24: the team in the background line was clicked: show its leaders. */
+  onPickTeam: (team: string) => void
 }
 
 const TOAST_MS = 1800
@@ -36,7 +38,7 @@ const TOAST_MS = 1800
 const NOTE_MS = 4000
 
 /** The hero: the question as a sentence, its exact URL, and the actions. */
-export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, onSwap }: Props) {
+export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, onSwap, onPickTeam }: Props) {
   const ready = isReady(query)
   const question = buildQuestion(query)
   const url = statmuseUrl(question)
@@ -190,7 +192,7 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
           Put on whiteboard
         </button>
         {/* key: a new player starts with the details closed. */}
-        {bioName && <BioLine key={bioName} name={bioName} />}
+        {bioName && <BioLine key={bioName} name={bioName} onPickTeam={onPickTeam} />}
       </div>
       <p className={styles.note} role="status" data-testid="whiteboard-note">
         {note}

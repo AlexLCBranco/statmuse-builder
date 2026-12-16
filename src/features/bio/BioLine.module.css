@@ -53,6 +53,32 @@
   transition: color var(--duration-nav), text-decoration-color var(--duration-nav);
 }
 
+/* SM-24: his team's logo and code; a button that opens that team's leaders. */
+.team {
+  flex: none;
+  min-height: var(--hit);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  font: inherit;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted);
+  text-underline-offset: 3px;
+  transition: color var(--duration-nav), text-decoration-color var(--duration-nav);
+}
+
+.logo {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  object-fit: contain;
+}
+
+.team:hover,
 .link:hover {
   color: var(--color-accent);
   text-decoration-color: var(--color-accent);

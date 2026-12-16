@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { bioDetails, bioParts, bioPlayer, collegeUrl, draftUrl, seasonLabel, yearsLabel, type Bio } from './bio'
+import { bioDetails, bioParts, bioPlayer, bioTeam, collegeUrl, draftUrl, seasonLabel, yearsLabel, type Bio } from './bio'
+import { logoUrl } from './face'
 import { BIOS } from './data/bios'
 import { PLAYERS } from './data/players'
 import { DEFAULT_QUERY, type QueryState } from './query'
@@ -140,5 +141,25 @@ describe('the synced data', () => {
 
   it('knows Victor Wembanyama: first pick of 2023 by the Spurs, no US college, from France', () => {
     expect(line(BIOS['Victor Wembanyama']!)).toBe('Draft 2023, pick 1 (SAS) · No US college · France')
+  })
+})
+
+describe('his team now, at the start of the line (SM-24)', () => {
+  it('a player with a team: its code, its name for Team leaders, and its logo', () => {
+    expect(bioTeam({ ...WEMBANYAMA, team: 'SAS' })).toEqual({ code: 'SAS', name: 'Spurs', logo: logoUrl('Spurs') })
+    expect(bioTeam({ team: 'GSW' })).toMatchObject({ code: 'GSW', name: 'Warriors' })
+  })
+
+  it('no team (or a code that is not one of the 30): nothing', () => {
+    expect(bioTeam(WEMBANYAMA)).toBeNull()
+    expect(bioTeam({ team: 'XYZ' })).toBeNull()
+  })
+
+  it('every synced team code is one of the 30 teams', () => {
+    for (const [name, bio] of Object.entries(BIOS)) if (bio.team) expect(bioTeam(bio), name).not.toBeNull()
+  })
+
+  it('knows Victor Wembanyama plays for the Spurs', () => {
+    expect(bioTeam(BIOS['Victor Wembanyama']!)).toMatchObject({ code: 'SAS', name: 'Spurs' })
   })
 })

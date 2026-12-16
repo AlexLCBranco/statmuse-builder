@@ -365,7 +365,7 @@ test('the background line fits and works by tap', async ({ page }, testInfo) => 
   // SM-14: parts side by side, split by dots, wrapping whole when they must.
   // His draft part alone is most of a line, so he needs three rows (LeBron
   // fits in two, see the SM-14 test).
-  await expect(line).toHaveText('Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
+  await expect(line).toHaveText('NYK·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
   await expect(line.getByText('·').first()).toBeVisible()
   const tops = await line.locator('a, [data-testid="bio-home"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
   expect(new Set(tops).size).toBeLessThanOrEqual(3)
@@ -754,4 +754,18 @@ test('SM-23: two players in Without by tap; the chips wrap inside the box, no si
 
   await page.getByRole('button', { name: 'Remove Luka Doncic' }).tap()
   await expect(question(page)).toHaveText('Anthony Davis stats without Kyrie Irving and Klay Thompson')
+})
+
+// ---- SM-24: his team in the background line ----
+
+test('SM-24: the team starts the background line, the page never scrolls sideways', async ({ page }, testInfo) => {
+  await playerBox(page).fill('Victor Wembanyama')
+  await playerBox(page).blur()
+  const team = page.getByTestId('bio-team')
+  await expect(team).toHaveText('SAS')
+  expect((await team.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await team.scrollIntoViewIfNeeded()
+  await expectFits(page, testInfo, 'bio-team')
+  await team.tap()
+  await expect(page).toHaveURL(/mode=leaders/)
 })
