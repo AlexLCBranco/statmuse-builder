@@ -7,8 +7,12 @@ interface Props {
   text: string
   /** The trigger; call `toggle` from its click handler to show or hide the tip. */
   children: (toggle: () => void, tipId: string | undefined) => ReactNode
-  /** Where the bubble goes: left of the trigger (default), or above it, right edges aligned. */
-  placement?: 'left' | 'above'
+  /**
+   * Where the bubble goes: left of the trigger (default), above it with right
+   * edges aligned, or below it with left edges aligned and the text wrapping
+   * (for a sentence or two of help).
+   */
+  placement?: 'left' | 'above' | 'below'
 }
 
 /**

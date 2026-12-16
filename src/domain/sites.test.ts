@@ -148,7 +148,7 @@ describe('NBA.com potential assists (SM-8)', () => {
     expect(url({ period: 'last 10 games' })).toBe('?TeamID=1610612758&LastNGames=10')
     expect(url({ period: 'this season', lastN: '7' })).toBe('?TeamID=1610612758&LastNGames=7')
     expect(url({ period: 'last season' })).toBe('?TeamID=1610612758&Season=2025-26')
-    expect(url({ opponent: 'Lakers' })).toBe('?TeamID=1610612758&OpponentTeamID=1610612747')
+    expect(url({ opponent: ['Lakers'] })).toBe('?TeamID=1610612758&OpponentTeamID=1610612747')
     expect(url({ court: 'at home', result: 'in wins' })).toBe('?TeamID=1610612758&Location=Home&Outcome=W')
     expect(url({ court: 'on the road', result: 'in losses' })).toBe('?TeamID=1610612758&Location=Road&Outcome=L')
   })
@@ -162,7 +162,7 @@ describe('NBA.com potential assists (SM-8)', () => {
   })
 
   it('leaves out what NBA.com cannot pick, and says so in the hover', () => {
-    const query = { quarter: 'in the 4th quarter', rest: 'on the second night of a back to back', withPlayer: 'DeMar DeRozan', without: 'Zach LaVine', vsPlayer: 'LeBron James', period: 'career' }
+    const query = { quarter: 'in the 4th quarter', rest: 'on the second night of a back to back', withPlayer: ['DeMar DeRozan'], without: ['Zach LaVine'], vsPlayer: 'LeBron James', period: 'career' }
     expect(url(query)).toBe('?TeamID=1610612758')
     const link = siteLinks(q({ player: 'Domantas Sabonis', ...query }), { name: 'Domantas Sabonis', bio: { espn: '1', team: 'SAC' } }, SEASON, TODAY).at(-1)!
     expect(link.tip).toBe(
@@ -189,5 +189,22 @@ describe('the synced data', () => {
     for (const bio of bios) if (bio.crafted) expect(bio.crafted).toMatch(/^[a-z0-9.'-]+$/)
     // Every player's team, as NBA.com knows it (SM-8).
     for (const bio of bios) expect(NBA_TEAM_IDS[bio.team ?? '']).toBeDefined()
+  })
+})
+
+describe('SM-23: several names in a box', () => {
+  const TODAY = '2026-12-01'
+  const sabonis = { name: 'Domantas Sabonis', bio: { espn: '1', team: 'SAC' } } as SitePlayer
+  const nba = (changes: Partial<QueryState>) => siteLinks(q({ player: 'Domantas Sabonis', ...changes }), sabonis, SEASON, TODAY).at(-1)!
+
+  it('NBA.com takes the first opponent, and its tooltip says so', () => {
+    const link = nba({ opponent: ['Lakers', 'Celtics'] })
+    expect(link.href).toBe('https://www.nba.com/stats/players/passing?TeamID=1610612758&OpponentTeamID=1610612747')
+    expect(link.tip).toContain('NBA.com takes one team at a time, so it shows games against the Lakers only.')
+    expect(nba({ opponent: ['Lakers'] }).tip).not.toContain('one team at a time')
+  })
+
+  it('names every teammate it cannot pick', () => {
+    expect(nba({ without: ['Zach LaVine', 'DeMar DeRozan'] }).tip).toContain('games without Zach LaVine and DeMar DeRozan')
   })
 })

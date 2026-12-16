@@ -1,4 +1,4 @@
-import { DEFAULT_QUERY, VIEWS, type Mode, type QueryState, type View } from './query'
+import { addName, DEFAULT_QUERY, isListKey, VIEWS, type Mode, type QueryState, type View } from './query'
 
 /** A question the user sent to StatMuse, with the choices that built it. */
 export interface RecentSearch {
@@ -107,7 +107,8 @@ export function boxRecents(saved: Saved, mode: Mode): BoxRecents {
 /**
  * Rebuilds a saved query. Entries saved before v0.7 have no mode, team or
  * view; those (and anything else missing or malformed) fall back to the
- * defaults: player mode, averages.
+ * defaults: player mode, averages. Entries saved before SM-23 (v0.38) have
+ * one name as text in Opponent, With and Without; it becomes a list of one.
  */
 export function parseQuery(saved: unknown): QueryState {
   const merged: QueryState = { ...DEFAULT_QUERY }
@@ -115,6 +116,11 @@ export function parseQuery(saved: unknown): QueryState {
   const raw = saved as Record<string, unknown>
   for (const key of Object.keys(DEFAULT_QUERY) as (keyof QueryState)[]) {
     const value = raw[key]
+    if (isListKey(key)) {
+      const items = Array.isArray(value) ? value : [value]
+      merged[key] = items.reduce<string[]>((list, item) => (typeof item === 'string' ? addName(list, item) : list), [])
+      continue
+    }
     if (typeof value !== 'string') continue
     if (key === 'mode') {
       if (value === 'player' || value === 'leaders') merged.mode = value

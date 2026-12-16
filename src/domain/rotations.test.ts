@@ -36,7 +36,7 @@ describe('rotationsTarget: player mode', () => {
   })
 
   it('works the same in the game by game view, and carries no filters', () => {
-    const q = player('Stephen Curry', { view: 'gamelog', stat: 'points', court: 'at home', opponent: 'Lakers', period: 'last 5 games' })
+    const q = player('Stephen Curry', { view: 'gamelog', stat: 'points', court: 'at home', opponent: ['Lakers'], period: 'last 5 games' })
     expect(href(q)).toBe(`${ROTATIONKIT}#/player?name=Stephen%20Curry`)
   })
 

@@ -52,6 +52,8 @@ export function whiteboardPaste(query: QueryState, espn: string | null): string 
   const player = query.player.trim()
   if (!player) return null
   if (activeFilters(query).some((key) => key !== 'opponent' && key !== 'period')) return null
+  // The card takes one opponent (SM-23: the box can hold several).
+  if (query.opponent.length > 1) return null
   const last = lastGames(effectivePeriod(query))
   if (last === null) return null
   const stat = effectiveStat(query)
@@ -61,7 +63,7 @@ export function whiteboardPaste(query: QueryState, espn: string | null): string 
     v: 1,
     espn,
     player,
-    ...(query.opponent ? { opp: query.opponent } : {}),
+    ...(query.opponent[0] ? { opp: query.opponent[0] } : {}),
     last,
     // "All stats": left out, so the card shows its usual MIN, PTS, REB, AST.
     ...(cardStat ? { stats: [cardStat] } : {}),

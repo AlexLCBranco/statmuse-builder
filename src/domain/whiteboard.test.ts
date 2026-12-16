@@ -18,7 +18,7 @@ const paste = (query: QueryState, espn: string | null = WEMBY) => {
 
 describe('whiteboardPaste: what is copied', () => {
   it('is the one line of JSON the gauntlet reads, with the StatMuse page', () => {
-    const text = whiteboardPaste(q({ opponent: 'Celtics', lastN: '2', stat: 'points' }), WEMBY)
+    const text = whiteboardPaste(q({ opponent: ['Celtics'], lastN: '2', stat: 'points' }), WEMBY)
     expect(text).toBe(
       '{"gauntlet":"stats","v":1,"espn":"5104157","player":"Victor Wembanyama","opp":"Celtics","last":2,"stats":["PTS"],' +
         '"statmuse":"https://www.statmuse.com/nba/ask/victor-wembanyama-points-vs-celtics-last-2-games"}',
@@ -73,8 +73,8 @@ describe('whiteboardPaste: questions the card cannot draw', () => {
     ['team leaders', q({ mode: 'leaders', team: 'Spurs', stat: 'points' }), WEMBY],
     ['a team in the Player box', q({ player: 'Spurs' }), WEMBY],
     ['a quarter', q({ quarter: 'in the 4th quarter' }), WEMBY],
-    ['without a teammate', q({ without: 'De’Aaron Fox' }), WEMBY],
-    ['with a teammate', q({ withPlayer: 'De’Aaron Fox' }), WEMBY],
+    ['without a teammate', q({ without: ['De’Aaron Fox'] }), WEMBY],
+    ['with a teammate', q({ withPlayer: ['De’Aaron Fox'] }), WEMBY],
     ['vs a player', q({ vsPlayer: 'Jayson Tatum' }), WEMBY],
     ['home or away', q({ court: 'at home' }), WEMBY],
     ['a back-to-back', q({ rest: 'on the second night of a back to back' }), WEMBY],
@@ -90,4 +90,11 @@ describe('whiteboardPaste: questions the card cannot draw', () => {
   for (const [name, query, espn] of off) {
     it(`is off for ${name}`, () => expect(whiteboardPaste(query, espn)).toBeNull())
   }
+})
+
+describe('SM-23: the card takes one opponent', () => {
+  it('two opponents: the card cannot draw it', () => {
+    expect(whiteboardPaste(q({ opponent: ['Lakers', 'Celtics'] }), WEMBY)).toBeNull()
+    expect(whiteboardPaste(q({ opponent: ['Lakers'] }), WEMBY)).toContain('"opp":"Lakers"')
+  })
 })

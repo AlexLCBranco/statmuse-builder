@@ -25,6 +25,17 @@ interface Props {
   onSubmit?: () => void
   /** The main box of the page is bigger than the filter boxes. */
   large?: boolean
+  /**
+   * Several teams (SM-23, inside a NameBox): the box itself stays empty, a
+   * picked team goes to `onPick`, and there is no "Any team" entry.
+   */
+  onPick?: (team: string) => void
+  /** Teams already picked: not listed again. */
+  exclude?: readonly string[]
+  /** The box is full (the NameBox shows this message under it): no placeholder, no typing. */
+  full?: string
+  /** Backspace in an empty box (removes the last picked team). */
+  onBackspaceEmpty?: () => void
 }
 
 /**
@@ -44,6 +55,10 @@ export function TeamCombobox({
   recents,
   onSubmit,
   large = false,
+  onPick,
+  exclude = [],
+  full,
+  onBackspaceEmpty,
 }: Props) {
   const listId = `${id}-suggestions`
   const optionId = (i: number) => `${id}-option-${i}`
@@ -65,17 +80,22 @@ export function TeamCombobox({
   }
 
   function pick(team: string) {
-    onChange(team)
+    if (onPick) {
+      if (team) onPick(team)
+    } else onChange(team)
     close()
   }
 
   const toItem = (option: Option) => ({ key: option.value || 'any', label: option.label, pick: () => pick(option.value) })
-  const everyOption = [first, ...TEAMS.map((team) => ({ value: team, label: team }))]
+  const teams = TEAMS.filter((team) => !exclude.includes(team)).map((team) => ({ value: team, label: team }))
+  const everyOption = onPick ? teams : [first, ...teams]
 
   let groups: SuggestionGroup[]
   if (filtering) {
-    const matches = findTeams(text).map((team) => ({ value: team, label: team }))
-    if (first.value && optionMatches(first, text)) matches.unshift(first)
+    const matches = findTeams(text)
+      .filter((team) => !exclude.includes(team))
+      .map((team) => ({ value: team, label: team }))
+    if (!onPick && first.value && optionMatches(first, text)) matches.unshift(first)
     groups = [{ items: matches.map(toItem) }]
   } else {
     // An empty box leads with the recent groups, like the player box.
@@ -85,6 +105,7 @@ export function TeamCombobox({
   const items = flatten(groups)
 
   function openList() {
+    if (full) return
     setOpen(true)
     // Start the highlight on the current team, so arrows move from there.
     // (Recent groups only show for an empty box, so the full list starts at 0.)
@@ -97,7 +118,9 @@ export function TeamCombobox({
     if (text !== null) {
       const typed = text.trim()
       const team = typed === '' ? '' : first.value && isExactOption(first, typed) ? first.value : exactTeam(typed)
-      if (team !== null && team !== value) onChange(team)
+      if (onPick) {
+        if (team) onPick(team)
+      } else if (team !== null && team !== value) onChange(team)
     }
     close()
   }
@@ -106,7 +129,9 @@ export function TeamCombobox({
     // Ctrl/Cmd+Enter is the page-wide "Ask" shortcut (see App).
     if (event.ctrlKey || event.metaKey) return
     const count = items.length
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === 'Backspace' && (text ?? shown) === '' && onBackspaceEmpty) {
+      onBackspaceEmpty()
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       if (!open) return openList()
       if (count === 0) return
@@ -121,19 +146,20 @@ export function TeamCombobox({
       if (open && chosen) chosen.pick()
       else {
         commit()
-        if (!open && value) onSubmit?.()
+        if (!open && (value || onPick)) onSubmit?.()
       }
     }
   }
 
   return (
-    <div className={`${styles.inputWrap} ${styles.team}`}>
+    <div className={`${styles.inputWrap} ${onPick ? styles.teamInBox : styles.team}`}>
       <input
         ref={input}
         id={id}
         type="text"
-        className={`${styles.teamInput} ${large ? styles.large : ''}`}
-        placeholder={placeholder}
+        className={`${styles.teamInput} ${large ? styles.large : ''} ${onPick ? styles.inBox : ''}`}
+        placeholder={full ? '' : placeholder}
+        readOnly={full !== undefined}
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}
@@ -148,6 +174,7 @@ export function TeamCombobox({
         value={text ?? shown}
         onChange={(event) => {
           setText(event.target.value)
+          if (full) return
           setOpen(true)
           setActive(-1)
         }}

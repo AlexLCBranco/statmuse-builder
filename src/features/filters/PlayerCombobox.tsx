@@ -25,6 +25,18 @@ interface Props {
   large?: boolean
   /** Also suggest teams (the Player box: a team there asks for team stats). */
   withTeams?: boolean
+  /**
+   * Several names (SM-23, inside a NameBox): `value` is only what is being
+   * typed, and a picked name (a suggestion, Enter, or leaving the box with a
+   * name typed) goes to `onPick` instead.
+   */
+  onPick?: (name: string) => void
+  /** Names already picked: not suggested again. */
+  exclude?: readonly string[]
+  /** The box is full (the NameBox shows this message under it): no placeholder, no typing. */
+  full?: string
+  /** Backspace in an empty box (removes the last picked name). */
+  onBackspaceEmpty?: () => void
 }
 
 /**
@@ -38,7 +50,22 @@ interface Props {
  * The list has two states. Empty box: recent players and recent searches (if
  * `recents` is given). One letter typed: the normal name suggestions.
  */
-export function PlayerCombobox({ id, value, onChange, onSubmit, placeholder = 'Type any player…', listLabel = 'Players', hint, recents, large = false, withTeams = false }: Props) {
+export function PlayerCombobox({
+  id,
+  value,
+  onChange,
+  onSubmit,
+  placeholder = 'Type any player…',
+  listLabel = 'Players',
+  hint,
+  recents,
+  large = false,
+  withTeams = false,
+  onPick,
+  exclude = [],
+  full,
+  onBackspaceEmpty,
+}: Props) {
   const listId = `${id}-suggestions`
   const optionId = (i: number) => `${id}-option-${i}`
   const [open, setOpen] = useState(false)
@@ -47,14 +74,17 @@ export function PlayerCombobox({ id, value, onChange, onSubmit, placeholder = 'T
     () =>
       withTeams
         ? findSubjects(PLAYERS, value)
-        : findPlayers(PLAYERS, value).map((name) => ({ name, kind: 'player' as const })),
-    [value, withTeams],
+        : findPlayers(PLAYERS, value)
+            .filter((name) => !exclude.includes(name))
+            .map((name) => ({ name, kind: 'player' as const })),
+    [value, withTeams, exclude],
   )
   const isEmpty = value === ''
   // A full player name, or (when teams count) a full team nickname.
   const isKnown = PLAYERS.includes(value) || (withTeams && exactTeam(value) === value)
 
   function show() {
+    if (full) return
     setOpen(true)
     setActive(-1)
   }
@@ -65,7 +95,10 @@ export function PlayerCombobox({ id, value, onChange, onSubmit, placeholder = 'T
   }
 
   function pick(name: string) {
-    onChange(name)
+    if (onPick) {
+      onPick(name)
+      onChange('')
+    } else onChange(name)
     close()
   }
 
@@ -100,7 +133,9 @@ export function PlayerCombobox({ id, value, onChange, onSubmit, placeholder = 'T
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     // Ctrl/Cmd+Enter is the page-wide "Ask" shortcut (see App).
     if (event.ctrlKey || event.metaKey) return
-    if (event.key === 'ArrowDown' && showList) {
+    if (event.key === 'Backspace' && value === '' && onBackspaceEmpty) {
+      onBackspaceEmpty()
+    } else if (event.key === 'ArrowDown' && showList) {
       event.preventDefault()
       setActive((i) => (i + 1) % items.length)
     } else if (event.key === 'ArrowUp' && showList) {
@@ -115,7 +150,9 @@ export function PlayerCombobox({ id, value, onChange, onSubmit, placeholder = 'T
       if (showList && highlighted) highlighted.pick()
       // Typed part of a name and pressed Enter: take the best suggestion.
       else if (showList && first && !isKnown) pick(first.name)
-      else if (value.trim()) onSubmit()
+      // Several names: a typed name is added first; Enter again asks.
+      else if (onPick && value.trim()) pick(value.trim())
+      else if (onPick || value.trim()) onSubmit()
     }
   }
 
@@ -125,8 +162,9 @@ export function PlayerCombobox({ id, value, onChange, onSubmit, placeholder = 'T
         <input
           id={id}
           type="text"
-          className={`${styles.playerInput} ${large ? styles.large : ''}`}
-          placeholder={placeholder}
+          className={`${styles.playerInput} ${large ? styles.large : ''} ${onPick ? styles.inBox : ''}`}
+          placeholder={full ? '' : placeholder}
+          readOnly={full !== undefined}
           role="combobox"
           aria-expanded={showList}
           aria-controls={listId}
@@ -144,7 +182,11 @@ export function PlayerCombobox({ id, value, onChange, onSubmit, placeholder = 'T
             show()
           }}
           onFocus={show}
-          onBlur={close}
+          onBlur={() => {
+            // Several names: a name typed and left in the box is kept.
+            if (onPick && value.trim()) pick(value.trim())
+            else close()
+          }}
           onKeyDown={handleKeyDown}
         />
         <SuggestionList id={listId} label={listLabel} groups={groups} active={active} optionId={optionId} hidden={!showList} />

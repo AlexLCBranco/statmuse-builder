@@ -33,3 +33,14 @@
   right: 0;
   bottom: calc(100% + var(--space-1));
 }
+
+/* Below the trigger, left edges aligned, wrapping (the "?" help of a box,
+   which places it against the whole row label instead). */
+.below {
+  left: 0;
+  top: calc(100% + var(--space-1));
+  width: var(--help-w);
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: normal;
+}

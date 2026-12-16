@@ -16,8 +16,10 @@ export const VIEWS: readonly View[] = ['averages', 'gamelog', 'best', 'season']
  * Each filter holds the exact question words from `options.ts` ('' = no
  * filter). `lastN` is the custom "last N games" box, kept as a string because
  * it mirrors a text input ('' = empty). `vsPlayer` is a typed player matchup
- * ("vs Kon Knueppel"), `withPlayer` a teammate who played (SM-20) and `without`
- * a teammate who sat out, all free text.
+ * ("vs Kon Knueppel"), free text. `withPlayer` holds teammates who played
+ * (SM-20), `without` teammates who sat out (free text) and `opponent` teams
+ * (nicknames from TEAMS): each a list of up to MAX_NAMES, in the order picked
+ * (SM-23).
  * `rest` is the back-to-back preset.
  */
 export interface QueryState {
@@ -28,10 +30,10 @@ export interface QueryState {
   stat: string
   quarter: string
   court: string
-  opponent: string
+  opponent: string[]
   vsPlayer: string
-  withPlayer: string
-  without: string
+  withPlayer: string[]
+  without: string[]
   rest: string
   period: string
   lastN: string
@@ -53,10 +55,10 @@ export const DEFAULT_QUERY: QueryState = {
   stat: 'stats',
   quarter: '',
   court: '',
-  opponent: '',
+  opponent: [],
   vsPlayer: '',
-  withPlayer: '',
-  without: '',
+  withPlayer: [],
+  without: [],
   rest: '',
   period: '',
   lastN: '',
@@ -131,15 +133,51 @@ export function isReady(query: QueryState): boolean {
   return subject(query) !== ''
 }
 
+/** The boxes that hold several names (SM-23). */
+export type ListKey = 'opponent' | 'withPlayer' | 'without'
+export const LIST_KEYS: readonly ListKey[] = ['opponent', 'withPlayer', 'without']
+export const isListKey = (key: string): key is ListKey => (LIST_KEYS as readonly string[]).includes(key)
+
+/**
+ * The most names one box takes. StatMuse understood three in each box
+ * (checked 2026-12-16: "... without Luka Doncic, Kyrie Irving and Klay
+ * Thompson", "... with Luka Doncic, Austin Reaves and Deandre Ayton",
+ * "... vs Celtics, Knicks and Warriors last season"); more was not tried.
+ */
+export const MAX_NAMES = 3
+
+/** "A", "A and B", "A, B and C": the names as the question says them. */
+export function joinNames(list: readonly string[]): string {
+  const clean = list.map((n) => n.trim()).filter(Boolean)
+  if (clean.length <= 1) return clean[0] ?? ''
+  return `${clean.slice(0, -1).join(', ')} and ${clean.at(-1)}`
+}
+const names = joinNames
+
+/**
+ * Adds a name to a box's list: trimmed, not twice (any capitals), and no
+ * more than MAX_NAMES. Returns the list unchanged when it can't add.
+ */
+export function addName(list: readonly string[], name: string): string[] {
+  const clean = name.trim()
+  if (!clean || list.length >= MAX_NAMES) return [...list]
+  if (list.some((n) => n.toLowerCase() === clean.toLowerCase())) return [...list]
+  return [...list, clean]
+}
+
+export function removeName(list: readonly string[], index: number): string[] {
+  return list.filter((_, i) => i !== index)
+}
+
 /** The filters that are in the question, in order, with the words each adds. */
 function filterWords(query: QueryState): [FilterKey, string][] {
   const all: [FilterKey, string][] = [
     ['quarter', query.quarter],
     ['court', query.court],
-    ['opponent', query.opponent && `vs ${query.opponent}`],
+    ['opponent', names(query.opponent) && `vs ${names(query.opponent)}`],
     ['vsPlayer', query.vsPlayer.trim() && `vs ${query.vsPlayer.trim()}`],
-    ['withPlayer', query.withPlayer.trim() && `with ${query.withPlayer.trim()}`],
-    ['without', query.without.trim() && `without ${query.without.trim()}`],
+    ['withPlayer', names(query.withPlayer) && `with ${names(query.withPlayer)}`],
+    ['without', names(query.without) && `without ${names(query.without)}`],
     ['rest', query.rest],
     ['result', query.result],
     ['period', effectivePeriod(query)],
@@ -201,6 +239,7 @@ export function activeFilterCount(query: QueryState): number {
 }
 
 /**
+ * A box counts once, however many names it holds.
  * StatMuse loses the thread when a matchup and a missing teammate are stacked
  * with more filters: team + vs player + without + wins got no answer.
  */
@@ -213,6 +252,7 @@ export function tooManyFilters(query: QueryState): boolean {
 export function isRowDefault(query: QueryState, key: FilterKey): boolean {
   if (key === 'stat') return effectiveStat(query) === defaultStat(query)
   if (key === 'period') return effectivePeriod(query) === defaultPeriod(query)
+  if (isListKey(key)) return query[key].length === 0
   return query[key].trim() === ''
 }
 
@@ -220,7 +260,7 @@ export function isRowDefault(query: QueryState, key: FilterKey): boolean {
 export function resetRow(query: QueryState, key: FilterKey): QueryState {
   if (key === 'stat') return { ...query, stat: defaultStat(query) }
   if (key === 'period') return { ...query, period: '', lastN: '' }
-  return { ...query, [key]: '' }
+  return { ...query, [key]: isListKey(key) ? [] : '' }
 }
 
 /**

@@ -19,7 +19,7 @@ describe('queryToSearch', () => {
   it('writes every field under its own name', () => {
     const full = q({
       mode: 'leaders', view: 'gamelog', player: 'A B', team: 'Celtics', stat: 'assists', quarter: 'in the 4th quarter',
-      court: 'at home', opponent: 'Lakers', vsPlayer: 'C D', withPlayer: 'G H', without: 'E F', rest: 'on the second night of a back to back',
+      court: 'at home', opponent: ['Lakers'], vsPlayer: 'C D', withPlayer: ['G H'], without: ['E F'], rest: 'on the second night of a back to back',
       result: 'in wins', period: 'career', lastN: '7',
     })
     expect([...new URLSearchParams(queryToSearch(full)).keys()]).toEqual([
@@ -63,7 +63,7 @@ describe('searchToQuery', () => {
 
   it('round-trips every screen, names with accents and symbols included', () => {
     const screens = [
-      q({ player: "De'Aaron Fox", vsPlayer: 'Nikola Jokić', without: 'Shai Gilgeous-Alexander', opponent: 'Trail Blazers' }),
+      q({ player: "De'Aaron Fox", vsPlayer: 'Nikola Jokić', without: ['Shai Gilgeous-Alexander'], opponent: ['Trail Blazers'] }),
       q({ mode: 'leaders', team: '76ers', stat: 'three pointers made', quarter: 'in the 2nd half', result: 'in losses' }),
       q({ view: 'gamelog', player: 'A&B=C?D #1', lastN: '82', rest: 'on the second night of a back to back', court: 'on the road' }),
       DEFAULT_QUERY,
@@ -86,5 +86,31 @@ describe('season highs in the address', () => {
   it('round-trips view=season', () => {
     const season = q({ view: 'season', player: 'Lakers', period: 'last season' })
     expect(searchToQuery(queryToSearch(season))).toEqual(season)
+  })
+})
+
+describe('SM-23: boxes with several names', () => {
+  it('writes each name, and reads them back in order', () => {
+    const query = q({ player: 'Anthony Davis', without: ['Luka Doncic', 'Kyrie Irving'], opponent: ['Celtics', 'Knicks'], withPlayer: ['Klay Thompson'] })
+    const search = queryToSearch(query)
+    expect(search).toBe('?player=Anthony+Davis&opponent=Celtics&opponent=Knicks&with=Klay+Thompson&without=Luka+Doncic&without=Kyrie+Irving')
+    expect(searchToQuery(search)).toEqual(query)
+  })
+
+  it('old one-name links keep working', () => {
+    expect(searchToQuery('?player=Draymond+Green&without=Stephen+Curry&opponent=Lakers&with=Jimmy+Butler')).toMatchObject({
+      without: ['Stephen Curry'],
+      opponent: ['Lakers'],
+      withPlayer: ['Jimmy Butler'],
+    })
+  })
+
+  it('reads comma-separated names, drops repeats, non-teams and a 4th name', () => {
+    expect(searchToQuery('?without=Luka Doncic,Kyrie Irving&without=luka doncic,Klay Thompson,P.J. Washington').without).toEqual([
+      'Luka Doncic',
+      'Kyrie Irving',
+      'Klay Thompson',
+    ])
+    expect(searchToQuery('?opponent=Celtics,Bananas,Knicks').opponent).toEqual(['Celtics', 'Knicks'])
   })
 })

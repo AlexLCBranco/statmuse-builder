@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-13, v0.37.0_
+_Last updated: 2026-12-16, v0.38.0_
 
 ## What it is
 
@@ -81,7 +81,22 @@ Layers: `app -> features -> lib -> domain -> styles`
 - `reference/statmuse-builder.html` — the original single-file build this was
   ported from.
 
-## What works now (v0.37.0)
+## What works now (v0.38.0)
+
+- **Several names in With, Without and Opponent, Batch A** (v0.38.0,
+  SM-23): `opponent`, `withPlayer` and `without` in `QueryState` are
+  lists (at most `MAX_NAMES` = 3; `addName` / `removeName` /
+  `joinNames` in query.ts). The question says "A and B" / "A, B and C",
+  in the order picked. UI: `features/filters/NameBox.tsx` shows each name
+  as a chip with a ✕ around the existing combobox (which gets `onPick`,
+  `exclude`, `full`, `onBackspaceEmpty`); a typed name is added on
+  Enter, a suggestion, or leaving the box. Full: "3 is the most StatMuse
+  answers well" under the box. Each of the three rows has a "?" (TapTip,
+  `placement="below"`) with what several names mean and an example.
+  Address: the name repeats (`?without=A&without=B`), commas also read;
+  old one-name links and Recent entries (text, not a list) still load.
+  NBA.com takes only the first opponent (its tooltip says so); the
+  whiteboard card is off with two or more opponents.
 
 - **Photo and shirt number, Batch E** (v0.37.0, SM-21): a roster player's
   ESPN photo with "#22" beside it in the top-right corner of Your question
@@ -393,6 +408,16 @@ Layers: `app -> features -> lib -> domain -> styles`
 
 Rule: a chip or filter is only offered in a mode where a real StatMuse page
 answered that phrasing correctly. The rules live in `domain/availability.ts`.
+
+### Checked 2026-12-16 (three names in one box, SM-23)
+
+Fetched; answer sentence only. All three names applied in each.
+- "anthony davis stats this season without luka doncic, kyrie irving and
+  klay thompson": 23 games without all three.
+- "lebron james stats this season with luka doncic, austin reaves and
+  deandre ayton": 27 games with all three (StatMuse answered for 2025-26).
+- "lebron james stats vs celtics, knicks and warriors last season":
+  5 games, against all three teams.
 
 ### Checked 2026-12-04 (Season highs)
 

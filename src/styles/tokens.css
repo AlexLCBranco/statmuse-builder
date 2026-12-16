@@ -77,6 +77,11 @@
   --control-pad: 20px;
   --chip-gap: 10px;
   --popover-min: 260px;
+  /* SM-23: a picked name in a box (smaller than the box it sits in), the
+     narrowest the typing space after the names gets, and the "?" help bubble. */
+  --name-chip-h: 40px;
+  --name-input-min: 140px;
+  --help-w: min(300px, calc(100vw - 2 * var(--gutter-phone)));
   --list-max-h: 420px;
   /* The shortest a suggestion list gets when there is little room under its box: about two names. */
   --list-min-h: 96px;

@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { FACTORY_SELECTIONS } from './defaults'
 import {
   activeFilterCount,
+  addName,
+  joinNames,
+  MAX_NAMES,
+  removeName,
   activeFilters,
   buildQuestion,
   clearAll,
@@ -45,10 +49,10 @@ describe('DEFAULT_QUERY', () => {
       stat: 'stats',
       quarter: '',
       court: '',
-      opponent: '',
+      opponent: [],
       vsPlayer: '',
-      withPlayer: '',
-      without: '',
+      withPlayer: [],
+      without: [],
       rest: '',
       period: '',
       lastN: '',
@@ -74,10 +78,10 @@ describe('buildQuestion (player mode)', () => {
     [{ quarter: 'in the 1st half' }, 'Jayson Tatum stats in the 1st half'],
     [{ court: 'at home' }, 'Jayson Tatum stats at home'],
     [{ court: 'on the road' }, 'Jayson Tatum stats on the road'],
-    [{ opponent: 'Lakers' }, 'Jayson Tatum stats vs Lakers'],
-    [{ opponent: 'Trail Blazers' }, 'Jayson Tatum stats vs Trail Blazers'],
+    [{ opponent: ['Lakers'] }, 'Jayson Tatum stats vs Lakers'],
+    [{ opponent: ['Trail Blazers'] }, 'Jayson Tatum stats vs Trail Blazers'],
     [{ vsPlayer: 'Kon Knueppel' }, 'Jayson Tatum stats vs Kon Knueppel'],
-    [{ without: 'Jaylen Brown' }, 'Jayson Tatum stats without Jaylen Brown'],
+    [{ without: ['Jaylen Brown'] }, 'Jayson Tatum stats without Jaylen Brown'],
     [{ result: 'in wins' }, 'Jayson Tatum stats in wins'],
     [{ result: 'in losses' }, 'Jayson Tatum stats in losses'],
     [{ period: 'career' }, 'Jayson Tatum stats career'],
@@ -91,7 +95,7 @@ describe('buildQuestion (player mode)', () => {
       stat: 'assists',
       quarter: 'in the 4th quarter',
       court: 'on the road',
-      opponent: 'Lakers',
+      opponent: ['Lakers'],
       result: 'in wins',
       period: 'this season',
     })
@@ -99,14 +103,14 @@ describe('buildQuestion (player mode)', () => {
   })
 
   it('puts the opponent player right after the opponent team', () => {
-    expect(buildQuestion(q({ stat: 'points', opponent: 'Hornets', vsPlayer: 'Kon Knueppel', result: 'in wins' }))).toBe(
+    expect(buildQuestion(q({ stat: 'points', opponent: ['Hornets'], vsPlayer: 'Kon Knueppel', result: 'in wins' }))).toBe(
       'Jayson Tatum points vs Hornets vs Kon Knueppel in wins',
     )
   })
 
   it('puts "without" after the vs parts and before the result', () => {
     expect(
-      buildQuestion(q({ stat: 'points', opponent: 'Lakers', vsPlayer: 'LeBron James', without: 'Jaylen Brown', result: 'in wins' })),
+      buildQuestion(q({ stat: 'points', opponent: ['Lakers'], vsPlayer: 'LeBron James', without: ['Jaylen Brown'], result: 'in wins' })),
     ).toBe('Jayson Tatum points vs Lakers vs LeBron James without Jaylen Brown in wins')
   })
 
@@ -115,39 +119,39 @@ describe('buildQuestion (player mode)', () => {
   // "Nuggets stats with Nikola Jokic" all answered right.
   it('"with" a teammate: after the vs parts, before "without"', () => {
     const murray = (changes: Partial<QueryState>) => q({ player: 'Jamal Murray', ...changes })
-    expect(buildQuestion(murray({ withPlayer: 'Nikola Jokic', period: 'this season' }))).toBe(
+    expect(buildQuestion(murray({ withPlayer: ['Nikola Jokic'], period: 'this season' }))).toBe(
       'Jamal Murray stats with Nikola Jokic this season',
     )
-    expect(buildQuestion(murray({ opponent: 'Lakers', withPlayer: 'Nikola Jokic' }))).toBe(
+    expect(buildQuestion(murray({ opponent: ['Lakers'], withPlayer: ['Nikola Jokic'] }))).toBe(
       'Jamal Murray stats vs Lakers with Nikola Jokic',
     )
-    expect(buildQuestion(murray({ withPlayer: 'Nikola Jokic', lastN: '5' }))).toBe(
+    expect(buildQuestion(murray({ withPlayer: ['Nikola Jokic'], lastN: '5' }))).toBe(
       'Jamal Murray stats with Nikola Jokic last 5 games',
     )
-    expect(activeFilters(murray({ withPlayer: 'Nikola Jokic' }))).toEqual(['withPlayer'])
+    expect(activeFilters(murray({ withPlayer: ['Nikola Jokic'] }))).toEqual(['withPlayer'])
   })
 
   it('"with" and "without" together: the question says both', () => {
-    expect(buildQuestion(q({ player: 'Jamal Murray', withPlayer: 'Nikola Jokic', without: 'Aaron Gordon' }))).toBe(
+    expect(buildQuestion(q({ player: 'Jamal Murray', withPlayer: ['Nikola Jokic'], without: ['Aaron Gordon'] }))).toBe(
       'Jamal Murray stats with Nikola Jokic without Aaron Gordon',
     )
   })
 
   it('"with" works for a team in the Player box', () => {
-    expect(buildQuestion(q({ player: 'Nuggets', withPlayer: 'Nikola Jokic' }))).toBe('Nuggets stats with Nikola Jokic')
+    expect(buildQuestion(q({ player: 'Nuggets', withPlayer: ['Nikola Jokic'] }))).toBe('Nuggets stats with Nikola Jokic')
   })
 
   it('"with" trims spaces and leaves an empty box out', () => {
-    expect(buildQuestion(q({ withPlayer: '  Jaylen Brown ' }))).toBe('Jayson Tatum stats with Jaylen Brown')
-    expect(buildQuestion(q({ withPlayer: '   ' }))).toBe('Jayson Tatum stats')
+    expect(buildQuestion(q({ withPlayer: ['  Jaylen Brown '] }))).toBe('Jayson Tatum stats with Jaylen Brown')
+    expect(buildQuestion(q({ withPlayer: ['   '] }))).toBe('Jayson Tatum stats')
   })
 
   it('trims spaces around typed names', () => {
     expect(buildQuestion(q({ player: '  Any Name Typed  ' }))).toBe('Any Name Typed stats')
     expect(buildQuestion(q({ vsPlayer: '  Kon Knueppel ' }))).toBe('Jayson Tatum stats vs Kon Knueppel')
     expect(buildQuestion(q({ vsPlayer: '   ' }))).toBe('Jayson Tatum stats')
-    expect(buildQuestion(q({ without: ' Jaylen Brown  ' }))).toBe('Jayson Tatum stats without Jaylen Brown')
-    expect(buildQuestion(q({ without: '  ' }))).toBe('Jayson Tatum stats')
+    expect(buildQuestion(q({ without: [' Jaylen Brown  '] }))).toBe('Jayson Tatum stats without Jaylen Brown')
+    expect(buildQuestion(q({ without: ['  '] }))).toBe('Jayson Tatum stats')
   })
 
   it('accepts names that are not in the suggestion list', () => {
@@ -172,7 +176,7 @@ describe('buildQuestion (leaders mode)', () => {
     [{ stat: 'three pointers made' }, 'Celtics three pointers made leaders'],
     [{ quarter: 'in the 4th quarter' }, 'Celtics points leaders in the 4th quarter'],
     [{ court: 'at home' }, 'Celtics points leaders at home'],
-    [{ opponent: 'Warriors' }, 'Celtics points leaders vs Warriors'],
+    [{ opponent: ['Warriors'] }, 'Celtics points leaders vs Warriors'],
     [{ result: 'in wins' }, 'Celtics points leaders in wins'],
     [{ period: 'last season' }, 'Celtics points leaders last season'],
     [{ period: 'in the playoffs' }, 'Celtics points leaders in the playoffs'],
@@ -186,12 +190,12 @@ describe('buildQuestion (leaders mode)', () => {
       buildQuestion(leaders({ quarter: 'in the 4th quarter', result: 'in wins', period: 'last 10 games' })),
     ).toBe('Celtics points leaders in the 4th quarter in wins last 10 games')
     expect(
-      buildQuestion(leaders({ team: 'Lakers', stat: 'rebounds', court: 'at home', opponent: 'Warriors', period: 'last season' })),
+      buildQuestion(leaders({ team: 'Lakers', stat: 'rebounds', court: 'at home', opponent: ['Warriors'], period: 'last season' })),
     ).toBe('Lakers rebounds leaders at home vs Warriors last season')
   })
 
   it('leaves Vs player and Without out, but keeps them in the state', () => {
-    const query = leaders({ vsPlayer: 'LeBron James', without: 'Jaylen Brown', result: 'in wins' })
+    const query = leaders({ vsPlayer: 'LeBron James', without: ['Jaylen Brown'], result: 'in wins' })
     expect(buildQuestion(query)).toBe('Celtics points leaders in wins')
     expect(buildQuestion(setMode(query, 'player'))).toBe('points vs LeBron James without Jaylen Brown in wins')
   })
@@ -230,11 +234,11 @@ describe('buildQuestion (game by game)', () => {
 
   it.each([
     [{ quarter: 'in the 4th quarter', period: 'last 5 games' }, 'LeBron James game log in the 4th quarter last 5 games'],
-    [{ opponent: 'Warriors', period: 'last season' }, 'LeBron James game log vs Warriors last season'],
+    [{ opponent: ['Warriors'], period: 'last season' }, 'LeBron James game log vs Warriors last season'],
     [{ lastN: '3' }, 'LeBron James game log last 3 games'],
     [{ court: 'at home', period: 'last 5 games' }, 'LeBron James game log at home last 5 games'],
     [{ vsPlayer: 'Stephen Curry' }, 'LeBron James game log vs Stephen Curry'],
-    [{ without: 'Joel Embiid' }, 'LeBron James game log without Joel Embiid'],
+    [{ without: ['Joel Embiid'] }, 'LeBron James game log without Joel Embiid'],
     [{ period: 'this season' }, 'LeBron James game log this season'],
     [{ period: 'in the playoffs' }, 'LeBron James game log in the playoffs'],
     [{ period: 'career' }, 'LeBron James game log career'],
@@ -246,7 +250,7 @@ describe('buildQuestion (game by game)', () => {
     const all = {
       stat: 'three pointers made',
       court: 'at home',
-      opponent: 'Warriors',
+      opponent: ['Warriors'],
       vsPlayer: 'Stephen Curry',
       result: 'in wins',
       period: 'career',
@@ -267,9 +271,9 @@ describe('back-to-back preset', () => {
   it('adds the verified phrasing after the vs/without parts, before result and period', () => {
     expect(buildQuestion(q({ rest: B2B }))).toBe('Jayson Tatum stats on the second night of a back to back')
     expect(
-      buildQuestion(q({ stat: 'points', quarter: 'in the 4th quarter', court: 'on the road', opponent: 'Knicks', rest: B2B, period: 'career' })),
+      buildQuestion(q({ stat: 'points', quarter: 'in the 4th quarter', court: 'on the road', opponent: ['Knicks'], rest: B2B, period: 'career' })),
     ).toBe('Jayson Tatum points in the 4th quarter on the road vs Knicks on the second night of a back to back career')
-    expect(buildQuestion(q({ without: 'Jaylen Brown', rest: B2B, result: 'in wins' }))).toBe(
+    expect(buildQuestion(q({ without: ['Jaylen Brown'], rest: B2B, result: 'in wins' }))).toBe(
       'Jayson Tatum stats without Jaylen Brown on the second night of a back to back in wins',
     )
   })
@@ -311,7 +315,7 @@ describe('setMode', () => {
   })
 
   it('keeps every other filter, and each mode keeps its own player/team', () => {
-    const query = q({ quarter: 'in the 4th quarter', court: 'at home', opponent: 'Heat', result: 'in wins', lastN: '7', team: 'Lakers' })
+    const query = q({ quarter: 'in the 4th quarter', court: 'at home', opponent: ['Heat'], result: 'in wins', lastN: '7', team: 'Lakers' })
     const switched = setMode(query, 'leaders')
     expect(switched).toEqual({ ...query, mode: 'leaders', stat: 'points' })
     expect(buildQuestion(switched)).toBe('Lakers points leaders in the 4th quarter at home vs Heat in wins last 7 games')
@@ -327,7 +331,7 @@ describe('last N games', () => {
   })
 
   it('stays in the period slot after the other filters', () => {
-    expect(buildQuestion(q({ lastN: '15', opponent: 'Heat', result: 'in wins' }))).toBe(
+    expect(buildQuestion(q({ lastN: '15', opponent: ['Heat'], result: 'in wins' }))).toBe(
       'Jayson Tatum stats vs Heat in wins last 15 games',
     )
   })
@@ -342,10 +346,10 @@ describe('row reset', () => {
     stat: 'points',
     quarter: 'in the 4th quarter',
     court: 'at home',
-    opponent: 'Heat',
+    opponent: ['Heat'],
     vsPlayer: 'Bam Adebayo',
-    withPlayer: 'Tyler Herro',
-    without: 'Jaylen Brown',
+    withPlayer: ['Tyler Herro'],
+    without: ['Jaylen Brown'],
     result: 'in wins',
     period: 'career',
     lastN: '7',
@@ -366,7 +370,7 @@ describe('row reset', () => {
   })
 
   it.each(['quarter', 'court', 'opponent', 'vsPlayer', 'withPlayer', 'without', 'result'] as const)('resets only the %s row', (key) => {
-    expect(resetRow(full, key)).toEqual({ ...full, [key]: '' })
+    expect(resetRow(full, key)).toEqual({ ...full, [key]: Array.isArray(full[key]) ? [] : '' })
   })
 
   it('resets the stat to the default of the mode', () => {
@@ -381,13 +385,13 @@ describe('row reset', () => {
 
 describe('clearAll', () => {
   it('resets everything except mode and view', () => {
-    const query = log({ quarter: 'in the 4th quarter', opponent: 'Heat', lastN: '7', team: 'Lakers' })
+    const query = log({ quarter: 'in the 4th quarter', opponent: ['Heat'], lastN: '7', team: 'Lakers' })
     expect(clearAll(query)).toEqual({ ...DEFAULT_QUERY, view: 'gamelog' })
   })
 
   it('puts the button rows back to the saved defaults, and still empties the boxes', () => {
     const defaults = { ...FACTORY_SELECTIONS, stat: 'assists', quarter: 'in the 4th quarter', result: 'in wins', lastN: '7' }
-    const query = q({ stat: 'points', court: 'at home', opponent: 'Heat', vsPlayer: 'LeBron James', without: 'Al Horford', period: 'career' })
+    const query = q({ stat: 'points', court: 'at home', opponent: ['Heat'], vsPlayer: 'LeBron James', without: ['Al Horford'], period: 'career' })
     expect(clearAll(query, defaults)).toEqual({ ...DEFAULT_QUERY, ...defaults })
   })
 
@@ -411,21 +415,21 @@ describe('clearAll', () => {
 })
 
 describe('tooManyFilters', () => {
-  const both = { vsPlayer: 'LeBron James', without: 'Stephen Curry' }
+  const both = { vsPlayer: 'LeBron James', without: ['Stephen Curry'] }
 
   it('warns on the known failing case: team + vs player + without + wins', () => {
-    const query = q({ ...both, opponent: 'Lakers', result: 'in wins' })
+    const query = q({ ...both, opponent: ['Lakers'], result: 'in wins' })
     expect(activeFilterCount(query)).toBe(4)
     expect(tooManyFilters(query)).toBe(true)
   })
 
   it('does not warn with fewer than 4 filters', () => {
-    expect(tooManyFilters(q({ ...both, opponent: 'Lakers' }))).toBe(false)
+    expect(tooManyFilters(q({ ...both, opponent: ['Lakers'] }))).toBe(false)
     expect(tooManyFilters(q(both))).toBe(false)
   })
 
   it('does not warn unless Vs player and Without are both set', () => {
-    const four = { quarter: 'in the 4th quarter', court: 'at home', opponent: 'Lakers', result: 'in wins' }
+    const four = { quarter: 'in the 4th quarter', court: 'at home', opponent: ['Lakers'], result: 'in wins' }
     expect(tooManyFilters(q(four))).toBe(false)
     expect(tooManyFilters(q({ ...four, vsPlayer: 'LeBron James' }))).toBe(false)
     expect(tooManyFilters(q({ ...four, ...both }))).toBe(true)
@@ -437,7 +441,7 @@ describe('tooManyFilters', () => {
   })
 
   it('ignores filters the mode hides', () => {
-    expect(tooManyFilters(leaders({ ...both, opponent: 'Lakers', result: 'in wins' }))).toBe(false)
+    expect(tooManyFilters(leaders({ ...both, opponent: ['Lakers'], result: 'in wins' }))).toBe(false)
   })
 })
 
@@ -492,8 +496,8 @@ describe('swapPlayers', () => {
       stat: 'assists',
       quarter: 'in the 4th quarter',
       court: 'at home',
-      opponent: 'Suns',
-      without: 'Kyrie Irving',
+      opponent: ['Suns'],
+      without: ['Kyrie Irving'],
       result: 'in wins',
       period: 'career',
       lastN: '7',
@@ -545,7 +549,7 @@ describe('a team in the Player box', () => {
   it('is the subject of a team-stats question with the usual filters', () => {
     // Checked on StatMuse 2026-11-15: this order and "this season without
     // Anthony Edwards" give the same answer (record, PPG, a game table).
-    expect(buildQuestion(q({ player: 'Timberwolves', period: 'this season', without: 'Anthony Edwards' }))).toBe(
+    expect(buildQuestion(q({ player: 'Timberwolves', period: 'this season', without: ['Anthony Edwards'] }))).toBe(
       'Timberwolves stats without Anthony Edwards this season',
     )
     expect(isReady(q({ player: 'Timberwolves' }))).toBe(true)
@@ -557,9 +561,9 @@ describe('a team in the Player box', () => {
       stat: 'points',
       quarter: 'in the 4th quarter',
       court: 'at home',
-      opponent: 'Lakers',
+      opponent: ['Lakers'],
       vsPlayer: 'LeBron James',
-      without: 'Jayson Tatum',
+      without: ['Jayson Tatum'],
       result: 'in wins',
       lastN: '10',
     })
@@ -619,7 +623,7 @@ describe('best game (career high)', () => {
   })
 
   it('takes every filter, in the usual order', () => {
-    const all = { stat: 'points', court: 'on the road', opponent: 'Warriors', without: 'Anthony Davis', result: 'in wins', period: 'career' }
+    const all = { stat: 'points', court: 'on the road', opponent: ['Warriors'], without: ['Anthony Davis'], result: 'in wins', period: 'career' }
     expect(buildQuestion(best(all))).toBe('LeBron James most points in a game on the road vs Warriors without Anthony Davis in wins career')
   })
 
@@ -665,5 +669,67 @@ describe('season highs', () => {
 
   it('only applies in player mode', () => {
     expect(buildQuestion(leaders({ view: 'season' }))).toBe('Celtics points leaders')
+  })
+})
+
+describe('SM-23: several names in With, Without and Opponent', () => {
+  it('joins the names with "and": one, two, three', () => {
+    expect(joinNames([])).toBe('')
+    expect(joinNames(['Luka Doncic'])).toBe('Luka Doncic')
+    expect(joinNames(['Luka Doncic', 'Kyrie Irving'])).toBe('Luka Doncic and Kyrie Irving')
+    expect(joinNames(['Luka Doncic', 'Kyrie Irving', 'Klay Thompson'])).toBe('Luka Doncic, Kyrie Irving and Klay Thompson')
+  })
+
+  it('Without with 1, 2 and 3 names', () => {
+    const ad = (without: string[]) => buildQuestion(q({ player: 'Anthony Davis', without, period: 'this season' }))
+    expect(ad(['Luka Doncic'])).toBe('Anthony Davis stats without Luka Doncic this season')
+    expect(ad(['Luka Doncic', 'Kyrie Irving'])).toBe('Anthony Davis stats without Luka Doncic and Kyrie Irving this season')
+    expect(ad(['Luka Doncic', 'Kyrie Irving', 'Klay Thompson'])).toBe(
+      'Anthony Davis stats without Luka Doncic, Kyrie Irving and Klay Thompson this season',
+    )
+  })
+
+  it('With with 1, 2 and 3 names', () => {
+    const lbj = (withPlayer: string[]) => buildQuestion(q({ player: 'LeBron James', withPlayer, period: 'this season' }))
+    expect(lbj(['Luka Doncic'])).toBe('LeBron James stats with Luka Doncic this season')
+    expect(lbj(['Luka Doncic', 'Austin Reaves'])).toBe('LeBron James stats with Luka Doncic and Austin Reaves this season')
+    expect(lbj(['Luka Doncic', 'Austin Reaves', 'Deandre Ayton'])).toBe(
+      'LeBron James stats with Luka Doncic, Austin Reaves and Deandre Ayton this season',
+    )
+  })
+
+  it('Opponent with 1, 2 and 3 teams, in leaders mode too', () => {
+    const lbj = (opponent: string[]) => buildQuestion(q({ player: 'LeBron James', opponent, period: 'last season' }))
+    expect(lbj(['Celtics'])).toBe('LeBron James stats vs Celtics last season')
+    expect(lbj(['Celtics', 'Knicks'])).toBe('LeBron James stats vs Celtics and Knicks last season')
+    expect(lbj(['Celtics', 'Knicks', 'Warriors'])).toBe('LeBron James stats vs Celtics, Knicks and Warriors last season')
+    expect(buildQuestion(leaders({ team: 'Lakers', opponent: ['Celtics', 'Knicks'] }))).toBe('Lakers points leaders vs Celtics and Knicks')
+  })
+
+  it('all three boxes together, in the order picked', () => {
+    expect(
+      buildQuestion(q({ player: 'LeBron James', opponent: ['Knicks', 'Celtics'], withPlayer: ['Austin Reaves', 'Luka Doncic'], without: ['Deandre Ayton', 'Marcus Smart'] })),
+    ).toBe('LeBron James stats vs Knicks and Celtics with Austin Reaves and Luka Doncic without Deandre Ayton and Marcus Smart')
+  })
+
+  it('takes at most 3 names, not the same one twice, nothing empty', () => {
+    let list: string[] = []
+    for (const name of ['Luka Doncic', 'luka doncic', '  ', 'Kyrie Irving', 'Klay Thompson', 'P.J. Washington']) list = addName(list, name)
+    expect(list).toEqual(['Luka Doncic', 'Kyrie Irving', 'Klay Thompson'])
+    expect(MAX_NAMES).toBe(3)
+    expect(removeName(list, 0)).toEqual(['Kyrie Irving', 'Klay Thompson'])
+  })
+
+  it('a box counts once in the filter count and the too-many-filters warning', () => {
+    const many = q({ player: 'Celtics', vsPlayer: 'Anthony Edwards', without: ['Jaylen Brown', 'Derrick White'], result: 'in wins', period: 'this season' })
+    expect(activeFilterCount(many)).toBe(4)
+    expect(tooManyFilters(many)).toBe(true)
+    expect(tooManyFilters(q({ vsPlayer: 'Anthony Edwards', without: ['Jaylen Brown', 'Derrick White', 'Al Horford'] }))).toBe(false)
+  })
+
+  it('Clear on a box empties the whole list', () => {
+    const query = q({ without: ['Luka Doncic', 'Kyrie Irving'] })
+    expect(isRowDefault(query, 'without')).toBe(false)
+    expect(resetRow(query, 'without').without).toEqual([])
   })
 })

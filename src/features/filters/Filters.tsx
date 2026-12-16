@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { isLeaders, offersFilter, offersLastN, periodOptions, statOptions, type FilterKey } from '../../domain/availability'
 import { PLAYERS_SEASON } from '../../domain/data/players'
@@ -22,10 +22,19 @@ import {
   type View,
 } from '../../domain/query'
 import { boxRecents, type Saved } from '../../domain/recent'
+import { TapTip } from '../tip/TapTip'
 import { ChipGroup } from './ChipGroup'
 import styles from './Filters.module.css'
+import { NameBox, type NameInput } from './NameBox'
 import { PlayerCombobox } from './PlayerCombobox'
 import { TeamCombobox } from './TeamCombobox'
+
+/** The "?" help of the boxes that take several names (SM-23), with an example each. */
+const HELP = {
+  opponent: 'Pick up to 3 teams. You get the games against any of them. Example: vs Celtics and Knicks = every game against the Celtics, and every game against the Knicks.',
+  withPlayer: 'Pick up to 3 teammates. You get only the games where all of them played. Example: with Luka Doncic and Austin Reaves = games where both played.',
+  without: 'Pick up to 3 teammates. You get only the games where none of them played. Example: without Luka Doncic and Kyrie Irving = games where both sat out.',
+} as const
 
 interface Props {
   query: QueryState
@@ -49,9 +58,29 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
   const box = boxRecents(saved, query.mode)
 
   // One filter: label, control, and a ✕ that shows only off the default.
-  const filter = (key: FilterKey, label: string, control: ReactNode, htmlFor?: string) => (
+  const filter = (key: FilterKey, label: string, control: ReactNode, htmlFor?: string, help?: string) => (
     <div className={styles.field}>
-      {htmlFor ? (
+      {help ? (
+        <div className={styles.rowLabel}>
+          <label htmlFor={htmlFor}>{label}</label>
+          <TapTip text={help} placement="below">
+            {(toggle, tipId) => (
+              <button
+                type="button"
+                className={styles.help}
+                aria-label={`What ${label} does`}
+                title={help}
+                aria-describedby={tipId}
+                onClick={toggle}
+              >
+                <span className={styles.helpDot} aria-hidden="true">
+                  ?
+                </span>
+              </button>
+            )}
+          </TapTip>
+        </div>
+      ) : htmlFor ? (
         <label className={styles.rowLabel} htmlFor={htmlFor}>
           {label}
         </label>
@@ -193,8 +222,13 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
         {filter(
           'opponent',
           'Opponent',
-          <TeamCombobox id="opponent" value={query.opponent} onChange={(opponent) => onChange({ opponent })} />,
+          <NameBox label="Opponent" names={query.opponent} onChange={(opponent) => onChange({ opponent })}>
+            {(input) => (
+              <TeamCombobox id="opponent" value="" onChange={() => {}} onSubmit={onSubmit} placeholder="Any team" {...input} />
+            )}
+          </NameBox>,
           'opponent',
+          HELP.opponent,
         )}
         {/* The two "vs" filters share a row; With and Without get the next
             one, so three boxes never squeeze into one line (SM-20). */}
@@ -219,28 +253,22 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
           {filter(
             'withPlayer',
             'With',
-            <PlayerCombobox
-              id="with-player"
-              value={query.withPlayer}
-              onChange={(withPlayer) => onChange({ withPlayer })}
-              onSubmit={onSubmit}
-              placeholder="A teammate who played"
-              listLabel="Teammates who played"
-            />,
+            <NameBox label="With" names={query.withPlayer} onChange={(withPlayer) => onChange({ withPlayer })}>
+              {(input) => (
+                <TypedName id="with-player" onSubmit={onSubmit} placeholder="Who played" listLabel="Teammates who played" input={input} />
+              )}
+            </NameBox>,
             'with-player',
+            HELP.withPlayer,
           )}
           {filter(
             'without',
             'Without',
-            <PlayerCombobox
-              id="without"
-              value={query.without}
-              onChange={(without) => onChange({ without })}
-              onSubmit={onSubmit}
-              placeholder="A teammate who sat out"
-              listLabel="Teammates"
-            />,
+            <NameBox label="Without" names={query.without} onChange={(without) => onChange({ without })}>
+              {(input) => <TypedName id="without" onSubmit={onSubmit} placeholder="Who sat out" listLabel="Teammates" input={input} />}
+            </NameBox>,
             'without',
+            HELP.without,
           )}
         </Row>
       )}
@@ -280,6 +308,12 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
       </Row>
     </form>
   )
+}
+
+/** A player box inside a NameBox: it keeps what is being typed until a name is picked. */
+function TypedName({ input, ...props }: { id: string; onSubmit: () => void; placeholder: string; listLabel: string; input: NameInput }) {
+  const [typed, setTyped] = useState('')
+  return <PlayerCombobox {...props} {...input} value={typed} onChange={setTyped} />
 }
 
 /** One line of filters: a single filter, or two short ones side by side. */

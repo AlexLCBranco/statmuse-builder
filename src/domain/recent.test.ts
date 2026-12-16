@@ -191,9 +191,9 @@ describe('parseRecent', () => {
           stat: 'stats',
           quarter: '',
           court: '',
-          opponent: '',
+          opponent: [],
           vsPlayer: '',
-          without: '',
+          without: [],
           period: 'last 10 games',
           lastN: '',
           result: '',
@@ -210,8 +210,8 @@ describe('parseRecent', () => {
   })
 
   it('keeps the With box (SM-20)', () => {
-    const saved = [{ question: 'x', query: { player: 'Jamal Murray', withPlayer: 'Nikola Jokic' } }]
-    expect(parseRecent(saved)[0]?.query).toMatchObject({ player: 'Jamal Murray', withPlayer: 'Nikola Jokic' })
+    const saved = [{ question: 'x', query: { player: 'Jamal Murray', withPlayer: ['Nikola Jokic'] } }]
+    expect(parseRecent(saved)[0]?.query).toMatchObject({ player: 'Jamal Murray', withPlayer: ['Nikola Jokic'] })
   })
 
   it('falls back to the defaults for an unknown mode or view', () => {
@@ -234,5 +234,16 @@ describe('parseRecent', () => {
 describe('parseQuery and best game', () => {
   it('keeps a saved best-game view', () => {
     expect(parseQuery({ view: 'best', player: 'Lakers' })).toMatchObject({ view: 'best', player: 'Lakers' })
+  })
+})
+
+describe('SM-23: saved searches from before several names', () => {
+  it('one name saved as text becomes a list of one; lists stay lists', () => {
+    expect(parseQuery({ player: 'Draymond Green', without: 'Stephen Curry', opponent: '', withPlayer: 'Klay Thompson' })).toMatchObject({
+      without: ['Stephen Curry'],
+      opponent: [],
+      withPlayer: ['Klay Thompson'],
+    })
+    expect(parseQuery({ opponent: ['Celtics', 'Knicks', 7] }).opponent).toEqual(['Celtics', 'Knicks'])
   })
 })

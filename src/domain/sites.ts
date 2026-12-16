@@ -1,7 +1,7 @@
 import { isGameLog, isLeague, isLeaders } from './availability'
 import type { Bio } from './bio'
 import { TEAMS } from './options'
-import { effectivePeriod, effectiveStat, playerBoxTeam, subject, type QueryState } from './query'
+import { effectivePeriod, effectiveStat, joinNames, playerBoxTeam, subject, type QueryState } from './query'
 import { possessive, TEAM_TRICODES } from './rotations'
 
 /**
@@ -101,8 +101,8 @@ function nbaLeftOut(query: QueryState): string[] {
   const out: string[] = []
   if (query.quarter) out.push(query.quarter.replace(/^in /, ''))
   if (!isLeaders(query) && query.vsPlayer.trim()) out.push(`games against ${query.vsPlayer.trim()}`)
-  if (!isLeaders(query) && query.withPlayer.trim()) out.push(`games with ${query.withPlayer.trim()}`)
-  if (!isLeaders(query) && query.without.trim()) out.push(`games without ${query.without.trim()}`)
+  if (!isLeaders(query) && joinNames(query.withPlayer)) out.push(`games with ${joinNames(query.withPlayer)}`)
+  if (!isLeaders(query) && joinNames(query.without)) out.push(`games without ${joinNames(query.without)}`)
   if (query.rest) out.push('back-to-backs')
   if (effectivePeriod(query) === 'career') out.push('a whole career')
   return out
@@ -126,7 +126,9 @@ export function nbaPassingUrl(query: QueryState, teamTricode: string | null, sea
   if (lastN) params.push(['LastNGames', lastN])
   if (period === 'last season') params.push(['Season', previousSeason(season)])
   if (period === 'in the playoffs') params.push(['Season', playoffSeason(season, today)], ['SeasonType', 'Playoffs'])
-  const opponent = query.opponent ? NBA_TEAM_IDS[TEAM_TRICODES[query.opponent] ?? ''] : undefined
+  // NBA.com takes one opponent: the first one picked (its tooltip says so).
+  const first = query.opponent[0]
+  const opponent = first ? NBA_TEAM_IDS[TEAM_TRICODES[first] ?? ''] : undefined
   if (opponent) params.push(['OpponentTeamID', opponent])
   if (query.court === 'at home') params.push(['Location', 'Home'])
   if (query.court === 'on the road') params.push(['Location', 'Road'])
@@ -143,6 +145,9 @@ function nbaLink(query: QueryState, href: string | null, whose: string, find?: s
   const tip = [
     `NBA.com: how ${whose} players pass, with potential assists. ${POTENTIAL}`,
     find,
+    query.opponent.length > 1
+      ? `NBA.com takes one team at a time, so it shows games against the ${query.opponent[0]} only.`
+      : undefined,
     leftOut.length ? `NBA.com can't pick ${leftOut.join(', ')}, so it shows all games for that.` : undefined,
   ]
   return { site: 'nba', name: 'NBA.com', what: 'Potential assists', href, tip: tip.filter(Boolean).join(' ') }

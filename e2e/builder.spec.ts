@@ -28,6 +28,8 @@ const playerBox = (page: Page) => page.getByRole('combobox', { name: 'Player', e
 const teamBox = (page: Page) => page.getByRole('combobox', { name: 'Team', exact: true })
 const playerList = (page: Page) => page.getByRole('listbox', { name: 'Players and teams', exact: true })
 const teamList = (page: Page) => page.getByRole('listbox', { name: 'Leader teams' })
+/** SM-23: the names picked in a box (With, Without, Opponent), as chips. */
+const picked = (page: Page, box: string) => page.getByRole('list', { name: `Picked for ${box}`, exact: true }).getByRole('listitem').locator('> span')
 const resetButton = (page: Page, row: string) => page.getByRole('button', { name: `Reset ${row}`, exact: true })
 
 /** Presses Ask and closes the (stubbed) StatMuse tab; returns the URL it opened. */
@@ -173,10 +175,10 @@ test('opponent box: a dropdown you can type into to narrow the teams', async ({ 
   const list = page.getByRole('listbox', { name: 'Teams', exact: true })
   const options = list.getByRole('option')
 
-  // Opening it lists every team, with "Any team" first.
+  // Opening it lists every team (SM-23: no "Any team"; an empty box is any team).
   await page.getByRole('button', { name: 'Show all teams' }).click()
-  await expect(options).toHaveCount(31)
-  await expect(options.first()).toHaveText('Any team')
+  await expect(options).toHaveCount(30)
+  await expect(options.first()).toHaveText('76ers')
 
   // Typing narrows the list, by nickname or city.
   await box.fill('la')
@@ -184,29 +186,41 @@ test('opponent box: a dropdown you can type into to narrow the teams', async ({ 
   await box.fill('utah')
   await expect(options).toHaveText(['Jazz'])
   await options.first().click()
-  await expect(box).toHaveValue('Jazz')
+  await expect(picked(page, 'Opponent')).toHaveText(['Jazz'])
+  await expect(box).toHaveValue('')
   await expect(question(page)).toHaveText('LeBron James stats vs Jazz')
 
-  // The first arrow opens the full list on the current team; the next moves.
+  // The first arrow opens the list, without the team already picked; the next moves.
   await box.press('ArrowDown')
-  await expect(list.getByRole('option', { name: 'Jazz' })).toHaveAttribute('aria-selected', 'true')
+  await expect(options).toHaveCount(29)
   await box.press('ArrowDown')
   await box.press('Enter')
-  await expect(box).toHaveValue('Kings')
+  await expect(picked(page, 'Opponent')).toHaveText(['Jazz', '76ers'])
 
   // A half-typed or unknown name is dropped on leaving the box.
   await box.fill('zzz')
   await expect(list.getByText('No team matches')).toBeVisible()
   await box.blur()
-  await expect(box).toHaveValue('Kings')
+  await expect(box).toHaveValue('')
+  await expect(picked(page, 'Opponent')).toHaveText(['Jazz', '76ers'])
 
-  // An exact name typed in counts; an empty box means any team.
+  // An exact name typed in counts. Three is the most: the box says so.
   await box.fill('heat')
   await box.blur()
-  await expect(box).toHaveValue('Heat')
-  await box.fill('')
-  await box.blur()
-  await expect(box).toHaveValue('')
+  await expect(picked(page, 'Opponent')).toHaveText(['Jazz', '76ers', 'Heat'])
+  await expect(question(page)).toHaveText('LeBron James stats vs Jazz, 76ers and Heat')
+  await expect(page.getByText('3 is the most StatMuse answers well')).toBeVisible()
+  await expect(box).toHaveAttribute('readonly', '')
+
+  // Backspace in the empty box takes the last one off; each ✕ takes its own.
+  await box.focus()
+  await box.press('Backspace')
+  await expect(picked(page, 'Opponent')).toHaveText(['Jazz', '76ers'])
+  await page.getByRole('button', { name: 'Remove Jazz' }).click()
+  await expect(question(page)).toHaveText('LeBron James stats vs 76ers')
+  // The row's Reset empties the box.
+  await resetButton(page, 'Opponent').click()
+  await expect(picked(page, 'Opponent')).toHaveCount(0)
   await expect(question(page)).toHaveText('LeBron James stats')
 })
 
@@ -244,7 +258,8 @@ test('without box: a teammate who sat out', async ({ page }) => {
   await without.fill('stephen cu')
   await expect(page.getByRole('listbox', { name: 'Teammates' }).getByRole('option')).toHaveText(['Stephen Curry'])
   await without.press('Enter')
-  await expect(without).toHaveValue('Stephen Curry')
+  await expect(picked(page, 'Without')).toHaveText(['Stephen Curry'])
+  await expect(without).toHaveValue('')
   await expect(question(page)).toHaveText('Draymond Green stats without Stephen Curry career')
   await expect(askLink(page)).toHaveAttribute('href', `${ASK}draymond-green-stats-without-stephen-curry-career`)
 })
@@ -256,28 +271,29 @@ test('SM-20: with box: a teammate who played, next to Without', async ({ page })
   await chip(page, 'Period', 'This season').click()
 
   const withBox = page.getByRole('combobox', { name: 'With', exact: true })
-  await expect(withBox).toHaveAttribute('placeholder', 'A teammate who played')
+  await expect(withBox).toHaveAttribute('placeholder', 'Who played')
   await withBox.fill('nikola jok')
   await expect(page.getByRole('listbox', { name: 'Teammates who played' }).getByRole('option')).toHaveText(['Nikola Jokic'])
   await withBox.press('Enter')
-  await expect(withBox).toHaveValue('Nikola Jokic')
+  await expect(picked(page, 'With')).toHaveText(['Nikola Jokic'])
   await expect(question(page)).toHaveText('Jamal Murray stats with Nikola Jokic this season')
   await expect(askLink(page)).toHaveAttribute('href', `${ASK}jamal-murray-stats-with-nikola-jokic-this-season`)
 
   // With and Without together: the question says both.
   await page.getByRole('combobox', { name: 'Without' }).fill('Aaron Gordon')
+  await page.getByRole('combobox', { name: 'Without' }).press('Enter')
   await expect(question(page)).toHaveText('Jamal Murray stats with Nikola Jokic without Aaron Gordon this season')
 
   // Saved and restored through Recent.
   await ask(page)
   await page.getByRole('button', { name: 'Clear all' }).click()
-  await expect(withBox).toHaveValue('')
+  await expect(picked(page, 'With')).toHaveCount(0)
   await recent(page).getByRole('button', { name: 'Edit' }).click()
-  await expect(withBox).toHaveValue('Nikola Jokic')
+  await expect(picked(page, 'With')).toHaveText(['Nikola Jokic'])
 
   // Its own ✕ clears only With.
   await resetButton(page, 'With').click()
-  await expect(withBox).toHaveValue('')
+  await expect(picked(page, 'With')).toHaveCount(0)
   await expect(question(page)).toHaveText('Jamal Murray stats without Aaron Gordon this season')
   await expect(resetButton(page, 'With')).toHaveCount(0)
 
@@ -285,6 +301,7 @@ test('SM-20: with box: a teammate who played, next to Without', async ({ page })
   await playerBox(page).fill('Nuggets')
   await resetButton(page, 'Without').click()
   await withBox.fill('Nikola Jokic')
+  await withBox.press('Enter')
   await expect(question(page)).toHaveText('Nuggets stats with Nikola Jokic this season')
 
   // Team leaders has no With box, and its question leaves it out.
@@ -315,6 +332,7 @@ test('SM-20: Vs player sits next to Opponent; With and Without share the next ro
 test('SM-20: StatMuse answers a With question (live site only)', { tag: '@live' }, async ({ page, browser }) => {
   await playerBox(page).fill('Jamal Murray')
   await page.getByRole('combobox', { name: 'With', exact: true }).fill('Nikola Jokic')
+  await page.getByRole('combobox', { name: 'With', exact: true }).press('Enter')
   await chip(page, 'Period', 'This season').click()
   const url = (await askLink(page).getAttribute('href'))!
   expect(url).toBe(`${ASK}jamal-murray-stats-with-nikola-jokic-this-season`)
@@ -384,6 +402,7 @@ test('a team in the Player box: team stats with every filter', async ({ page }) 
   await expect(playerBox(page)).toHaveValue('Timberwolves')
   await chip(page, 'Period', 'This season').click()
   await page.getByRole('combobox', { name: 'Without' }).fill('Anthony Edwards')
+  await page.getByRole('combobox', { name: 'Without' }).press('Enter')
   await expect(question(page)).toHaveText('Timberwolves stats without Anthony Edwards this season')
   expect(await ask(page)).toBe(`${ASK}timberwolves-stats-without-anthony-edwards-this-season`)
   // Rotations goes to the team page, not a player called "Timberwolves".
@@ -1175,7 +1194,7 @@ test.describe('layout at 1366x768', () => {
     }
     // Still a working list: a pick lands.
     await list.getByRole('option', { name: 'Jazz' }).click()
-    await expect(box).toHaveValue('Jazz')
+    await expect(picked(page, 'Opponent')).toHaveText(['Jazz'])
   })
 
   test('two columns, nothing overlapping, clipped or scrolling sideways', async ({ page }) => {
@@ -1551,4 +1570,58 @@ test('SM-12: questions the card cannot draw: the button is off and says why', as
   await teamBox(page).fill('Spurs')
   await expect(whiteboardButton(page)).toHaveAttribute('aria-disabled', 'true')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('before')
+})
+
+// ---- SM-23: several players in With and Without, several teams in Opponent ----
+
+test('SM-23: two players in Without, then the first one removed', async ({ page }) => {
+  await playerBox(page).fill('Anthony Davis')
+  await chip(page, 'Period', 'This season').click()
+  const without = page.getByRole('combobox', { name: 'Without' })
+  await without.fill('luka don')
+  await without.press('Enter')
+  await without.fill('kyrie')
+  await without.press('Enter')
+  await expect(picked(page, 'Without')).toHaveText(['Luka Doncic', 'Kyrie Irving'])
+  await expect(question(page)).toHaveText('Anthony Davis stats without Luka Doncic and Kyrie Irving this season')
+  await expect(askLink(page)).toHaveAttribute('href', `${ASK}anthony-davis-stats-without-luka-doncic-and-kyrie-irving-this-season`)
+  // The address keeps both, so a reload gives the same screen.
+  await page.reload()
+  await expect(picked(page, 'Without')).toHaveText(['Luka Doncic', 'Kyrie Irving'])
+
+  await page.getByRole('button', { name: 'Remove Luka Doncic' }).click()
+  await expect(question(page)).toHaveText('Anthony Davis stats without Kyrie Irving this season')
+})
+
+test('SM-23: the "?" help says what several names mean, with an example', async ({ page }) => {
+  for (const [box, words] of [
+    ['Opponent', 'against any of them'],
+    ['With', 'all of them played'],
+    ['Without', 'none of them played'],
+  ] as const) {
+    await page.getByRole('button', { name: `What ${box} does` }).click()
+    await expect(page.getByRole('tooltip')).toContainText(words)
+    await expect(page.getByRole('tooltip')).toContainText('Example:')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('tooltip')).toHaveCount(0)
+  }
+})
+
+test('SM-23: StatMuse answers two players in Without (live site only)', { tag: '@live' }, async ({ page, browser }) => {
+  await playerBox(page).fill('Anthony Davis')
+  const without = page.getByRole('combobox', { name: 'Without' })
+  for (const name of ['Luka Doncic', 'Kyrie Irving']) {
+    await without.fill(name)
+    await without.press('Enter')
+  }
+  await chip(page, 'Period', 'This season').click()
+  const url = (await askLink(page).getAttribute('href'))!
+  expect(url).toBe(`${ASK}anthony-davis-stats-without-luka-doncic-and-kyrie-irving-this-season`)
+  // Hits the real StatMuse, so only after a deploy (npm run e2e:prod).
+  test.skip(!process.env.BASE_URL, 'checks the external site; runs in e2e:prod')
+  const live = await browser.newPage()
+  await live.goto(url)
+  // StatMuse names both teammates it left out: "... games without Luka Dončić and Kyrie Irving ...".
+  await expect(live.locator('main')).toContainText(/games without Luka Don.i. and Kyrie Irving/, { timeout: 30_000 })
+  await live.close()
 })

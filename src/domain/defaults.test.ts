@@ -48,7 +48,7 @@ describe('FACTORY_SELECTIONS', () => {
 
 describe('currentSelections', () => {
   it('takes the button rows and leaves out every box', () => {
-    const query = q({ ...CHOSEN, player: 'LeBron James', team: 'Lakers', opponent: 'Heat', vsPlayer: 'Kevin Durant', withPlayer: 'Austin Reaves', without: 'Luka Doncic' })
+    const query = q({ ...CHOSEN, player: 'LeBron James', team: 'Lakers', opponent: ['Heat'], vsPlayer: 'Kevin Durant', withPlayer: ['Austin Reaves'], without: ['Luka Doncic'] })
     expect(currentSelections(query)).toEqual(CHOSEN)
   })
 
@@ -113,9 +113,9 @@ describe('parseDefaults', () => {
   })
 
   it('never saves or restores a box', () => {
-    const saved = parseDefaults({ ...toStored(CHOSEN), player: 'LeBron James', opponent: 'Heat', vsPlayer: 'X', withPlayer: 'Z', without: 'Y', team: 'Lakers' })
+    const saved = parseDefaults({ ...toStored(CHOSEN), player: 'LeBron James', opponent: ['Heat'], vsPlayer: 'X', withPlayer: ['Z'], without: ['Y'], team: 'Lakers' })
     expect(saved).toEqual(CHOSEN)
-    expect(startQuery(saved)).toMatchObject({ player: '', team: '', opponent: '', vsPlayer: '', withPlayer: '', without: '' })
+    expect(startQuery(saved)).toMatchObject({ player: '', team: '', opponent: [], vsPlayer: '', withPlayer: [], without: [] })
   })
 })
 
@@ -131,7 +131,7 @@ describe('startQuery', () => {
 
 describe('applyFactory', () => {
   it('puts the button rows back and keeps the boxes', () => {
-    const query = q({ ...CHOSEN, mode: 'leaders', lastN: '7', player: 'LeBron James', team: 'Lakers', opponent: 'Heat' })
-    expect(applyFactory(query)).toEqual({ ...DEFAULT_QUERY, player: 'LeBron James', team: 'Lakers', opponent: 'Heat' })
+    const query = q({ ...CHOSEN, mode: 'leaders', lastN: '7', player: 'LeBron James', team: 'Lakers', opponent: ['Heat'] })
+    expect(applyFactory(query)).toEqual({ ...DEFAULT_QUERY, player: 'LeBron James', team: 'Lakers', opponent: ['Heat'] })
   })
 })

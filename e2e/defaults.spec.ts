@@ -38,6 +38,8 @@ async function expectBoxesEmpty(page: Page) {
   for (const name of ['Opponent', 'Vs player', 'With', 'Without']) {
     await expect(page.getByRole('combobox', { name, exact: true })).toHaveValue('')
   }
+  // SM-23: no names picked in the boxes that hold several.
+  await expect(page.getByTestId('name-box').getByRole('listitem')).toHaveCount(0)
 }
 
 /** Picks a chip on every row and fills every box. */
@@ -53,6 +55,7 @@ async function chooseEverything(page: Page) {
   await page.getByRole('combobox', { name: 'Vs player' }).fill('Kevin Durant')
   await page.getByRole('combobox', { name: 'With', exact: true }).fill('Austin Reaves')
   await page.getByRole('combobox', { name: 'Without' }).fill('Luka Doncic')
+  await page.getByRole('combobox', { name: 'Without' }).press('Enter')
 }
 
 async function expectChosenChips(page: Page) {
@@ -157,7 +160,7 @@ test('reset: the key is removed and the factory defaults show at once', async ({
   // The button rows go back without a reload; the boxes are left alone.
   await expectFactory(page)
   await expect(playerBox(page)).toHaveValue('LeBron James')
-  await expect(page.getByRole('combobox', { name: 'Opponent' })).toHaveValue('Heat')
+  await expect(page.getByRole('list', { name: 'Picked for Opponent' })).toHaveText('Heat✕')
   await expect(resetButton(page)).toHaveText('Reset to factory defaults', { timeout: 4000 })
 
   await page.goto('/')

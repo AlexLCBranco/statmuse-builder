@@ -123,7 +123,7 @@ test('dropdowns stay on screen and above the bottom edge', async ({ page }) => {
   expect(list.y >= input.y + input.height || list.y + list.height <= input.y).toBe(true)
   // A tap on an option lands.
   await teamsList(page).getByRole('option', { name: 'Celtics' }).tap()
-  await expect(box).toHaveValue('Celtics')
+  await expect(page.getByRole('list', { name: 'Picked for Opponent' })).toHaveText('Celtics✕')
 })
 
 test('tap targets are finger-sized', async ({ page }) => {
@@ -616,7 +616,7 @@ test('SM-20: the With box sits full width between Vs player and Without, and a t
   await box('With').evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await box('With').fill('nikola jok')
   await page.getByRole('listbox', { name: 'Teammates who played' }).getByRole('option', { name: 'Nikola Jokic' }).tap()
-  await expect(box('With')).toHaveValue('Nikola Jokic')
+  await expect(page.getByRole('list', { name: 'Picked for With', exact: true })).toHaveText('Nikola Jokic✕')
   await expect(question(page)).toHaveText('Jamal Murray stats with Nikola Jokic')
 })
 
@@ -720,4 +720,38 @@ test('SM-21: on a phone, a small photo right of the question with the number on 
   expect(num.x + num.width).toBeLessThanOrEqual(pic.x + pic.width + 1)
   expect(num.y + num.height).toBeLessThanOrEqual(pic.y + pic.height + 1)
   await expectFits(page, testInfo, 'sm21-photo')
+})
+
+test('SM-23: two players in Without by tap; the chips wrap inside the box, no sideways scroll', async ({ page }, testInfo) => {
+  await playerBox(page).fill('Anthony Davis')
+  const without = page.getByRole('combobox', { name: 'Without' })
+  for (const [typed, name] of [['luka don', 'Luka Doncic'], ['kyrie', 'Kyrie Irving'], ['klay', 'Klay Thompson']]) {
+    // As in the SM-20 test: a phone scrolls the focused box above its keyboard.
+    await without.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await without.fill(typed!)
+    await page.getByRole('listbox', { name: 'Teammates' }).getByRole('option', { name }).tap()
+  }
+  const chips = page.getByRole('list', { name: 'Picked for Without' }).getByRole('listitem')
+  await expect(chips).toHaveCount(3)
+  await expect(question(page)).toHaveText('Anthony Davis stats without Luka Doncic, Kyrie Irving and Klay Thompson')
+  // Full: the box says so.
+  await expect(page.getByText('3 is the most StatMuse answers well')).toBeVisible()
+  // The help bubble stays on screen.
+  await page.getByRole('button', { name: 'What Without does' }).tap()
+  const tip = (await page.getByRole('tooltip').boundingBox())!
+  expect(tip.x).toBeGreaterThanOrEqual(0)
+  expect(tip.x + tip.width).toBeLessThanOrEqual(390)
+  await page.getByRole('button', { name: 'What Without does' }).tap()
+  // Every chip is inside the box, and the box inside the screen.
+  const box = (await page.getByTestId('name-box').filter({ has: without }).boundingBox())!
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+  for (const c of await chips.all()) {
+    const b = (await c.boundingBox())!
+    expect(b.x).toBeGreaterThanOrEqual(box.x)
+    expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 0.5)
+  }
+  await expectFits(page, testInfo, 'sm23-three-without')
+
+  await page.getByRole('button', { name: 'Remove Luka Doncic' }).tap()
+  await expect(question(page)).toHaveText('Anthony Davis stats without Kyrie Irving and Klay Thompson')
 })
