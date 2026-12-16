@@ -37,9 +37,11 @@
   text-overflow: ellipsis;
 }
 
-/* Only the last part (where he is from) is cut when the line is too long. */
-.line > :not(:last-child) {
-  flex: none;
+/* The last part (where he is from) is cut first when the line is too long;
+   once it is gone, the college and draft parts are cut too, so nothing runs
+   under the "i" button (SM-24 made the line longer). */
+.line > :last-child {
+  flex-shrink: 1000;
 }
 
 .link {
