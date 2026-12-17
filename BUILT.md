@@ -8,6 +8,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - SM-24 — Player line: his team now and his salary (v0.41.0)
   After the team, the line shows the player's pay this season, short ("$16.9M"); the hover and the "i" box say it in full, with the season his deal ends.
 
+### Internal
+- Live test: the Wembanyama line from ESPN now includes his pay (SM-24)
+
 ## 2026-12-16
 - Phone: Share, Clear all and Swap players fit on one line again (v0.40.1)
   On some phones the three buttons under Ask broke onto an extra line; now they keep two lines.

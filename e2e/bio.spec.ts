@@ -197,13 +197,16 @@ test('the synced record matches ESPN for Victor Wembanyama (live site only)', { 
     birthPlace?: { city?: string; country?: string }
     draft?: { year: number; round: number; selection: number }
     college?: unknown
+    contract?: { salary?: number }
   }
   expect(athlete.fullName).toBe('Victor Wembanyama')
   expect(athlete.draft).toMatchObject({ year: 2023, round: 1, selection: 1 })
   expect(athlete.birthPlace).toMatchObject({ city: 'Paris', country: 'France' })
   expect(athlete.college).toBeUndefined()
+  // SM-24: the pay this season (synced 2026-12-16: $16,868,245).
+  expect(athlete.contract?.salary).toBe(16_868_245)
 
   // The page says the same.
   await playerBox(page).fill('Victor Wembanyama')
-  await expect(line(page)).toHaveText(`SAS·Draft ${athlete.draft!.year}, pick ${athlete.draft!.selection} (SAS) ↗·No US college·${athlete.birthPlace!.country}`)
+  await expect(line(page)).toHaveText(`SAS·$16.9M·Draft ${athlete.draft!.year}, pick ${athlete.draft!.selection} (SAS) ↗·No US college·${athlete.birthPlace!.country}`)
 })
