@@ -487,7 +487,8 @@ test('SM-14: the bio is one or two lines and the site buttons sit two per row', 
     await desktop.goto(new URL('/?player=LeBron+James', page.url()).href)
     const desktopLinks = desktop.getByRole('group', { name: 'Other sites', exact: true }).getByRole('link')
     await expect(desktopLinks).toHaveCount(6)
-    expect(await desktopLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(phoneHrefs)
+    // Waits for his record: until it loads, ESPN is a search and two links have no address yet.
+    await expect.poll(() => desktopLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(phoneHrefs)
   } finally {
     await context.close()
   }
