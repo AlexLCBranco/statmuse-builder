@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-17, v0.42.0_
+_Last updated: 2026-12-17, v0.42.1_
 
 ## What it is
 
@@ -239,6 +239,12 @@ Layers: `app -> features -> lib -> domain -> styles`
   1280), a long line wraps to two lines, which moves the page down once
   when it lands. Phones wrap as before with nothing given up (LeBron now
   takes three rows, was two)
+- **Filter rows line up** (v0.42.1, SM-27): the label column (`--label-col`)
+  is 120 px, wide enough for "OPPONENT ?" (112 px) with room to spare; at
+  104 px the "?" stuck out and touched the Opponent box. In the rows of text
+  boxes (Opponent / Vs player, With / Without, `Row boxes`) the second
+  label column is fixed too, so the Vs player and Without boxes line up.
+  Guarded by `e2e/rowLayout.ts` (1366, 1920 and phone)
 - **Shared layout** (v0.19.0, SM-6; backlogkit's `NAV_PATTERN.md`, same
   build as footykit's FK-65 in this app's colours and 44px targets): a
   header always on top, the same height on every screen: the two places, **Player** and **Team leaders**

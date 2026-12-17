@@ -218,7 +218,7 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
         )}
       </Row>
 
-      <Row>
+      <Row boxes>
         {filter(
           'opponent',
           'Opponent',
@@ -249,7 +249,7 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
       </Row>
 
       {offers('withPlayer') && offers('without') && (
-        <Row>
+        <Row boxes>
           {filter(
             'withPlayer',
             'With',
@@ -316,10 +316,10 @@ function TypedName({ input, ...props }: { id: string; onSubmit: () => void; plac
   return <PlayerCombobox {...props} {...input} value={typed} onChange={setTyped} />
 }
 
-/** One line of filters: a single filter, or two short ones side by side. */
-function Row({ children }: { children: ReactNode }) {
+/** One line of filters: a single filter, or two short ones side by side. `boxes`: a row of text boxes, whose second box lines up with the one above. */
+function Row({ children, boxes = false }: { children: ReactNode; boxes?: boolean }) {
   return (
-    <div className={styles.row} data-testid="filter-row">
+    <div className={boxes ? `${styles.row} ${styles.boxPair}` : styles.row} data-testid="filter-row">
       {children}
     </div>
   )

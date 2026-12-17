@@ -7,12 +7,6 @@ Dropped, never built, IDs not to be reused: SM-22 (2026-12-14, owner parked goin
 
 ## Ready
 
-### SM-27 — Opponent row: spacing fixed
-**In short:** The Opponent row lines up like the rows around it: same gap between the label, the "?" and the box, and the box starts where the other boxes start.
-**Batch:** B
-**What:** bug, from the owner 2026-12-17 with a screenshot ("spacings fucked here"): in the row "OPPONENT ? [Any team]" the "?" help mark sits between the label and the box with uneven gaps, and the box does not start on the same left edge as the other filter boxes (the "?" pushes it). Look at the live page first and compare every filter row. Fix: the "?" belongs to the label (a small fixed gap after the word, same as any other row that has a "?"), the label column keeps one fixed width for all rows so every box starts on the same vertical line, and the gap between label column and box is the same in every row. Check the With and Without rows in the same pass (same NameBox). Nothing else about the row changes.
-**Tests:** e2e at 1366 and 1920 px and on the phone layout: the left edge of every filter box in the column is the same x (1 px tolerance); the gap from each "?" to its label is equal across rows that have one; no row is taller than before.
-
 ### SM-28 — "Other sites": a Hoops Junkie link
 **In short:** The "Other sites" line under the question gets a Hoops Junkie button next to Hoop Rotations, ESPN, Basketball-Reference, CraftedNBA and NBA.com.
 **Batch:** C

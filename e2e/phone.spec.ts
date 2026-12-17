@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs'
 
 import { cacheAssets, devices, expect, test, type Browser, type Page, type TestInfo } from './test.js'
 import { expectEveryListUnderItsBox } from './listPlace.js'
+import { expectHeightsAtMost, expectRowsLinedUp, fieldBoxes, showEveryRow } from './rowLayout.js'
 
 /**
  * SM-1: the site on a phone. Runs only in the `phone` project
@@ -821,4 +822,11 @@ test('SM-24: the team and his pay start the background line, the page never scro
   await expectFits(page, testInfo, 'bio-team')
   await team.tap()
   await expect(page).toHaveURL(/mode=leaders/)
+})
+
+test('SM-27: every box starts on one line, the "?" sits the same gap after each word, no row taller', async ({ page }) => {
+  await showEveryRow(page)
+  const rows = await fieldBoxes(page)
+  expectRowsLinedUp(rows, 'phone')
+  expectHeightsAtMost(rows, [301, 185, 69, 74, 74, 305])
 })

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-17
+- SM-27 — Opponent row: spacing fixed (v0.42.1)
+  The "?" after Opponent no longer touches its box, and every box in a column now starts on the same line.
 - SM-26 — Player line: age and which NBA year he is in, and the line redone to fit it all (v0.42.0)
   The line now reads team, age, NBA year ("Rookie", "4th year"), pay, then draft, college and country; on a computer it stays on one line by dropping what the ⓘ box already says.
 - SM-24 — Player line: his team now and his salary (v0.41.0)

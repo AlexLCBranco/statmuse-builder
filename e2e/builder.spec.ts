@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test, type Locator, type Page } from './test.js'
 import { expectEveryListUnderItsBox } from './listPlace.js'
+import { expectHeightsAtMost, expectRowsLinedUp, fieldBoxes, showEveryRow } from './rowLayout.js'
 
 const ASK = 'https://www.statmuse.com/nba/ask/'
 
@@ -1625,3 +1626,18 @@ test('SM-23: StatMuse answers two players in Without (live site only)', { tag: '
   await expect(live.locator('main')).toContainText(/games without Luka Don.i. and Kyrie Irving/, { timeout: 30_000 })
   await live.close()
 })
+
+// SM-27: the "?" of Opponent used to stick out of the label column and touch
+// its box, and the Vs player and Without boxes started at different places.
+for (const { width, height, before, live } of [
+  { width: 1366, height: 768, before: [106, 48, 164, 52, 52, 168], live: true },
+  { width: 1920, height: 1080, before: [48, 48, 48, 52, 52, 52], live: false },
+]) {
+  test(`SM-27: at ${width} px every box of a column starts on one line, the "?" keeps its gaps`, live ? { tag: '@live' } : {}, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await showEveryRow(page)
+    const rows = await fieldBoxes(page)
+    expectRowsLinedUp(rows, 'desktop')
+    expectHeightsAtMost(rows, before)
+  })
+}

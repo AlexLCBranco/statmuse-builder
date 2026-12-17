@@ -64,7 +64,10 @@
   --radius-md: 6px;
   --radius-full: 999px;
   --side-col: 380px;
-  --label-col: 104px;
+  /* The filters' label column: wide enough for the longest label with its
+     "?" ("OPPONENT ?", 112px), plus room to spare, so the "?" never reaches
+     the box (SM-27). Every box in a column starts on the same line. */
+  --label-col: 120px;
   /* The player / team row keeps at least this width before How wraps under it. */
   --subject-min: 480px;
   --space-row: 10px;

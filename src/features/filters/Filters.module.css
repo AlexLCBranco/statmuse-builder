@@ -74,6 +74,13 @@
   grid-template-columns: auto minmax(0, 1fr) var(--hit);
 }
 
+/* Except in the rows of text boxes (Opponent / Vs player, With / Without):
+   there the second label column has the fixed width too, so the Vs player
+   and Without boxes start on the same line (SM-27). */
+.boxPair > .field + .field {
+  grid-template-columns: var(--label-col) minmax(0, 1fr) var(--hit);
+}
+
 /* The page rows: the player (or team) box, then How. They share a line when
    there is room; How drops under the box before the box gets too narrow. */
 .pageRows {
