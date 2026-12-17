@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-17, v0.42.1_
+_Last updated: 2026-12-17, v0.44.0_
 
 ## What it is
 
@@ -41,6 +41,10 @@ Layers: `app -> features -> lib -> domain -> styles`
   - `recent.ts` — Recent list, pins, recent players/teams, reading saved data
   - `defaults.ts` — default selections: what is saved, checking saved data,
     the starting query
+  - `hoopsjunkie.ts` — the Hoops Junkie button (SM-28, second in Other
+    sites): /player/<slug> for a roster player, /team/<code> for a team,
+    the home page (today's games) for the league or an off-roster name.
+    Its pages were found by web search: its bot check turns scripts away
   - `rotations.ts` — the Hoop Rotations button (first in Other sites):
     rotationkit link for the player or team, the site's placeholder name
     (`ROTATIONS_SITE_NAME`), and the 30 NBA tricodes
@@ -295,6 +299,11 @@ Layers: `app -> features -> lib -> domain -> styles`
   -> "Devin Booker stats vs Luka Doncic"); every other filter stays. Shown
   only when both boxes are filled (hidden, never disabled), so never in Team
   leaders. Rules: `canSwapPlayers` / `swapPlayers` in `domain/query.ts`.
+  SM-30 (v0.44.0): one With player can be swapped too (`canSwapWith` /
+  `swapWith`; `swapChoices` gives the buttons). Each button names what you
+  get ("⇄ Ja Morant with Deni Avdija"); both kinds share one "⇄ Swap" menu
+  when they would not fit one line, and a phone always uses that menu
+  (`features/question/SwapButtons.tsx`).
   At 1920px the row (Ask, Copy x2, Clear all, Swap) is one line
 
 - **Teams in the Player box** (v0.15.0): in Player mode the box also

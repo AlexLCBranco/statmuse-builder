@@ -17,6 +17,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   After the team, the line shows the player's pay this season, short ("$16.9M"); the hover and the "i" box say it in full, with the season his deal ends.
 
 ### Internal
+- Backlog: SM-29 blocked, no free source for the whole contract
+- Tests: the league view's first site button, and a phone test that read links before they loaded
 - Live test: the Wembanyama line from ESPN now includes his pay (SM-24)
 
 ## 2026-12-16
