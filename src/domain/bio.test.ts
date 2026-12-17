@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { bioDetails, bioParts, bioPlayer, bioTeam, collegeUrl, draftUrl, seasonLabel, yearsLabel, type Bio } from './bio'
+import { bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftUrl, longMoney, seasonLabel, shortMoney, withSalaries, yearsLabel, type Bio } from './bio'
 import { logoUrl } from './face'
 import { BIOS } from './data/bios'
 import { PLAYERS } from './data/players'
+import { SALARIES, SALARIES_SEASON } from './data/salaries'
 import { DEFAULT_QUERY, type QueryState } from './query'
 
 const q = (changes: Partial<QueryState>): QueryState => ({ ...DEFAULT_QUERY, ...changes })
@@ -161,5 +162,61 @@ describe('his team now, at the start of the line (SM-24)', () => {
 
   it('knows Victor Wembanyama plays for the Spurs', () => {
     expect(bioTeam(BIOS['Victor Wembanyama']!)).toMatchObject({ code: 'SAS', name: 'Spurs' })
+  })
+})
+
+describe('his pay this season, on the line (SM-24)', () => {
+  it('short money on the line, the whole number in words in the hover', () => {
+    expect(shortMoney(16_868_245)).toBe('$16.9M')
+    expect(shortMoney(25_000_000)).toBe('$25M')
+    expect(shortMoney(62_587_158)).toBe('$62.6M')
+    expect(shortMoney(850_000)).toBe('$850K')
+    expect(longMoney(16_868_245)).toBe('$16,868,245')
+  })
+
+  it('a player with a team and a salary: both, and the pay in the details', () => {
+    const bio: Bio = { ...WEMBANYAMA, team: 'SAS', salary: { pay: 16_868_245, lastSeason: 2027 } }
+    expect(bioTeam(bio)).toMatchObject({ code: 'SAS' })
+    expect(bioSalary(bio, 2027)).toEqual({
+      text: '$16.9M',
+      title: 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season.',
+    })
+    expect(bioDetails(bio, 2027).at(-1)).toEqual({ label: 'Pay', text: 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season.' })
+  })
+
+  it('no end season known: the hover only gives the pay', () => {
+    expect(bioSalary({ salary: { pay: 2_000_000 } }, 2027)?.title).toBe('He is paid $2,000,000 this season (2026-27).')
+  })
+
+  it('a team but no salary: the team only, no "$0" and no pay line', () => {
+    const bio: Bio = { ...WEMBANYAMA, team: 'SAS' }
+    expect(bioTeam(bio)).not.toBeNull()
+    expect(bioSalary(bio, 2027)).toBeNull()
+    expect(bioSalary({ salary: { pay: 0 } }, 2027)).toBeNull()
+    expect(bioDetails(bio, 2027).map((d) => d.label)).not.toContain('Pay')
+  })
+
+  it('neither team nor salary: nothing for either', () => {
+    expect(bioTeam(WEMBANYAMA)).toBeNull()
+    expect(bioSalary(WEMBANYAMA, 2027)).toBeNull()
+  })
+
+  it('adds each salary to its player, and leaves the others as they were', () => {
+    const merged = withSalaries({ A: WEMBANYAMA, B: BRUNSON }, { A: { pay: 5 } })
+    expect(merged.A).toEqual({ ...WEMBANYAMA, salary: { pay: 5 } })
+    expect(merged.B).toBe(BRUNSON)
+  })
+
+  it('the synced data: real players, real amounts, this season', () => {
+    expect(SALARIES_SEASON).toBe(2027)
+    for (const [name, salary] of Object.entries(SALARIES)) {
+      expect(BIOS[name], name).toBeDefined()
+      expect(salary.pay, name).toBeGreaterThan(500_000)
+      if (salary.lastSeason) expect(salary.lastSeason, name).toBeGreaterThanOrEqual(SALARIES_SEASON)
+    }
+    // ESPN's numbers the owner approved (2026-12-16); LeBron James has none.
+    expect(SALARIES['Victor Wembanyama']?.pay).toBe(16_868_245)
+    expect(SALARIES['Stephen Curry']?.pay).toBe(62_587_158)
+    expect(SALARIES['LeBron James']).toBeUndefined()
   })
 })

@@ -25,7 +25,7 @@ test.describe('at 1280x800', () => {
     await playerBox(page).click()
     await playerBox(page).pressSequentially('jalen bru')
     await page.getByRole('listbox', { name: 'Players and teams', exact: true }).getByRole('option', { name: 'Jalen Brunson' }).click()
-    await expect(line(page)).toHaveText('NYK·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
+    await expect(line(page)).toHaveText('NYK·$37.7M·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
 
     const draft = page.getByTestId('bio-draft')
     await expect(draft).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2018.html')
@@ -68,9 +68,27 @@ test.describe('at 1280x800', () => {
     await expect(bio(page)).toHaveCount(0)
   })
 
+  test('SM-24: his pay this season follows his team, the hover and the details say it in full', { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill('Victor Wembanyama')
+    await playerBox(page).blur()
+    const pay = page.getByTestId('bio-pay')
+    await expect(pay).toHaveText('$16.9M')
+    await expect(pay).toHaveAttribute('title', 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season.')
+    // Still one line on desktop.
+    expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(45)
+    await more(page).click()
+    await expect(details(page)).toContainText('He is paid $16,868,245 this season (2026-27).')
+
+    // No salary in the data: no pay at all, not "$0".
+    await playerBox(page).fill('austin reaves')
+    await expect(page.getByTestId('bio-team')).toHaveText('LAL')
+    await expect(page.getByTestId('bio-pay')).toHaveCount(0)
+    await expect(line(page)).not.toContainText('$')
+  })
+
   test('drafted first, no US college, from abroad; undrafted with two colleges', async ({ page }) => {
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(line(page)).toHaveText('SAS·Draft 2023, pick 1 (SAS) ↗·No US college·France')
+    await expect(line(page)).toHaveText('SAS·$16.9M·Draft 2023, pick 1 (SAS) ↗·No US college·France')
     await expect(page.getByTestId('bio-draft')).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2023.html')
     // No college: plain text, not a link.
     expect(await page.getByTestId('bio-college').evaluate((el) => el.tagName)).toBe('SPAN')

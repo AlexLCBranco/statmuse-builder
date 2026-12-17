@@ -1,9 +1,9 @@
 import { Fragment, useCallback, useRef, useState } from 'react'
 
-import { bioDetails, bioParts, bioTeam } from '../../domain/bio'
+import { bioDetails, bioParts, bioSalary, bioTeam } from '../../domain/bio'
 import { useDismiss } from '../../lib/useDismiss'
 import styles from './BioLine.module.css'
-import { useBio } from './useBio'
+import { salarySeason, useBio } from './useBio'
 
 interface Props {
   /** A roster player, spelled as the roster spells him. */
@@ -22,6 +22,7 @@ interface Props {
 export function BioLine({ name, onPickTeam }: Props) {
   const bio = useBio(name)
   const team = bio && bioTeam(bio)
+  const pay = bio && bioSalary(bio, salarySeason())
   const [hover, setHover] = useState(false)
   const [pinned, setPinned] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -55,6 +56,17 @@ export function BioLine({ name, onPickTeam }: Props) {
                   <img className={styles.logo} src={team.logo} alt="" width="16" height="16" />
                   {team.code}
                 </button>
+                <span className={styles.dot} aria-hidden="true">
+                  ·
+                </span>
+              </>
+            )}
+            {/* SM-24: his pay this season, short; the hover says it in full. */}
+            {pay && (
+              <>
+                <span className={styles.pay} title={pay.title} data-testid="bio-pay">
+                  {pay.text}
+                </span>
                 <span className={styles.dot} aria-hidden="true">
                   ·
                 </span>
@@ -96,7 +108,7 @@ export function BioLine({ name, onPickTeam }: Props) {
           {open && (
             <div className={styles.details} role="group" aria-label={`About ${name}`} data-testid="bio-details">
               <div className={styles.name}>{name}</div>
-              {bioDetails(bio).map((detail, i) => (
+              {bioDetails(bio, salarySeason()).map((detail, i) => (
                 <div key={i} className={styles.detail}>
                   <span className={styles.label}>{detail.label}</span>
                   <span>

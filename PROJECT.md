@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-16, v0.40.1_
+_Last updated: 2026-12-17, v0.41.0_
 
 ## What it is
 
@@ -51,7 +51,9 @@ Layers: `app -> features -> lib -> domain -> styles`
   - `nav.ts` — the header's rules: the places and the tab title
   - `bio.ts` — the team / draft / college / hometown line: who gets one, how it
     reads, its links; `bioTeam` (SM-24) is his team now, whose click shows
-    that team's leaders
+    that team's leaders; `bioSalary` (SM-24) is his pay this season, from
+    `data/salaries.ts` (`npm run sync:salaries`, ESPN; loaded with the bios
+    by `useBio`, merged with `withSalaries`)
   - `whiteboard.ts` — the "Put on whiteboard" button (SM-12): the one line
     of JSON the gauntlet's Stats card reads (GT-35), or null when the card
     can't draw the question

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 
-import type { Bio } from '../../domain/bio'
+import { withSalaries, type Bio } from '../../domain/bio'
 
 type Bios = Readonly<Record<string, Bio>>
 
 /** The data once loaded, kept for the whole visit: every player after the first is instant. */
 let loaded: Bios | null = null
+/** The season the pay is for (2027 is 2026-27), once loaded. */
+let season = 0
 
 /**
  * The background of one roster player, or null while it loads (or when there
@@ -19,10 +21,12 @@ export function useBio(name: string | null): Bio | null {
   useEffect(() => {
     if (!name || bios) return
     let live = true
-    import('../../domain/data/bios').then(
-      (module) => {
-        loaded = module.BIOS
-        if (live) setBios(module.BIOS)
+    // SM-24: the pay comes in its own file, loaded at the same time.
+    Promise.all([import('../../domain/data/bios'), import('../../domain/data/salaries')]).then(
+      ([bioData, salaryData]) => {
+        loaded = withSalaries(bioData.BIOS, salaryData.SALARIES)
+        season = salaryData.SALARIES_SEASON
+        if (live) setBios(loaded)
       },
       // Offline or blocked: no line, the rest of the page works.
       () => undefined,
@@ -33,4 +37,9 @@ export function useBio(name: string | null): Bio | null {
   }, [name, bios])
 
   return name && bios ? (bios[name] ?? null) : null
+}
+
+/** The season the pay in the data is for (2027 is 2026-27); read it after useBio gave a record. */
+export function salarySeason(): number {
+  return season
 }

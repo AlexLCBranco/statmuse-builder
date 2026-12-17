@@ -74,6 +74,12 @@
   transition: color var(--duration-nav), text-decoration-color var(--duration-nav);
 }
 
+/* SM-24: his pay this season; short, so it is never cut. */
+.pay {
+  flex: none;
+  color: var(--color-ink);
+}
+
 .logo {
   width: var(--icon-sm);
   height: var(--icon-sm);
@@ -174,7 +180,8 @@
     overflow: visible;
   }
 
-  .text {
+  .text,
+  .pay {
     line-height: var(--hit);
   }
 

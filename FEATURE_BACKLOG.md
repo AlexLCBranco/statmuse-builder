@@ -7,12 +7,6 @@ Dropped, never built, IDs not to be reused: SM-22 (2026-12-14, owner parked goin
 
 ## Ready
 
-### SM-24 — Player line: his team now and his salary
-**In short:** Next to "Draft 2023, pick 1 (SAS) · No US college · France", the line also shows the player's current team and this season's salary.
-**Batch:** A
-**Answered (2026-12-16):** the team half shipped in v0.39.0; the salary half is not built. ESPN's player record does carry this season's salary (Wembanyama $16,868,245, Curry $62,587,158, Tatum $58,456,566, Giddey $25,000,000; none for LeBron James), but it could not be checked against a second public page: HoopsHype and Spotrac answered 402, Basketball-Reference 403. Use ESPN's salary without that check, or name a second page to check it against? From the owner, 2026-12-16 ("can we put player salary and team here"). - Team: the player's team now, already in the bios data (SM-8), as logo + code at the start of the line; a click picks that team in the builder's Team leaders (same as picking it by hand). - Salary: this season's salary, short ("$13.8M"), with the contract's last season in the hover if the source has it. Source: the same ESPN public data `sync:bios` already reads, if its player record carries the salary. Check that first on five players against a second public page; if ESPN does not have it, or it is wrong, do not use another source on your own: build the team part, and leave this item in the backlog with a `Blocked:` note saying what you found. - A player with no salary in the data shows no salary (no "$0", no "unknown"). The line stays one line on desktop; on the phone it may wrap as it does now. → Use ESPN's salary without the second check. If ESPN has no salary for a player, show none, as already specified.
-**Tests:** unit: the line for a player with team and salary, with team only, with neither; e2e: Wembanyama shows SAS and a salary; phone layout has no horizontal scroll.
-
 ### SM-26 — Player line: age and which NBA year he is in, and the line redone to fit it all
 **In short:** The line beside the player's question also shows his age and his NBA year ("Rookie", "2nd year", "4th year"), and the whole line is laid out again so team, age, year, salary, draft, college and country read cleanly on one line.
 **Batch:** A

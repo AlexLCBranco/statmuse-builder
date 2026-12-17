@@ -40,6 +40,59 @@ export interface Bio {
   crafted?: string
   /** His team now, as the NBA writes it ("SAC"), for the NBA.com team table (SM-8). */
   team?: string
+  /** His pay this season (SM-24); missing: the source has none for this season. */
+  salary?: Salary
+}
+
+/** One player's pay this season, from `data/salaries.ts` (SM-24). */
+export interface Salary {
+  /** In US dollars. */
+  pay: number
+  /** The last season of his contract (2030 is 2029-30); missing: not known. */
+  lastSeason?: number
+}
+
+/** Each player's record with his pay this season added, for the players who have one. */
+export function withSalaries(
+  bios: Readonly<Record<string, Bio>>,
+  salaries: Readonly<Record<string, Salary>>,
+): Readonly<Record<string, Bio>> {
+  return Object.fromEntries(
+    Object.entries(bios).map(([name, bio]) => [name, salaries[name] ? { ...bio, salary: salaries[name] } : bio]),
+  )
+}
+
+/** Short money: "$16.9M", "$25M", "$850K". */
+export function shortMoney(dollars: number): string {
+  if (dollars >= 1_000_000) return `$${Number((dollars / 1_000_000).toFixed(1))}M`
+  return `$${Math.round(dollars / 1_000)}K`
+}
+
+/** Long money: "$16,868,245". */
+export function longMoney(dollars: number): string {
+  return `$${Math.round(dollars).toLocaleString('en-US')}`
+}
+
+/** His pay on the line (SM-24): short, with the whole story in its hover. */
+export interface BioSalary {
+  /** "$16.9M" */
+  text: string
+  /** "He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season." */
+  title: string
+}
+
+/**
+ * His pay for the line, or null when the source has none (no "$0", no
+ * "unknown"). `season` is the year this season ends (2027 is 2026-27).
+ */
+export function bioSalary(bio: Bio, season: number): BioSalary | null {
+  const salary = bio.salary
+  if (!salary || !(salary.pay > 0)) return null
+  const ends = salary.lastSeason ? ` His deal ends after the ${seasonLabel(salary.lastSeason)} season.` : ''
+  return {
+    text: shortMoney(salary.pay),
+    title: `He is paid ${longMoney(salary.pay)} this season (${seasonLabel(season)}).${ends}`,
+  }
 }
 
 /**
@@ -161,9 +214,10 @@ const perGame = (season: BioSeason): string => {
 /**
  * Everything, in full sentences: the draft with the team's whole name, each
  * college season with its per-game numbers and a link to that team, and the
- * birthplace with its city.
+ * birthplace with its city, and his pay this season (`season`: the year it
+ * ends) when known.
  */
-export function bioDetails(bio: Bio): BioDetail[] {
+export function bioDetails(bio: Bio, season?: number): BioDetail[] {
   const details: BioDetail[] = []
   const draft = bio.draft
   if (draft) {
@@ -196,6 +250,9 @@ export function bioDetails(bio: Bio): BioDetail[] {
   const from = bio.from
   const place = from && [from.city, from.state, isUsa(from.country) ? '' : from.country].filter(Boolean).join(', ')
   if (place) details.push({ label: 'From', text: `${place}.` })
+  // SM-24: his pay, when the source has it for this season.
+  const pay = season === undefined ? null : bioSalary(bio, season)
+  if (pay) details.push({ label: 'Pay', text: pay.title })
   return details
 }
 
