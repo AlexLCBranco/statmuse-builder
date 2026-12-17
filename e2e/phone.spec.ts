@@ -411,7 +411,7 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   await playerBox(page).fill('Shai Gilgeous-Alexander')
   await playerBox(page).blur()
   const sites = page.getByRole('group', { name: 'Other sites', exact: true })
-  await expect(sites.getByRole('link')).toHaveCount(5)
+  await expect(sites.getByRole('link')).toHaveCount(6)
   await sites.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'other-sites')
   for (const link of await sites.getByRole('link').all()) {
@@ -425,11 +425,11 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   expect((await popup).url()).toMatch(/^https:\/\/www\.espn\.com\/nba\/player\/splits\/_\/id\/\d+$/)
   await expect(page.getByTestId('question')).toHaveText('Shai Gilgeous-Alexander stats')
 
-  // A team: four buttons.
+  // A team: five buttons.
   await place(page, 'Team leaders').tap()
   await page.getByRole('button', { name: 'Show the team list' }).tap()
   await page.getByRole('listbox', { name: 'Leader teams' }).getByRole('option', { name: 'Trail Blazers' }).tap()
-  await expect(sites.getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
+  await expect(sites.getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'Hoops JunkieLineups, pay↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
   await expectFits(page, testInfo, 'other-sites-team')
 })
 
@@ -453,7 +453,7 @@ test('SM-14: the bio is one or two lines and the site buttons sit two per row', 
   // The sites: name and arrow only, two per row, three rows at most.
   const sites = page.getByRole('group', { name: 'Other sites', exact: true })
   const links = sites.getByRole('link')
-  await expect(links).toHaveCount(5)
+  await expect(links).toHaveCount(6)
   await sites.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'sm14-bio-and-sites')
   await expect(links.first()).toHaveAccessibleName('Hoop Rotations')
@@ -486,7 +486,7 @@ test('SM-14: the bio is one or two lines and the site buttons sit two per row', 
     const desktop = await context.newPage()
     await desktop.goto(new URL('/?player=LeBron+James', page.url()).href)
     const desktopLinks = desktop.getByRole('group', { name: 'Other sites', exact: true }).getByRole('link')
-    await expect(desktopLinks).toHaveCount(5)
+    await expect(desktopLinks).toHaveCount(6)
     expect(await desktopLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(phoneHrefs)
   } finally {
     await context.close()

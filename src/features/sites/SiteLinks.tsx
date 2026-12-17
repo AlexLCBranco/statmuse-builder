@@ -1,6 +1,7 @@
 import { bioPlayer } from '../../domain/bio'
 import { PLAYERS, PLAYERS_SEASON } from '../../domain/data/players'
 import type { QueryState } from '../../domain/query'
+import { hoopsJunkieSiteLink } from '../../domain/hoopsjunkie'
 import { rotationsSiteLink } from '../../domain/rotations'
 import { siteLinks } from '../../domain/sites'
 import { useBio } from '../bio/useBio'
@@ -17,14 +18,21 @@ interface Props {
  * says more. Nothing shows until there is a player or team.
  *
  * First comes the owner's own rotations site (SM-7), its name in orange so
- * it stands out from the others.
+ * it stands out from the others. Hoops Junkie (SM-28) comes
+ * second: there it keeps the row at two lines on a laptop (last, it made a
+ * third line at 1280 px once his ESPN page loaded).
  */
 export function SiteLinks({ query }: Props) {
   const name = bioPlayer(query, PLAYERS)
   // The same record as the background line: his exact pages on each site.
   const bio = useBio(name)
   const rotations = rotationsSiteLink(query)
-  const links = [...(rotations ? [rotations] : []), ...siteLinks(query, { name, bio }, PLAYERS_SEASON)]
+  const hoopsJunkie = hoopsJunkieSiteLink(query, { name, bio })
+  const links = [
+    ...(rotations ? [rotations] : []),
+    ...(hoopsJunkie ? [hoopsJunkie] : []),
+    ...siteLinks(query, { name, bio }, PLAYERS_SEASON),
+  ]
   if (links.length === 0) return null
 
   return (

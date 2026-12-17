@@ -16,6 +16,7 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 - [ ] Owner: decide if the site gets its own address or uses the free `hoop-question-builder.vercel.app`
 - [ ] Claude Code: build the item promoted from idea I-4, once SM-22 (name, first-visit explanation, footer line, report link, share picture, visit counter)
 - [ ] Claude Code: rename the Vercel project so the address no longer has "statmuse" in it
+- [ ] Claude Code: review the Hoops Junkie button in "Other sites" (SM-28, added for the owner's own use) before going public: keep it or take it out
 - [ ] Owner: post the link
 
 ## What the StatMuse terms say

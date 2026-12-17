@@ -7,12 +7,6 @@ Dropped, never built, IDs not to be reused: SM-22 (2026-12-14, owner parked goin
 
 ## Ready
 
-### SM-28 — "Other sites": a Hoops Junkie link
-**In short:** The "Other sites" line under the question gets a Hoops Junkie button next to Hoop Rotations, ESPN, Basketball-Reference, CraftedNBA and NBA.com.
-**Batch:** C
-**What:** from the owner 2026-12-17, with a screenshot of the question box (Wembanyama, "Other sites: Hoop Rotations · ESPN · Basketball-Reference · CraftedNBA · NBA.com"): "hoopsjunkie should also be featured here somehow i think we took it down when we were planning to go live". Nothing about Hoops Junkie is in this repo today (searched 2026-12-17), so add it new. The owner did not say which page it opens: look at hoopsjunkie.io first (calendarkit already builds game links to it: read how) and pick the most useful page that can be built from what the question holds, in this order: the player's own page, else his team's page, else the day's games. In Team leaders mode: the team's page. Write in the report which pages exist and which one each mode opens. The grey words after the name say what you get there, like the others ("ESPN Every game"), chosen after seeing the page. If no page can be built for a selection, the button is not shown for it (never a dead link). Same look and order rules as the other buttons; Hoop Rotations stays first and highlighted. This is the owner's private tool: if GO_PUBLIC.md has a rule about outside links for a public version, add a line there saying this link must be reviewed before going public.
-**Tests:** unit: the link built for a player, for a team, and for a selection with no page (no button). e2e: Wembanyama shows the Hoops Junkie button and its href matches the pattern found; Team leaders with one team shows the team link; the "Other sites" line still fits one line at 1366 px. Live-only test (not in CI): the built link answers 200.
-
 ### SM-29 — Salary: the whole contract on hover
 **In short:** Pointing at the player's salary on the line under the buttons shows his whole contract: years, total, each season's pay, option years and when it ends.
 **Batch:** C
