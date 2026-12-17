@@ -573,7 +573,8 @@ test('Hoop Rotations (SM-7): first in Other sites, the same player or team on ro
   await teamBox(page).fill('nba')
   await teamBox(page).press('Enter')
   await expect(teamBox(page)).toHaveValue('League (NBA)')
-  await expect(sites.getByRole('link').first()).toHaveText(/^ESPN/)
+  // No Hoop Rotations for the league: Hoops Junkie's day of games leads (SM-28).
+  await expect(sites.getByRole('link').first()).toHaveText(/^Hoops Junkie/)
   await expect(rotations(page)).toHaveCount(0)
 })
 
