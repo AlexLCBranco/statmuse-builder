@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-17
+- SM-30 — Swap also works on the With player (v0.44.0)
+  With one player in With, a button like "⇄ Ja Morant with Deni Avdija" puts him first; the Vs swap now names its players the same way, and on a phone (or when both would not fit) one "⇄ Swap" button opens the choices.
 - SM-28 — "Other sites": a Hoops Junkie link (v0.43.0)
   A Hoops Junkie button now sits right after Hoop Rotations: a player opens his own page, a team opens the team page, the league opens today's games.
 - SM-27 — Opponent row: spacing fixed (v0.42.1)

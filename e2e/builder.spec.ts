@@ -346,7 +346,7 @@ test('SM-20: StatMuse answers a With question (live site only)', { tag: '@live' 
   await live.close()
 })
 
-const swapButton = (page: Page) => page.getByRole('button', { name: 'Swap players' })
+const swapButton = (page: Page) => page.getByTestId('swap-vs')
 
 test('Swap players: shows only with both players, swaps them, keeps the filters', async ({ page }) => {
   const vs = page.getByRole('combobox', { name: 'Vs player' })
@@ -363,7 +363,7 @@ test('Swap players: shows only with both players, swaps them, keeps the filters'
 
   // It sits right after Clear all.
   const after = await page.getByRole('button', { name: 'Clear all' }).evaluate((el) => el.nextElementSibling?.textContent)
-  expect(after).toBe('⇄ Swap players')
+  expect(after).toBe('⇄ Devin Booker vs Luka Doncic')
 
   await chip(page, 'Stat', 'Points').click()
   await chip(page, 'Result', 'Wins').click()
@@ -1076,7 +1076,7 @@ test.describe('layout at 1920x1080', () => {
     await playerBox(page).fill('Giannis Antetokounmpo')
     await page.getByRole('combobox', { name: 'Vs player' }).fill('Shai Gilgeous-Alexander')
     await page.getByRole('combobox', { name: 'Vs player' }).blur()
-    await expect(page.getByRole('button', { name: 'Swap players' })).toBeVisible()
+    await expect(page.getByTestId('swap-vs')).toHaveText('⇄ Shai Gilgeous-Alexander vs Giannis Antetokounmpo')
     // The buttons; the background line (SM-4) takes the room left, or its own line.
     const buttons = page.getByRole('region', { name: 'Your question' }).locator(':is(a, button):not([data-testid="bio"] *, [data-testid="sites"] *)')
     const tops = new Set<number>()
@@ -1641,3 +1641,79 @@ for (const { width, height, before, live } of [
     expectHeightsAtMost(rows, before)
   })
 }
+
+// ---- SM-30: swap with the With player ----
+
+test.describe('SM-30 at 1366x768', () => {
+  test.use({ viewport: { width: 1366, height: 768 } })
+  const AVDIJA = '/?player=Deni+Avdija&view=gamelog&with=Ja+Morant&without=Damian+Lillard&period=last+10+games'
+  const actionTops = (page: Page) =>
+    page
+      .getByRole('region', { name: 'Your question' })
+      .locator(':is(a, button):not([data-testid="bio"] *, [data-testid="sites"] *, [role="group"] *)')
+      .evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)
+
+  test('one With player: the swap says what you get, keeps every filter, and adds no line to the row', { tag: '@live' }, async ({ page }) => {
+    await page.goto(AVDIJA)
+    await expect(question(page)).toHaveText('Deni Avdija game log with Ja Morant without Damian Lillard last 10 games')
+    const swap = page.getByTestId('swap-with')
+    await expect(swap).toHaveText('⇄ Ja Morant with Deni Avdija')
+    expect(await page.getByRole('button', { name: 'Clear all' }).evaluate((el) => el.nextElementSibling?.getAttribute('data-testid'))).toBe('swap-with')
+    // At 1366 the buttons never fit one line with a swap (Ask to Put on
+    // whiteboard take 797 of 872 px; the old "⇄ Swap players" wrapped too):
+    // two lines, as before SM-30. From 1920 they are one line.
+    expect(await actionTops(page)).toBe(2)
+
+    await swap.click()
+    await expect(question(page)).toHaveText('Ja Morant game log with Deni Avdija without Damian Lillard last 10 games')
+    await expect(askLink(page)).toHaveAttribute('href', `${ASK}ja-morant-game-log-with-deni-avdija-without-damian-lillard-last-10-games`)
+    await expect(playerBox(page)).toHaveValue('Ja Morant')
+    await expect(page.getByTestId('swap-with')).toHaveText('⇄ Deni Avdija with Ja Morant')
+  })
+
+  test('two With players, a team, or Team leaders: no With swap', async ({ page }) => {
+    await page.goto('/?player=Deni+Avdija&with=Ja+Morant&with=Damian+Lillard')
+    await expect(question(page)).toContainText('with Ja Morant and Damian Lillard')
+    await expect(page.getByTestId('swap-with')).toHaveCount(0)
+    await page.goto('/?player=Trail+Blazers&with=Ja+Morant')
+    await expect(question(page)).toContainText('with Ja Morant')
+    await expect(page.getByTestId('swap-with')).toHaveCount(0)
+    await page.goto('/?player=Deni+Avdija&with=Ja+Morant')
+    await expect(page.getByTestId('swap-with')).toBeVisible()
+    await place(page, 'Team leaders').click()
+    await expect(page.getByTestId('swap-with')).toHaveCount(0)
+  })
+
+  test('Vs and With both set: they would not fit one line, so one "⇄ Swap" opens the two choices', async ({ page }) => {
+    await page.goto('/?player=Shai+Gilgeous-Alexander&with=Jalen+Williams&vs=Giannis+Antetokounmpo')
+    const menu = page.getByTestId('swap-menu')
+    await expect(menu).toHaveText('⇄ Swap')
+    await expect(page.getByTestId('swap-with')).toHaveCount(0)
+    expect(await actionTops(page)).toBe(2)
+    await menu.click()
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('group', { name: 'Swap which players' }).getByRole('button')).toHaveText([
+      '⇄ Giannis Antetokounmpo vs Shai Gilgeous-Alexander',
+      '⇄ Jalen Williams with Shai Gilgeous-Alexander',
+    ])
+    await page.getByTestId('swap-with').click()
+    await expect(question(page)).toHaveText('Jalen Williams stats vs Giannis Antetokounmpo with Shai Gilgeous-Alexander')
+    await expect(page.getByRole('group', { name: 'Swap which players' })).toHaveCount(0)
+    await expectCleanLayout(page)
+  })
+})
+
+test('SM-30 at 1920x1080: Vs and With both set, both named buttons on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('/?player=Deni+Avdija&with=Ja+Morant&vs=Devin+Booker')
+  await expect(page.getByTestId('swap-vs')).toHaveText('⇄ Devin Booker vs Deni Avdija')
+  await expect(page.getByTestId('swap-with')).toHaveText('⇄ Ja Morant with Deni Avdija')
+  await expect(page.getByTestId('swap-menu')).toHaveCount(0)
+  const tops = await page
+    .getByRole('region', { name: 'Your question' })
+    .locator(':is(a, button):not([data-testid="bio"] *, [data-testid="sites"] *)')
+    .evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)
+  expect(tops).toBe(1)
+  await page.getByTestId('swap-vs').click()
+  await expect(question(page)).toHaveText('Devin Booker stats vs Deni Avdija with Ja Morant')
+})

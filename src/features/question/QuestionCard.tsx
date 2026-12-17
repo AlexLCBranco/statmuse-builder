@@ -4,7 +4,7 @@ import { isLeaders } from '../../domain/availability'
 import { bioPlayer } from '../../domain/bio'
 import { pictureFor, pictureSlot } from '../../domain/face'
 import { PLAYERS } from '../../domain/data/players'
-import { buildQuestion, canSwapPlayers, isReady, questionParts, tooManyFilters, type QueryState } from '../../domain/query'
+import { buildQuestion, isReady, questionParts, tooManyFilters, type QueryState, type SwapKind } from '../../domain/query'
 import { shareContent } from '../../domain/share'
 import { statmuseUrl } from '../../domain/slug'
 import { WHITEBOARD_COPIED, WHITEBOARD_OFF, whiteboardPaste } from '../../domain/whiteboard'
@@ -16,6 +16,7 @@ import { useBio } from '../bio/useBio'
 import { SiteLinks } from '../sites/SiteLinks'
 import styles from './QuestionCard.module.css'
 import { QuestionPicture } from './QuestionPicture'
+import { SwapButtons } from './SwapButtons'
 import { useFaces } from './useFaces'
 
 interface Props {
@@ -27,8 +28,8 @@ interface Props {
   /** Called when Ask is pressed without a player (or team). */
   onMissingSubject: () => void
   onClear: () => void
-  /** Swaps the Player and Vs player boxes. */
-  onSwap: () => void
+  /** Swaps the Player box with the Vs player, or with the one With player (SM-30). */
+  onSwap: (kind: SwapKind) => void
   /** SM-24: the team in the background line was clicked: show its leaders. */
   onPickTeam: (team: string) => void
 }
@@ -176,11 +177,7 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
           Clear all
         </button>
         {/* Only rendered with two players to swap: hidden, not disabled. */}
-        {canSwapPlayers(query) && (
-          <button type="button" className={styles.button} onClick={onSwap}>
-            <span aria-hidden="true">⇄</span> Swap players
-          </button>
-        )}
+        <SwapButtons query={query} phone={phone} onSwap={onSwap} />
         {/* SM-12: off (but still pressable, to say why) when the card can't draw it. */}
         <button
           type="button"

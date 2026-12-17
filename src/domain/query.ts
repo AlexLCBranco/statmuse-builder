@@ -128,6 +128,51 @@ export function swapPlayers(query: QueryState): QueryState {
   return { ...query, player: query.vsPlayer.trim(), vsPlayer: query.player.trim() }
 }
 
+/**
+ * SM-30: the With swap shows with exactly one player in With, a player (not
+ * a team) in the Player box, in player mode. Two or more With players can't
+ * be swapped: which one would lead?
+ */
+export function canSwapWith(query: QueryState): boolean {
+  const withNames = query.withPlayer.map((n) => n.trim()).filter(Boolean)
+  return offersFilter(query, 'withPlayer') && query.player.trim() !== '' && playerBoxTeam(query) === null && withNames.length === 1
+}
+
+/**
+ * "Deni Avdija stats with Ja Morant" -> "Ja Morant stats with Deni Avdija".
+ * Only the two boxes change; every other filter (Without too) stays.
+ * Checked on StatMuse 2026-12-17: "Ja Morant game log with Deni Avdija
+ * without Damian Lillard last 10 games", "Nikola Jokic stats with Jamal
+ * Murray this season" and "Jalen Williams stats with Shai Gilgeous-Alexander
+ * last 10 games" all answered for the new main player.
+ */
+export function swapWith(query: QueryState): QueryState {
+  if (!canSwapWith(query)) return query
+  const other = query.withPlayer.map((n) => n.trim()).find(Boolean)!
+  return { ...query, player: other, withPlayer: [query.player.trim()] }
+}
+
+export type SwapKind = 'vs' | 'with'
+
+/** A swap button: which boxes it swaps, and what you get ("Ja Morant with Deni Avdija"). */
+export interface SwapChoice {
+  kind: SwapKind
+  label: string
+}
+
+/** The swaps on offer now, Vs first (it was there first). */
+export function swapChoices(query: QueryState): SwapChoice[] {
+  const choices: SwapChoice[] = []
+  const player = query.player.trim()
+  if (canSwapPlayers(query)) choices.push({ kind: 'vs', label: `${query.vsPlayer.trim()} vs ${player}` })
+  if (canSwapWith(query)) choices.push({ kind: 'with', label: `${swapWith(query).player} with ${player}` })
+  return choices
+}
+
+export function applySwap(query: QueryState, kind: SwapKind): QueryState {
+  return kind === 'vs' ? swapPlayers(query) : swapWith(query)
+}
+
 /** Ask and Copy need a subject: a player, or a team in leaders mode. */
 export function isReady(query: QueryState): boolean {
   return subject(query) !== ''

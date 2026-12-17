@@ -15,7 +15,11 @@ import {
   isReady,
   isRowDefault,
   parseLastN,
+  applySwap,
   canSwapPlayers,
+  canSwapWith,
+  swapChoices,
+  swapWith,
   playerBoxTeam,
   questionParts,
   swapPlayers,
@@ -731,5 +735,57 @@ describe('SM-23: several names in With, Without and Opponent', () => {
     const query = q({ without: ['Luka Doncic', 'Kyrie Irving'] })
     expect(isRowDefault(query, 'without')).toBe(false)
     expect(resetRow(query, 'without').without).toEqual([])
+  })
+})
+
+describe('SM-30: swap with the With player', () => {
+  const avdija = q({
+    player: 'Deni Avdija',
+    view: 'gamelog',
+    withPlayer: ['Ja Morant'],
+    without: ['Damian Lillard'],
+    period: 'last 10 games',
+    stat: 'points',
+    quarter: 'in the 4th quarter',
+    court: 'at home',
+    result: 'in wins',
+    opponent: ['Lakers'],
+  })
+
+  it('swaps the Player box and the one With player, keeping every other filter', () => {
+    const after = swapWith(avdija)
+    expect(after).toEqual({ ...avdija, player: 'Ja Morant', withPlayer: ['Deni Avdija'] })
+    expect(buildQuestion(swapWith(q({ player: 'Deni Avdija', view: 'gamelog', withPlayer: ['Ja Morant'], without: ['Damian Lillard'], period: 'last 10 games' })))).toBe(
+      'Ja Morant game log with Deni Avdija without Damian Lillard last 10 games',
+    )
+    expect(swapWith(swapWith(avdija))).toEqual(avdija)
+    expect(applySwap(avdija, 'with')).toEqual(after)
+  })
+
+  it('trims the names', () => {
+    expect(swapWith(q({ player: ' Deni Avdija ', withPlayer: [' Ja Morant '] }))).toMatchObject({ player: 'Ja Morant', withPlayer: ['Deni Avdija'] })
+  })
+
+  it('is not offered with 0 or 2 With players, a team as Player, an empty Player box, or in Team leaders', () => {
+    expect(canSwapWith(avdija)).toBe(true)
+    expect(canSwapWith(q({ player: 'Deni Avdija', withPlayer: [] }))).toBe(false)
+    expect(canSwapWith(q({ player: 'Deni Avdija', withPlayer: ['  '] }))).toBe(false)
+    expect(canSwapWith(q({ player: 'Deni Avdija', withPlayer: ['Ja Morant', 'Damian Lillard'] }))).toBe(false)
+    expect(canSwapWith(q({ player: 'Trail Blazers', withPlayer: ['Ja Morant'] }))).toBe(false)
+    expect(canSwapWith(q({ player: '', withPlayer: ['Ja Morant'] }))).toBe(false)
+    expect(canSwapWith(leaders({ player: 'Deni Avdija', withPlayer: ['Ja Morant'] }))).toBe(false)
+    const two = q({ player: 'Deni Avdija', withPlayer: ['Ja Morant', 'Damian Lillard'] })
+    expect(swapWith(two)).toBe(two)
+  })
+
+  it('the buttons say what you get: Vs first, then With', () => {
+    expect(swapChoices(q({ player: 'Luka Doncic', vsPlayer: 'Devin Booker' }))).toEqual([{ kind: 'vs', label: 'Devin Booker vs Luka Doncic' }])
+    expect(swapChoices(avdija)).toEqual([{ kind: 'with', label: 'Ja Morant with Deni Avdija' }])
+    expect(swapChoices({ ...avdija, vsPlayer: 'Devin Booker' })).toEqual([
+      { kind: 'vs', label: 'Devin Booker vs Deni Avdija' },
+      { kind: 'with', label: 'Ja Morant with Deni Avdija' },
+    ])
+    expect(swapChoices(q({ player: 'Deni Avdija' }))).toEqual([])
+    expect(applySwap({ ...avdija, vsPlayer: 'Devin Booker' }, 'vs')).toMatchObject({ player: 'Devin Booker', vsPlayer: 'Deni Avdija', withPlayer: ['Ja Morant'] })
   })
 })
