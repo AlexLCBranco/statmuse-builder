@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftUrl, longMoney, seasonLabel, shortMoney, withSalaries, yearsLabel, type Bio } from './bio'
+import { ageOn, bioAgeYear, bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftUrl, longMoney, seasonLabel, shortMoney, withSalaries, yearWord, yearsLabel, type Bio, type BioFit } from './bio'
 import { logoUrl } from './face'
 import { BIOS } from './data/bios'
 import { PLAYERS } from './data/players'
@@ -218,5 +218,101 @@ describe('his pay this season, on the line (SM-24)', () => {
     expect(SALARIES['Victor Wembanyama']?.pay).toBe(16_868_245)
     expect(SALARIES['Stephen Curry']?.pay).toBe(62_587_158)
     expect(SALARIES['LeBron James']).toBeUndefined()
+  })
+})
+
+describe('age and NBA year (SM-26)', () => {
+  it('names his NBA year from the seasons he played before this one', () => {
+    expect([0, 1, 2, 3, 10, 20].map(yearWord)).toEqual(['Rookie', '2nd year', '3rd year', '4th year', '11th year', '21st year'])
+    expect(yearWord(11)).toBe('12th year')
+    expect(yearWord(12)).toBe('13th year')
+    expect(yearWord(21)).toBe('22nd year')
+    expect(yearWord(undefined)).toBeNull()
+    expect(yearWord(-1)).toBeNull()
+  })
+
+  it('his age in whole years: the day before, on and after his birthday', () => {
+    expect(ageOn('2004-01-04', '2027-01-03')).toBe(22)
+    expect(ageOn('2004-01-04', '2027-01-04')).toBe(23)
+    expect(ageOn('2004-01-04', '2027-01-05')).toBe(23)
+    expect(ageOn('2004-01-04', '2026-12-17')).toBe(22)
+    expect(ageOn(undefined, '2026-12-17')).toBeNull()
+    expect(ageOn('soon', '2026-12-17')).toBeNull()
+  })
+
+  it('one pair with one hover: his birth date and his first season', () => {
+    const wemby: Bio = { ...WEMBANYAMA, born: '2004-01-04', experience: 3 }
+    expect(bioAgeYear(wemby, '2026-12-17', 2027)).toEqual({
+      age: '22',
+      year: '4th year',
+      ageText: 'Born January 4, 2004: he is 22.',
+      yearText: 'This is his 4th NBA season; his first was 2023-24.',
+      title: 'Born January 4, 2004: he is 22. This is his 4th NBA season; his first was 2023-24.',
+    })
+    // ESPN's first season wins over counting back (he missed one in between).
+    expect(bioAgeYear({ experience: 9, debut: 2017 }, '2026-12-17', 2027)?.yearText).toBe('This is his 10th NBA season; his first was 2016-17.')
+    expect(bioAgeYear({ experience: 0 }, '2026-12-17', 2027)).toEqual({ year: 'Rookie', yearText: 'This is his first NBA season (2026-27).', title: 'This is his first NBA season (2026-27).' })
+  })
+
+  it('no birth date: no age; no count: no year; neither: nothing', () => {
+    expect(bioAgeYear({ experience: 1 }, '2026-12-17', 2027)?.age).toBeUndefined()
+    expect(bioAgeYear({ born: '2000-07-06' }, '2026-12-17', 2027)).toMatchObject({ age: '26' })
+    expect(bioAgeYear({ born: '2000-07-06' }, '2026-12-17', 2027)?.year).toBeUndefined()
+    expect(bioAgeYear(WEMBANYAMA, '2026-12-17', 2027)).toBeNull()
+  })
+
+  it('the details list his age and NBA year first', () => {
+    const details = bioDetails({ ...WEMBANYAMA, born: '2004-01-04', experience: 3 }, 2027, '2026-12-17')
+    expect(details.slice(0, 2)).toEqual([
+      { label: 'Age', text: 'Born January 4, 2004: he is 22.' },
+      { label: 'NBA', text: 'This is his 4th NBA season; his first was 2023-24.' },
+    ])
+    expect(bioDetails(WEMBANYAMA, 2027, '2026-12-17')[0]!.label).toBe('Draft')
+  })
+})
+
+describe('fitting the line on one line (SM-26)', () => {
+  const at = (bio: Bio, fit: BioFit) => bioParts(bio, fit).map((part) => part.text).join(' · ')
+  const wemby: Bio = { ...WEMBANYAMA, team: 'SAS' }
+
+  it('step 1: the drafting team goes only when it is his team now', () => {
+    expect(at(wemby, 0)).toBe('Draft 2023, pick 1 (SAS) · No US college · France')
+    expect(at(wemby, 1)).toBe('Draft 2023, pick 1 · No US college · France')
+    expect(at({ ...BRUNSON, team: 'NYK' }, 1)).toBe('Draft 2018, round 2, pick 33 (DAL) · Villanova 2015-18 · New Brunswick, NJ')
+  })
+
+  it('step 2: "No US college" goes, a real college stays', () => {
+    expect(at(wemby, 2)).toBe('Draft 2023, pick 1 · France')
+    expect(at({ ...BRUNSON, team: 'NYK' }, 2)).toBe('Draft 2018, round 2, pick 33 (DAL) · Villanova 2015-18 · New Brunswick, NJ')
+  })
+
+  it('step 3: the college moves into the details; the details keep it all', () => {
+    expect(at({ ...EMBIID, team: 'PHI' }, 3)).toBe('Draft 2014, pick 3 · Cameroon')
+    expect(bioDetails({ ...EMBIID, team: 'PHI' }).some((d) => d.text.startsWith('Kansas, 2013-14'))).toBe(true)
+  })
+
+  it('a missing field leaves no empty piece, so no double dot', () => {
+    expect(at({ from: { country: 'France' } }, 0)).toBe('Not drafted · No US college · France')
+    expect(at({ from: { country: 'France' } }, 3)).toBe('Not drafted · France')
+    for (const fit of [0, 1, 2, 3] as const) for (const part of bioParts(REAVES, fit)) expect(part.text).not.toBe('')
+  })
+})
+
+describe('the synced age and NBA year (SM-26)', () => {
+  it('real dates and counts, as ESPN gives them', () => {
+    let born = 0
+    for (const [name, bio] of Object.entries(BIOS)) {
+      if (bio.born) {
+        born++
+        expect(ageOn(bio.born, '2026-12-17'), name).toBeGreaterThanOrEqual(17)
+      }
+      if (bio.experience !== undefined) expect(bio.experience >= 0 && bio.experience < 30, name).toBe(true)
+    }
+    expect(born).toBeGreaterThan(500)
+    const wemby = BIOS['Victor Wembanyama']!
+    expect([wemby.born, yearWord(wemby.experience)]).toEqual(['2004-01-04', '4th year'])
+    expect(yearWord(BIOS['AJ Dybantsa']!.experience)).toBe('Rookie')
+    expect(yearWord(BIOS['Cooper Flagg']!.experience)).toBe('2nd year')
+    expect(yearWord(BIOS['LeBron James']!.experience)).toBe('24th year')
   })
 })

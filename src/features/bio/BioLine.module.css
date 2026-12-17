@@ -14,7 +14,8 @@
   color: var(--color-muted);
 }
 
-/* One line; what does not fit is cut with "…" (the details have it all). */
+/* One line. When it is too long, BioLine drops parts (SM-26) instead of
+   cutting them with "…"; the details always have everything. */
 .line {
   flex: 0 1 auto;
   min-width: 0;
@@ -25,23 +26,31 @@
   overflow: hidden;
 }
 
+/* Even with every part it may give up, it does not fit: it wraps instead. */
+.line.wrap {
+  flex-wrap: wrap;
+  row-gap: 0;
+  white-space: normal;
+  overflow: visible;
+}
+
 .dot {
   flex: none;
 }
 
 .text,
 .link {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: none;
 }
 
-/* The last part (where he is from) is cut first when the line is too long;
-   once it is gone, the college and draft parts are cut too, so nothing runs
-   under the "i" button (SM-24 made the line longer). */
-.line > :last-child {
-  flex-shrink: 1000;
+/* SM-26: age and NBA year, one pair ("22 · 4th year") that never splits. */
+.pair {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink);
+  white-space: nowrap;
 }
 
 .link {
@@ -181,7 +190,8 @@
   }
 
   .text,
-  .pay {
+  .pay,
+  .pair {
     line-height: var(--hit);
   }
 

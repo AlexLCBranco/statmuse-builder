@@ -42,6 +42,12 @@ export interface Bio {
   team?: string
   /** His pay this season (SM-24); missing: the source has none for this season. */
   salary?: Salary
+  /** His birth date, "2004-01-04" (SM-26); the age is worked out on the day. */
+  born?: string
+  /** NBA seasons he played before this one, as ESPN counts them (SM-26): 0 is a rookie. Missing: ESPN has none. */
+  experience?: number
+  /** The season of his first NBA game (2024 is 2023-24), when ESPN has it (SM-26). */
+  debut?: number
 }
 
 /** One player's pay this season, from `data/salaries.ts` (SM-24). */
@@ -154,11 +160,13 @@ export interface BioPart {
 
 const isUsa = (country?: string): boolean => country === 'USA' || country === 'United States'
 
-function draftPart(bio: Bio): BioPart {
+function draftPart(bio: Bio, fit: BioFit): BioPart {
   const draft = bio.draft
   if (!draft) return { key: 'draft', text: 'Not drafted' }
   const round = draft.round > 1 ? `round ${draft.round}, ` : ''
-  const team = draft.team ? ` (${draft.team})` : ''
+  // Step 1 of fitting: the drafting team goes when it is his team now.
+  const sameTeam = fit >= 1 && draft.team === bio.team
+  const team = draft.team && !sameTeam ? ` (${draft.team})` : ''
   return {
     key: 'draft',
     text: `Draft ${draft.year}, ${round}pick ${draft.pick}${team}`,
@@ -167,10 +175,12 @@ function draftPart(bio: Bio): BioPart {
   }
 }
 
-function collegePart(bio: Bio): BioPart {
+function collegePart(bio: Bio, fit: BioFit): BioPart | null {
   // The line names the last school; the details list them all.
   const last = bio.colleges?.at(-1)
-  if (!last) return { key: 'college', text: 'No US college' }
+  // Step 2 of fitting: "No US college" goes; step 3: a real college moves into the details.
+  if (!last) return fit >= 2 ? null : { key: 'college', text: 'No US college' }
+  if (fit >= 3) return null
   const years = yearsLabel(last.seasons)
   const lastYear = last.seasons.at(-1)?.year
   const href = lastYear ? collegeUrl(last.id, lastYear) : null
@@ -189,9 +199,93 @@ function homePart(bio: Bio): BioPart | null {
   return text ? { key: 'home', text } : null
 }
 
-/** The short line: "Draft 2023, pick 1 (SAS) · No US college · France". */
-export function bioParts(bio: Bio): BioPart[] {
-  return [draftPart(bio), collegePart(bio), homePart(bio)].filter((part) => part !== null)
+/**
+ * How much the line gave up to fit on one line on a computer (SM-26):
+ * 0 everything; 1 the drafting team, when it is his team now; 2 also
+ * "No US college"; 3 also his college (it stays in the details). Nothing is
+ * ever cut short with "…".
+ */
+export type BioFit = 0 | 1 | 2 | 3
+export const MOST_FIT: BioFit = 3
+
+/**
+ * Where he came from, the end of the line: "Draft 2023, pick 1 (SAS) · No US
+ * college · France". His team, age, NBA year and pay come before it.
+ */
+export function bioParts(bio: Bio, fit: BioFit = 0): BioPart[] {
+  return [draftPart(bio, fit), collegePart(bio, fit), homePart(bio)].filter((part) => part !== null)
+}
+
+/** "1st", "2nd", "3rd", "4th", "11th", "12th", "21st", "22nd". */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13
+  const end = teen ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'
+  return `${n}${end}`
+}
+
+/** His NBA year from the seasons he played before this one: 0 "Rookie", 1 "2nd year", 10 "11th year". */
+export function yearWord(experience: number | undefined): string | null {
+  if (experience === undefined || !Number.isInteger(experience) || experience < 0) return null
+  return experience === 0 ? 'Rookie' : `${ordinal(experience + 1)} year`
+}
+
+/** Whole years from `born` to `today` (both "YYYY-MM-DD"); null when either is not a date. */
+export function ageOn(born: string | undefined, today: string): number | null {
+  const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(born ?? '')
+  const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(today)
+  if (!b || !t) return null
+  const [by, bm, bd] = b.slice(1).map(Number) as [number, number, number]
+  const [ty, tm, td] = t.slice(1).map(Number) as [number, number, number]
+  const hadBirthday = tm > bm || (tm === bm && td >= bd)
+  return ty - by - (hadBirthday ? 0 : 1)
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/** "January 4, 2004". */
+export function longDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  return `${MONTHS[m - 1]} ${d}, ${y}`
+}
+
+/** His age and NBA year, read as one pair ("22 · 4th year"), with one hover for both (SM-26). */
+export interface BioAgeYear {
+  /** "22"; missing: no birth date in the data. */
+  age?: string
+  /** "4th year", "Rookie"; missing: ESPN has no count for him. */
+  year?: string
+  /** "Born January 4, 2004: he is 22." */
+  ageText?: string
+  /** "This is his 4th NBA season; his first was 2023-24." */
+  yearText?: string
+  /** Both sentences, for the hover. */
+  title: string
+}
+
+/**
+ * His age today and his NBA year, or null when the data has neither.
+ * `today` is "YYYY-MM-DD"; `season` is the year this season ends (2027 is 2026-27).
+ */
+export function bioAgeYear(bio: Bio, today: string, season: number): BioAgeYear | null {
+  const age = ageOn(bio.born, today)
+  const year = yearWord(bio.experience)
+  if (age === null && year === null) return null
+  const ageText = age === null ? undefined : `Born ${longDate(bio.born!)}: he is ${age}.`
+  let yearText: string | undefined
+  if (year !== null) {
+    const exp = bio.experience!
+    // ESPN's first season when it has one; else counted back from this one.
+    const first = bio.debut ?? season - exp
+    yearText =
+      exp === 0
+        ? `This is his first NBA season (${seasonLabel(season)}).`
+        : `This is his ${ordinal(exp + 1)} NBA season; his first was ${seasonLabel(first)}.`
+  }
+  return {
+    ...(age !== null && { age: String(age), ageText }),
+    ...(year !== null && { year, yearText }),
+    title: [ageText, yearText].filter(Boolean).join(' '),
+  }
 }
 
 /** One line of the full details, with the page it can open. */
@@ -217,8 +311,12 @@ const perGame = (season: BioSeason): string => {
  * birthplace with its city, and his pay this season (`season`: the year it
  * ends) when known.
  */
-export function bioDetails(bio: Bio, season?: number): BioDetail[] {
+export function bioDetails(bio: Bio, season?: number, today?: string): BioDetail[] {
   const details: BioDetail[] = []
+  // SM-26: his age and NBA year first, in full.
+  const ageYear = season === undefined || today === undefined ? null : bioAgeYear(bio, today, season)
+  if (ageYear?.ageText) details.push({ label: 'Age', text: ageYear.ageText })
+  if (ageYear?.yearText) details.push({ label: 'NBA', text: ageYear.yearText })
   const draft = bio.draft
   if (draft) {
     const by = draft.teamName ? `, by the ${draft.teamName}` : ''

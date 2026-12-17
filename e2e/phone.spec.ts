@@ -11,6 +11,8 @@ import { expectEveryListUnderItsBox } from './listPlace.js'
  */
 
 test.beforeEach(async ({ context, page }) => {
+  // SM-26: ages are worked out on the day; the tests' day is fixed.
+  await page.clock.setFixedTime(new Date('2026-12-17T12:00:00'))
   await context.route('https://www.statmuse.com/**', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }),
   )
@@ -365,7 +367,8 @@ test('the background line fits and works by tap', async ({ page }, testInfo) => 
   // SM-14: parts side by side, split by dots, wrapping whole when they must.
   // His draft part alone is most of a line, so he needs three rows (LeBron
   // fits in two, see the SM-14 test).
-  await expect(line).toHaveText('NYK·$37.7M·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
+  // SM-26: on a phone nothing is given up; the parts wrap instead.
+  await expect(line).toHaveText('NYK·30·9th year·$37.7M·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
   await expect(line.getByText('·').first()).toBeVisible()
   const tops = await line.locator('a, [data-testid="bio-home"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
   expect(new Set(tops).size).toBeLessThanOrEqual(3)
@@ -436,8 +439,9 @@ test('SM-14: the bio is one or two lines and the site buttons sit two per row', 
   await playerBox(page).blur()
   const line = page.getByTestId('bio-line')
   await expect(line).toContainText('·')
-  // At most two lines of finger-sized (44px) parts.
-  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(2 * 44 + 1)
+  // At most three lines of finger-sized (44px) parts: two before SM-26 added
+  // his age and NBA year; on a phone the line wraps rather than give anything up.
+  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(3 * 44 + 1)
   for (const part of ['bio-draft', 'bio-home']) {
     const box = (await page.getByTestId(part).boundingBox())!
     expect(box.height, part).toBeGreaterThanOrEqual(44)
@@ -781,6 +785,24 @@ test('SM-23: two players in Without by tap; the chips wrap inside the box, no si
 
   await page.getByRole('button', { name: 'Remove Luka Doncic' }).tap()
   await expect(question(page)).toHaveText('Anthony Davis stats without Kyrie Irving and Klay Thompson')
+})
+
+// ---- SM-26: age and NBA year on a phone ----
+
+test('SM-26: the longest line wraps in the same order, the page never scrolls sideways', async ({ page }, testInfo) => {
+  await playerBox(page).fill('Max Christie')
+  await playerBox(page).blur()
+  const line = page.getByTestId('bio-line')
+  await expect(line).toHaveText('DAL·23·5th year·$8.3M·Draft 2022, round 2, pick 35 (LAL) ↗·Michigan State 2021-22 ↗·Arlington Heights, IL')
+  await expect(line).toHaveAttribute('data-fit', '0')
+  // Age and year stay together as one pair.
+  const pair = page.getByTestId('bio-age-year')
+  const [age, year] = await Promise.all([page.getByTestId('bio-age').boundingBox(), page.getByTestId('bio-year').boundingBox()])
+  expect(Math.abs(age!.y - year!.y)).toBeLessThanOrEqual(2)
+  expect((await pair.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await line.scrollIntoViewIfNeeded()
+  await expectFits(page, testInfo, 'sm26-longest-line')
+  expect(await line.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
 })
 
 // ---- SM-24: his team in the background line ----

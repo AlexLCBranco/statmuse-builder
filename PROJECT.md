@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-17, v0.41.0_
+_Last updated: 2026-12-17, v0.42.0_
 
 ## What it is
 
@@ -53,7 +53,10 @@ Layers: `app -> features -> lib -> domain -> styles`
     reads, its links; `bioTeam` (SM-24) is his team now, whose click shows
     that team's leaders; `bioSalary` (SM-24) is his pay this season, from
     `data/salaries.ts` (`npm run sync:salaries`, ESPN; loaded with the bios
-    by `useBio`, merged with `withSalaries`)
+    by `useBio`, merged with `withSalaries`); `bioAgeYear` (SM-26) is his
+    age today and NBA year ("22 · 4th year") from `born` / `experience` /
+    `debut` in the bios; `BioFit` is what the line gives up to stay on one
+    line on a computer (BioLine measures it; past the last step it wraps)
   - `whiteboard.ts` — the "Put on whiteboard" button (SM-12): the one line
     of JSON the gauntlet's Stats card reads (GT-35), or null when the card
     can't draw the question
@@ -220,6 +223,22 @@ Layers: `app -> features -> lib -> domain -> styles`
   page), 10 players have no birthplace on ESPN. No draft record on ESPN is
   shown as "Not drafted" (108 players; spot-checked). Re-run the sync after
   trades and signings, like the player list
+- **The player line, redone** (v0.42.0, SM-26): "SAS · 22 · 4th year ·
+  $16.9M · Draft 2023, pick 1 (SAS) ↗ · No US college · France ⓘ": who he
+  is now (team, age, NBA year, pay), then where he came from. Age and year
+  are one pair; their hover gives the birth date and first NBA season.
+  Age is worked out on the day from the birth date. NBA year is ESPN's
+  `experience`: 0 in a first season, then the number of the season he is in
+  (so it never reads 1; synced as seasons before this one). Seasons missed
+  before a first game never count; missed mid-career it varies (Jamal
+  Murray's 2021-22 is not counted, Kawhi's and Klay's are). On a computer,
+  when the line is too long it gives up, in order: the drafting team when
+  it is his team now, "No US college", then his college (the ⓘ box keeps
+  everything); nothing is cut with "…". From 1366 px every real line fits
+  on one line (longest: Max Christie). Narrower (the slot is 589 px at
+  1280), a long line wraps to two lines, which moves the page down once
+  when it lands. Phones wrap as before with nothing given up (LeBron now
+  takes three rows, was two)
 - **Shared layout** (v0.19.0, SM-6; backlogkit's `NAV_PATTERN.md`, same
   build as footykit's FK-65 in this app's colours and 44px targets): a
   header always on top, the same height on every screen: the two places, **Player** and **Team leaders**
