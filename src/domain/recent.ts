@@ -4,6 +4,8 @@ import { addName, DEFAULT_QUERY, isListKey, VIEWS, type Mode, type QueryState, t
 export interface RecentSearch {
   question: string
   query: QueryState
+  /** When it was asked (ms since 1970). Searches saved before SM-34 (v0.49) have none. */
+  at?: number
 }
 
 /** Everything saved: the rolling Recent list and the pinned favorites. */
@@ -12,18 +14,26 @@ export interface Saved {
   pinned: RecentSearch[]
 }
 
+/** How many the Recent list on the main screen shows. */
 export const MAX_RECENT = 12
+/** SM-34: how many past searches are kept (the History page shows them all). Pinned ones don't count. */
+export const MAX_KEPT = 300
 export const MAX_PINNED = 12
 /** How many recent players/teams and searches an empty box suggests. */
 export const MAX_SUGGESTED = 5
 
-/** Puts a search at the top, drops an older copy of it, keeps the newest 12. */
+/** Puts a search at the top, drops an older copy of it, keeps the newest 300. */
 export function addRecent(list: readonly RecentSearch[], entry: RecentSearch): RecentSearch[] {
-  return [entry, ...list.filter((r) => r.question !== entry.question)].slice(0, MAX_RECENT)
+  return [entry, ...list.filter((r) => r.question !== entry.question)].slice(0, MAX_KEPT)
 }
 
 export function removeRecent(list: readonly RecentSearch[], index: number): RecentSearch[] {
   return list.filter((_, i) => i !== index)
+}
+
+/** SM-34: removes a search by its question (the History page's ✕, which shows a filtered list). */
+export function removeQuestion(list: readonly RecentSearch[], question: string): RecentSearch[] {
+  return list.filter((r) => r.question !== question)
 }
 
 /** A sent question goes to Recent, unless it is already pinned. */
@@ -138,14 +148,15 @@ export function parseQuery(saved: unknown): QueryState {
  * (old versions, manual edits), so anything malformed is skipped instead of
  * crashing the page.
  */
-export function parseRecent(saved: unknown, max = MAX_RECENT): RecentSearch[] {
+export function parseRecent(saved: unknown, max = MAX_KEPT): RecentSearch[] {
   if (!Array.isArray(saved)) return []
   const list: RecentSearch[] = []
   for (const item of saved as unknown[]) {
     if (typeof item !== 'object' || item === null) continue
     const { question, query } = item as Record<string, unknown>
     if (typeof question !== 'string' || typeof query !== 'object' || query === null) continue
-    list.push({ question, query: parseQuery(query) })
+    const { at } = item as Record<string, unknown>
+    list.push(typeof at === 'number' && Number.isFinite(at) ? { question, query: parseQuery(query), at } : { question, query: parseQuery(query) })
   }
   return list.slice(0, max)
 }

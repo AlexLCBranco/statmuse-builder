@@ -64,6 +64,8 @@
   --radius-md: 6px;
   --radius-full: 999px;
   --side-col: 380px;
+  /* SM-34: the History page's column; long enough for a question and its buttons on one line. */
+  --history-w: 860px;
   /* The filters' label column: wide enough for the longest label with its
      "?" ("OPPONENT ?", 112px), plus room to spare, so the "?" never reaches
      the box (SM-27). Every box in a column starts on the same line. */

@@ -111,6 +111,33 @@ test('the Recent list fits, with full Pinned', async ({ page }, testInfo) => {
   await expectFits(page, testInfo, 'recent-list')
 })
 
+test('SM-34: View more opens the History page; it fits, filters, and Back returns', { tag: '@live' }, async ({ page }, testInfo) => {
+  await page.evaluate((list) => localStorage.setItem('smb.recent', JSON.stringify(list)), Array.from({ length: 20 }, (_, i) => ({ ...entry(i), at: new Date('2026-12-17T10:00:00').getTime() - i * 60_000 })))
+  await page.reload()
+  await expect(recent(page).getByRole('link')).toHaveCount(12)
+  const more = page.getByRole('button', { name: 'View more', exact: true })
+  await more.scrollIntoViewIfNeeded()
+  await more.tap()
+  const history = page.getByTestId('history')
+  await expect(history.getByRole('heading', { level: 3 })).toHaveText(['Today'])
+  await expect(history.getByRole('link')).toHaveCount(20)
+  // No Ask bar and no Recent button over the page.
+  await expect(askBar(page)).toHaveCount(0)
+  await expect(page.getByTestId('go-recent')).toHaveCount(0)
+  await expectFits(page, testInfo, 'history')
+  const last = history.getByRole('listitem').last()
+  await last.scrollIntoViewIfNeeded()
+  await expect(last).toBeInViewport({ ratio: 0.99 })
+
+  await page.getByRole('searchbox', { name: 'Filter your searches' }).fill('player 17')
+  await expect(history.getByRole('link')).toHaveText(['Player 17 points last 10 games'])
+  await history.getByRole('button', { name: 'Edit' }).tap()
+  await expect(question(page)).toHaveText('Player 17 points last 10 games')
+  await page.goBack()
+  await page.getByRole('button', { name: '← Back' }).tap()
+  await expect(recent(page)).toBeVisible()
+})
+
 test('dropdowns stay on screen and above the bottom edge', async ({ page }) => {
   // The Opponent box is low on the screen once scrolled to: its list must
   // still be wholly visible, above or below the box.

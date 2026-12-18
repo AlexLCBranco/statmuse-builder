@@ -12,6 +12,8 @@ interface Props {
   end?: ReactNode
   /** SM-18, phones: shows a Recent button left of the tools; a tap jumps down to the Recent list. */
   onRecent?: () => void
+  /** SM-34: on another page (History); no place is marked, and each one goes back to the builder. */
+  away?: boolean
 }
 
 /** One small picture per place, drawn in the text colour. */
@@ -31,13 +33,13 @@ const ICONS: Record<Mode, ReactNode> = {
  * The header: the places, and the small tools on the right, on one line. Always at the top, always the same height, on every
  * screen; the rows under it scroll away.
  */
-export function Header({ query, onGo, end, onRecent }: Props) {
+export function Header({ query, onGo, end, onRecent, away = false }: Props) {
   return (
     <header className={styles.header} data-testid="top-bar">
       <h1 className="visually-hidden">StatMuse Builder</h1>
       <nav className={styles.places} aria-label="Places" data-testid="where-tabs">
         {PLACES.map((place) => {
-          const on = place.mode === query.mode
+          const on = !away && place.mode === query.mode
           return (
             <button
               key={place.mode}

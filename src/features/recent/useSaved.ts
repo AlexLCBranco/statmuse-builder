@@ -5,6 +5,7 @@ import {
   parseRecent,
   pin,
   recordAsk,
+  removeQuestion,
   removeRecent,
   unpin,
   type RecentSearch,
@@ -35,8 +36,10 @@ export function useSaved() {
 
   return {
     saved,
-    add: (entry: RecentSearch) => save(recordAsk(saved, entry)),
+    // SM-34: each search keeps the time it was asked, for the History page's days.
+    add: (entry: RecentSearch) => save(recordAsk(saved, { ...entry, at: Date.now() })),
     removeRecent: (index: number) => save({ ...saved, recent: removeRecent(saved.recent, index) }),
+    removeQuestion: (question: string) => save({ ...saved, recent: removeQuestion(saved.recent, question) }),
     pin: (question: string) => save(pin(saved, question)),
     unpin: (question: string) => save(unpin(saved, question)),
   }

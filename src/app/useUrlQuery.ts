@@ -3,9 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { QueryState } from '../domain/query'
 import { queryToSearch, searchToQuery } from '../domain/url'
 
-/** Puts a screen in the address bar. Browsers can refuse (too many writes); the screen still works. */
+/**
+ * Puts a screen in the address bar. Browsers can refuse (too many writes);
+ * the screen still works. A new page drops the "#history" ending (SM-34):
+ * going somewhere from the History page leaves it.
+ */
 function write(search: string, push: boolean): void {
-  const url = `${window.location.pathname}${search}${window.location.hash}`
+  const url = `${window.location.pathname}${search}${push ? '' : window.location.hash}`
   try {
     if (push) window.history.pushState(null, '', url)
     else window.history.replaceState(null, '', url)
@@ -48,9 +52,9 @@ export function useUrlQuery(start: QueryState) {
 
   function go(next: QueryState, how: 'push' | 'replace' = 'replace') {
     const search = queryToSearch(next, start)
-    if (search !== window.location.search) {
-      write(search, how === 'push' || next.mode !== query.mode || next.view !== query.view)
-    }
+    const push = how === 'push' || next.mode !== query.mode || next.view !== query.view
+    // A new page from the History page is written even when the choices are the same.
+    if (search !== window.location.search || (push && window.location.hash !== '')) write(search, push)
     setQuery(next)
   }
 

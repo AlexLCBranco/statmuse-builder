@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-18, v0.48.0_
+_Last updated: 2026-12-18, v0.49.0_
 
 ## What it is
 
@@ -41,7 +41,14 @@ Layers: `app -> features -> lib -> domain -> styles`
   - `availability.ts` — **what each mode offers** (which filters, stat chips
     and periods). This is where a StatMuse check result becomes a rule; to
     offer or hide something, change it here
-  - `recent.ts` — Recent list, pins, recent players/teams, reading saved data
+  - `recent.ts` — Recent list, pins, recent players/teams, reading saved data.
+    SM-34: keeps the last 300 searches (`MAX_KEPT`), each with the time
+    it was asked (`at`, none on saves before v0.49); Recent shows the
+    newest 12 (`MAX_RECENT`)
+  - `history.ts` (SM-34) — the History page: Recent and Pinned in one
+    list by time, grouped by day ("Today", "Yesterday", "Mon 14 Dec",
+    "Earlier" for undated saves), the filter (every word, any case, no
+    accents), the count line, its address `#history`
   - `defaults.ts` — default selections: what is saved, checking saved data,
     the starting query
   - `hoopsjunkie.ts` — the Hoops Junkie button (SM-28, second in Other
@@ -119,6 +126,15 @@ Layers: `app -> features -> lib -> domain -> styles`
   ported from.
 
 ## What works now (v0.38.0)
+
+- **History page, Batch E** (v0.49.0, SM-34): "View more" under Recent
+  opens `#history` (`app/useHistoryPage.ts`; a reload stays there,
+  Back returns). `HistoryPage` replaces the builder and Recent under the
+  header; rows are `features/recent/SearchRow.tsx`, shared with Recent
+  and Pinned. A pinned search shows there with ★ (no ✕). A jump (Edit, a
+  header place) pushes the builder's address without the hash
+  (`useUrlQuery`'s `write`). Tests: `e2e/history.spec.ts`, one phone
+  test.
 
 - **Several names in With, Without and Opponent, Batch A** (v0.38.0,
   SM-23): `opponent`, `withPlayer` and `without` in `QueryState` are

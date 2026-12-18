@@ -5,8 +5,8 @@ import {
   addRecent,
   boxRecents,
   canPin,
+  MAX_KEPT,
   MAX_PINNED,
-  MAX_RECENT,
   parseQuery,
   parseRecent,
   pin,
@@ -14,6 +14,7 @@ import {
   recentSearches,
   recentTeams,
   recordAsk,
+  removeQuestion,
   removeRecent,
   unpin,
   type RecentSearch,
@@ -36,12 +37,16 @@ describe('addRecent', () => {
     expect(questions(addRecent(list, entry('c')))).toEqual(['c', 'a', 'b'])
   })
 
-  it(`keeps at most ${MAX_RECENT}`, () => {
+  it('SM-34: keeps the last 300; the 301st search drops the oldest', () => {
+    expect(MAX_KEPT).toBe(300)
     let list: RecentSearch[] = []
-    for (let i = 0; i < 20; i++) list = addRecent(list, entry(`q${i}`))
-    expect(list).toHaveLength(MAX_RECENT)
-    expect(list[0]?.question).toBe('q19')
-    expect(list.at(-1)?.question).toBe('q8')
+    for (let i = 0; i < 300; i++) list = addRecent(list, entry(`q${i}`))
+    expect(list).toHaveLength(300)
+    expect(list.at(-1)?.question).toBe('q0')
+    list = addRecent(list, entry('q300'))
+    expect(list).toHaveLength(300)
+    expect(list[0]?.question).toBe('q300')
+    expect(list.at(-1)?.question).toBe('q1')
   })
 })
 
@@ -49,6 +54,14 @@ describe('removeRecent', () => {
   it('removes only the given row', () => {
     const list = [entry('a'), entry('b'), entry('c')]
     expect(questions(removeRecent(list, 1))).toEqual(['a', 'c'])
+  })
+})
+
+describe('removeQuestion (SM-34)', () => {
+  it('removes the row with that question only', () => {
+    const list = [entry('a'), entry('b'), entry('c')]
+    expect(questions(removeQuestion(list, 'b'))).toEqual(['a', 'c'])
+    expect(questions(removeQuestion(list, 'zzz'))).toEqual(['a', 'b', 'c'])
   })
 })
 
@@ -72,10 +85,12 @@ describe('pin / unpin', () => {
     expect(unpin(saved, 'a')).toBe(saved)
   })
 
-  it(`pins do not count toward the ${MAX_RECENT} recents and never expire`, () => {
+  it('SM-34: a 301st search drops the oldest unstarred one; starred ones never expire', () => {
     let next: Saved = { recent: [], pinned: [entry('keep')] }
-    for (let i = 0; i < 30; i++) next = recordAsk(next, entry(`q${i}`))
-    expect(next.recent).toHaveLength(MAX_RECENT)
+    for (let i = 0; i < 301; i++) next = recordAsk(next, entry(`q${i}`))
+    expect(next.recent).toHaveLength(MAX_KEPT)
+    expect(questions(next.recent)).not.toContain('q0')
+    expect(next.recent.at(-1)?.question).toBe('q1')
     expect(questions(next.pinned)).toEqual(['keep'])
   })
 
@@ -224,9 +239,20 @@ describe('parseRecent', () => {
     expect(parseRecent(JSON.parse(JSON.stringify(list)))).toEqual(list)
   })
 
+  it('SM-34: keeps the time a search was asked; older entries have none', () => {
+    const saved = [
+      { question: 'a', query: {}, at: 1_766_000_000_000 },
+      { question: 'b', query: {} },
+      { question: 'c', query: {}, at: 'yesterday' },
+    ]
+    const list = parseRecent(saved)
+    expect(list.map((r) => r.at)).toEqual([1_766_000_000_000, undefined, undefined])
+    expect('at' in list[1]!).toBe(false)
+  })
+
   it('caps the list at the given size', () => {
-    const many = Array.from({ length: 20 }, (_, i) => entry(`q${i}`))
-    expect(parseRecent(many)).toHaveLength(MAX_RECENT)
+    const many = Array.from({ length: 320 }, (_, i) => entry(`q${i}`))
+    expect(parseRecent(many)).toHaveLength(MAX_KEPT)
     expect(parseRecent(many, 3)).toHaveLength(3)
   })
 })

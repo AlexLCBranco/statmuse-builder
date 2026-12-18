@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-18
+- SM-34 — Recent: a "View more" button and a page with every past search (v0.49.0)
+  Under Recent, "View more" opens a History page with your last 300 searches (and your pinned ones), newest first, by day, with a box to find one and the same star, ✕ and Edit buttons.
 - SM-32 — Player card: a link to the full details of every trade and signing (v0.48.0)
   Under the TEAMS line in the ⓘ box, "Every trade and signing, in full ↗" opens his Basketball-Reference page right at Transactions: each trade, signing and waiver, with who went where.
 - SM-33 — Player card: his stats against his hometown team, one click (v0.47.0)

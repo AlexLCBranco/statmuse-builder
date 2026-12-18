@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef } from 'react'
 
 import { isLeaders } from '../domain/availability'
 import { applyFactory, startQuery } from '../domain/defaults'
+import { HISTORY_TITLE } from '../domain/history'
 import { pageTitle } from '../domain/nav'
 import { buildQuestion, applySwap, clearAll, isReady, setMode, type QueryState } from '../domain/query'
 import { DefaultsMenu } from '../features/defaults/DefaultsMenu'
 import { useDefaults } from '../features/defaults/useDefaults'
 import { Filters } from '../features/filters/Filters'
+import { HistoryPage } from '../features/history/HistoryPage'
 import { Header } from '../features/nav/Header'
 import { AskBar } from '../features/question/AskBar'
 import { QuestionCard } from '../features/question/QuestionCard'
@@ -16,6 +18,7 @@ import { SiteVersion } from '../features/version/SiteVersion'
 import { PHONE_QUERY, useMediaQuery } from '../lib/useMediaQuery'
 import { useTyping } from '../lib/useTyping'
 import styles from './App.module.css'
+import { useHistoryPage } from './useHistoryPage'
 import { useUrlQuery } from './useUrlQuery'
 
 /**
@@ -30,7 +33,9 @@ export function App() {
   // The plain address starts from the saved default selections, if any.
   const start = useMemo(() => startQuery(defaults), [defaults])
   const { query, go } = useUrlQuery(start)
-  const { saved, add, removeRecent, pin, unpin } = useSaved()
+  const { saved, add, removeRecent, removeQuestion, pin, unpin } = useSaved()
+  // SM-34: the History page, in place of the builder and Recent.
+  const history = useHistoryPage()
   const askRef = useRef<HTMLAnchorElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const question = buildQuestion(query)
@@ -38,7 +43,7 @@ export function App() {
   const typing = useTyping()
   // SM-13: on a phone, Ask stays on screen in a bar at the bottom, once there
   // is something to ask; it steps aside while the keyboard is up.
-  const showBar = phone && isReady(query) && !typing
+  const showBar = phone && isReady(query) && !typing && !history.open
 
   const update = (changes: Partial<QueryState>) => go({ ...query, ...changes })
   // The first box: the player, or the team in leaders mode.
@@ -60,8 +65,8 @@ export function App() {
 
   // The browser tab (and its history list) names the screen.
   useEffect(() => {
-    document.title = pageTitle(query, question)
-  }, [query, question])
+    document.title = history.open ? HISTORY_TITLE : pageTitle(query, question)
+  }, [query, question, history.open])
 
   function clear() {
     go(clearAll(query, defaults))
@@ -77,6 +82,7 @@ export function App() {
   // A jump (a saved search, a place, a search hit) opens a new page in the history.
   function jump(next: QueryState) {
     go(next, 'push')
+    history.leave()
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // The page never scrolls; the builder does (or the whole layout, in one column).
     for (const scroller of [mainRef.current, mainRef.current?.parentElement]) {
@@ -111,18 +117,23 @@ export function App() {
         query={query}
         onGo={jump}
         end={<DefaultsMenu onSave={() => saveDefaults(query)} onReset={factoryReset} />}
-        onRecent={phone && hasSaved ? goRecent : undefined}
+        onRecent={phone && hasSaved && !history.open ? goRecent : undefined}
+        away={history.open}
       />
 
       <div className={styles.body}>
+        {history.open ? (
+          <HistoryPage saved={saved} onBack={history.back} onEdit={jump} onRemove={removeQuestion} onPin={pin} onUnpin={unpin} />
+        ) : (
         <div className={styles.layout}>
           <main ref={mainRef} className={styles.main}>
             {/* SM-13: on a phone the Player box and filters come first. */}
             {phone ? filters : card}
             {phone ? card : filters}
           </main>
-          <RecentList saved={saved} onEdit={jump} onRemove={removeRecent} onPin={pin} onUnpin={unpin} />
+          <RecentList saved={saved} onEdit={jump} onRemove={removeRecent} onPin={pin} onUnpin={unpin} onViewMore={history.show} />
         </div>
+        )}
         {/* Fixed in the corner, over this box's bottom padding. */}
         <SiteVersion />
       </div>

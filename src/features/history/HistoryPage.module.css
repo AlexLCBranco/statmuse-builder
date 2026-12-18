@@ -1,0 +1,99 @@
+/* SM-34: the History page takes the whole area under the header and
+   scrolls inside it (the page itself never scrolls). */
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for focus rings, which the scroll box would otherwise cut off. */
+  padding: var(--space-1);
+  margin: calc(-1 * var(--space-1));
+}
+
+.column {
+  max-width: var(--history-w);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.back {
+  min-height: var(--hit);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: var(--text-control);
+  font-weight: var(--weight-medium);
+}
+
+.back:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-hero);
+  letter-spacing: var(--tracking-brand);
+  text-transform: uppercase;
+  line-height: var(--line-tight);
+  margin: 0;
+}
+
+.count {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-base);
+}
+
+.filter {
+  width: 100%;
+  min-height: var(--input-h);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-input);
+}
+
+.filter::placeholder {
+  color: var(--color-muted);
+}
+
+.day {
+  margin-top: var(--space-2);
+}
+
+.dayHeading {
+  font-family: var(--font-display);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-heading);
+  letter-spacing: var(--tracking-brand);
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin: 0 0 var(--space-1);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.empty {
+  color: var(--color-muted);
+  font-size: var(--text-base);
+  margin: var(--space-3) 0;
+}
