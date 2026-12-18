@@ -15,7 +15,7 @@ test.beforeEach(async ({ context, page }) => {
 
 const playerBox = (page: Page) => page.getByRole('combobox', { name: 'Player', exact: true })
 const sites = (page: Page) => page.getByRole('group', { name: 'Other sites', exact: true })
-const site = (page: Page, name: 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba') => page.getByTestId(`site-${name}`)
+const site = (page: Page, name: 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba' | 'salaryswish') => page.getByTestId(`site-${name}`)
 
 test.describe('at 1280x800', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
@@ -25,7 +25,7 @@ test.describe('at 1280x800', () => {
     await expect(sites(page)).toHaveCount(0)
 
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'ESPNHome, away, wins↗', 'Basketball-ReferenceWhole career↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'ESPNHome, away, wins↗', 'Basketball-ReferenceWhole career↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗', 'Salary SwishPay↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/splits/_/id/5104157')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Victor+Wembanyama')
     await expect(site(page, 'crafted')).toHaveAttribute('href', 'https://craftednba.com/players/victor-wembanyama')
@@ -143,18 +143,41 @@ test.describe('SM-28 at 1366x768', () => {
     expect(ids.slice(0, 2)).toEqual(['site-rotations', 'site-hoopsjunkie'])
 
     // The row never fit one line at 1366 (six buttons need ~1240 px of the
-    // card's 872): it stays two lines, as before SM-28, at 1366 and 1280.
+    // card's 872): it stays two lines at 1366, as before SM-28. SM-29's
+    // Salary Swish fits there only with its short "Pay" ("Career pay" made a
+    // third line). At 1280 the card is 786 px and the seven buttons need
+    // ~1625 px, more than two lines hold, so there it takes a third.
     await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
-    for (const width of [1366, 1280]) {
+    for (const [width, lines] of [[1366, 2], [1280, 3]] as const) {
       await page.setViewportSize({ width, height: 768 })
       const rows = await sites(page).getByRole('link').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)
-      expect(rows, `${width} px`).toBe(2)
+      expect(rows, `${width} px`).toBe(lines)
     }
 
     // Team leaders with one team: that team's page.
     await page.goto('/?mode=leaders&team=Spurs')
     await expect(hj).toHaveText('Hoops JunkieLineups, pay↗')
     await expect(hj).toHaveAttribute('href', 'https://hoopsjunkie.io/team/sas')
+  })
+})
+
+test.describe('SM-29 at 1280x800', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('Salary Swish: last button, his career pay page, only for a player', { tag: '@live' }, async ({ page }) => {
+    const pay = site(page, 'salaryswish')
+    await playerBox(page).fill('Jaren Jackson Jr.')
+    await expect(pay).toHaveText('Salary SwishPay↗')
+    await expect(pay).toHaveAttribute('href', 'https://www.salaryswish.com/players/jaren-jacksonjr')
+    await expect(pay).toHaveAttribute('target', '_blank')
+    expect(await pay.getAttribute('title')).toMatch(/^Salary Swish: what Jaren Jackson Jr\. is paid\./)
+    const ids = await sites(page).getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
+    expect(ids.at(-1)).toBe('site-salaryswish')
+
+    // A team or the league: no pay button.
+    await page.goto('/?mode=leaders&team=Spurs')
+    await expect(sites(page)).toBeVisible()
+    await expect(pay).toHaveCount(0)
   })
 })
 

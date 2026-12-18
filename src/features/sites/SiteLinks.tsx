@@ -3,6 +3,7 @@ import { PLAYERS, PLAYERS_SEASON } from '../../domain/data/players'
 import type { QueryState } from '../../domain/query'
 import { hoopsJunkieSiteLink } from '../../domain/hoopsjunkie'
 import { rotationsSiteLink } from '../../domain/rotations'
+import { salarySwishSiteLink } from '../../domain/salaryswish'
 import { siteLinks } from '../../domain/sites'
 import { useBio } from '../bio/useBio'
 import styles from './SiteLinks.module.css'
@@ -20,7 +21,8 @@ interface Props {
  * First comes the owner's own rotations site (SM-7), its name in orange so
  * it stands out from the others. Hoops Junkie (SM-28) comes
  * second: there it keeps the row at two lines on a laptop (last, it made a
- * third line at 1280 px once his ESPN page loaded).
+ * third line at 1280 px once his ESPN page loaded). Salary Swish (SM-29),
+ * a player's pay over his whole career, comes last.
  */
 export function SiteLinks({ query }: Props) {
   const name = bioPlayer(query, PLAYERS)
@@ -28,10 +30,12 @@ export function SiteLinks({ query }: Props) {
   const bio = useBio(name)
   const rotations = rotationsSiteLink(query)
   const hoopsJunkie = hoopsJunkieSiteLink(query, { name, bio })
+  const salarySwish = salarySwishSiteLink(query, { name, bio })
   const links = [
     ...(rotations ? [rotations] : []),
     ...(hoopsJunkie ? [hoopsJunkie] : []),
     ...siteLinks(query, { name, bio }, PLAYERS_SEASON),
+    ...(salarySwish ? [salarySwish] : []),
   ]
   if (links.length === 0) return null
 

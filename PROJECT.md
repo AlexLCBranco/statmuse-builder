@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-17, v0.44.0_
+_Last updated: 2026-12-18, v0.45.0_
 
 ## What it is
 
@@ -45,6 +45,11 @@ Layers: `app -> features -> lib -> domain -> styles`
     sites): /player/<slug> for a roster player, /team/<code> for a team,
     the home page (today's games) for the league or an off-roster name.
     Its pages were found by web search: its bot check turns scripts away
+  - `salaryswish.ts` — the Salary Swish button (SM-29, last in Other
+    sites): a roster player's whole-career pay page,
+    /players/<first-last> ("Jr." joined: jaren-jacksonjr). Player only.
+    Its pages were found by web search: it turns scripts away. Seven
+    buttons take three lines at 1280 px (two at 1366)
   - `rotations.ts` — the Hoop Rotations button (first in Other sites):
     rotationkit link for the player or team, the site's placeholder name
     (`ROTATIONS_SITE_NAME`), and the 30 NBA tricodes
