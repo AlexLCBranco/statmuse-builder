@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-18, v0.45.0_
+_Last updated: 2026-12-18, v0.47.0_
 
 ## What it is
 
@@ -22,7 +22,9 @@ no accounts, no StatMuse API: it only builds links. It does not check
 StatMuse's answer. The only outside data is each roster player's background
 (draft, college, birthplace), his shirt number and photo id, and page
 addresses on other sites, synced from ESPN into the build by scripts; the
-photos and team logos load from ESPN's image server.
+photos and team logos load from ESPN's image server. Also synced: how he got
+to each team (NBA.com's player movement list, SM-31) and where his hometown
+is on the map (Open-Meteo's place lookup, SM-33).
 
 ## Stack
 
@@ -66,6 +68,17 @@ Layers: `app -> features -> lib -> domain -> styles`
     age today and NBA year ("22 · 4th year") from `born` / `experience` /
     `debut` in the bios; `BioFit` is what the line gives up to stay on one
     line on a computer (BioLine measures it; past the last step it wraps)
+  - `teams.ts` + `data/stints.ts` (SM-31) — the TEAMS line in the ⓘ box:
+    each team he played for (ESPN's season log) and how he got there
+    (his draft spot, or NBA.com's movement list: trades, first signings,
+    waiver claims since July 2015; re-signings and rookie-scale contracts
+    don't count). No import, so `scripts/sync-teams.mjs` runs the same
+    file under Node (`npm run sync:teams`). A stint nothing explains
+    (a draft-night trade, before 2015) shows a dash
+  - `hometown.ts` + `data/places.ts` (SM-33) — the 30 arenas, and the
+    teams within 100 km of his hometown (US and Canada) for the FROM
+    line's "His stats vs the Rockets" links (`npm run sync:places`,
+    Open-Meteo, no key)
   - `whiteboard.ts` — the "Put on whiteboard" button (SM-12): the one line
     of JSON the gauntlet's Stats card reads (GT-35), or null when the card
     can't draw the question
@@ -600,8 +613,12 @@ This is a sample, not proof that every combination works.
 - Re-check the "sentence only" rows with a signed-in StatMuse account (or
   after the free-view limit resets), above all the game log rows: confirm
   each one really lists one row per game
-- Re-run `npm run sync:players`, then `npm run sync:bios` and
-  `npm run sync:faces`, after trades/signings (all are snapshots)
+- Re-run `npm run sync:players`, then `npm run sync:bios`,
+  `npm run sync:faces`, `sync:salaries`, `sync:teams` and `sync:places`,
+  after trades/signings (all are snapshots)
+- SM-32 (link to every trade and signing on Basketball-Reference) is
+  blocked: checking the link on the live page needs a browser script that
+  auto mode refused on 2026-12-18 (see its `Blocked:` line)
 - After changing `domain/sites.ts`: `node scripts/check-sites.mjs` (opens
   every kind of link on ESPN, Basketball-Reference and CraftedNBA)
 
