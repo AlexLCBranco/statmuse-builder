@@ -19,17 +19,6 @@ What to build: a link "Every trade and signing, in full ↗" on the card, under 
 Tests (automatic): the link's address for three players; it is on the card with and without the TEAMS line; the site check passes.
 **Estimate:** build ~10–15 min · suite ~5 min
 
-### SM-33 — Player card: his stats against his hometown team, one click
-**In short:** When a player is from a city with an NBA team, or near one, the FROM line gets a link that asks StatMuse for his stats against that team.
-**Batch:** D
-
-From the owner, 2026-12-18 (Fox's card: "FROM Houston, TX."): "on the from line if the place hes from has a team on the nba or on the vicinity gimme a direct link with the search players stats vs the houston rockets".
-
-What to build: after the place on the FROM line, a link "His stats vs the Rockets ↗" that opens StatMuse with the question "<player> stats vs <team>", built the way the app builds its other questions. Which team: the place's distance to each NBA arena, worked out when the data is synced (the hometown's coordinates from a free place-lookup service with no key, saved in the data; arenas in a small table in the repo). Same city, or within 100 km (chosen in Claude chat, the owner said only "vicinity"): he gets the link. Two teams that close (Los Angeles, New York): one link for each. Outside the United States and Canada, or a place the lookup cannot find: no link, nothing guessed. If no free lookup service works from the sync script, fall back to "the same city name and state as a team's city" only, and say so in the report. No link to the team he plays for now is not a rule: a Rockets player from Houston still gets it (his games against them before he joined).
-
-Tests (automatic, saved sample data): Houston, TX → Rockets; a suburb within 100 km → that team; a Los Angeles-area player → Lakers and Clippers; a place 300 km from any arena → no link; a player from abroad → no link; the question text for one player.
-**Estimate:** build ~30–40 min · suite ~5 min
-
 ### SM-34 — Recent: a "View more" button and a page with every past search
 **In short:** Under the Recent list a "View more" button opens a History page with many more of your past searches, newest first, that you can filter, star, edit or run again.
 **Batch:** E

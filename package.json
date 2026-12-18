@@ -1,7 +1,7 @@
 {
   "name": "statmuse-builder",
   "private": true,
-  "version": "0.46.0",
+  "version": "0.47.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "sync:faces": "node scripts/sync-faces.mjs",
     "sync:salaries": "node scripts/sync-salaries.mjs",
     "sync:teams": "node scripts/sync-teams.mjs",
+    "sync:places": "node scripts/sync-places.mjs",
     "check": "npm run lint && npm run typecheck && npm run test && npm run e2e",
     "check-version": "node scripts/check-version.mjs",
     "wait-live": "node scripts/wait-live.mjs"

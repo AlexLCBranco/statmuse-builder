@@ -1,8 +1,10 @@
 import { isLeaders } from './availability'
 import { logoUrl } from './face'
 import { normalizeName } from './playerSearch'
-import type { QueryState } from './query'
+import { nearTeams, placeKey, type Spot } from './hometown'
+import { buildQuestion, DEFAULT_QUERY, type QueryState } from './query'
 import { TEAM_TRICODES } from './rotations'
+import { statmuseUrl } from './slug'
 import { stintText, type Stint } from './teams'
 
 /**
@@ -51,6 +53,8 @@ export interface Bio {
   debut?: number
   /** SM-31: every NBA team he played for, oldest first, from `data/stints.ts`. Missing: no NBA games yet. */
   stints?: readonly Stint[]
+  /** SM-33: where his hometown is on the map, from `data/places.ts`. Missing: outside the US and Canada, or not found. */
+  home?: Spot
 }
 
 /** One player's pay this season, from `data/salaries.ts` (SM-24). */
@@ -79,6 +83,41 @@ export function withStints(
   return Object.fromEntries(
     Object.entries(bios).map(([name, bio]) => [name, stints[name]?.length ? { ...bio, stints: stints[name] } : bio]),
   )
+}
+
+/** Each player's record with his hometown's spot on the map added (SM-33), for the places that have one. */
+export function withPlaces(bios: Readonly<Record<string, Bio>>, places: Readonly<Record<string, Spot>>): Readonly<Record<string, Bio>> {
+  return Object.fromEntries(
+    Object.entries(bios).map(([name, bio]) => {
+      const key = placeKey(bio.from)
+      const home = key ? places[key] : undefined
+      return [name, home ? { ...bio, home } : bio]
+    }),
+  )
+}
+
+/** A link on the FROM line (SM-33): his stats against a team near where he is from. */
+export interface HomeLink {
+  /** "His stats vs the Rockets" */
+  text: string
+  /** The StatMuse page of the question. */
+  href: string
+  /** "Ask StatMuse: De'Aaron Fox stats vs Rockets" */
+  title: string
+}
+
+/**
+ * One link per NBA team within 100 km of his hometown, nearest first; none
+ * when the hometown is not on the map (outside the US and Canada, or not
+ * found). The question is built the way the builder builds it: his name,
+ * "stats", "vs" the team. His own team is not left out.
+ */
+export function hometownLinks(name: string, bio: Bio): HomeLink[] {
+  if (!bio.home) return []
+  return nearTeams(bio.home).map((team) => {
+    const question = buildQuestion({ ...DEFAULT_QUERY, player: name, opponent: [team] })
+    return { text: `His stats vs the ${team}`, href: statmuseUrl(question), title: `Ask StatMuse: ${question}` }
+  })
 }
 
 /** Short money: "$16.9M", "$25M", "$850K". */
@@ -311,6 +350,8 @@ export interface BioDetail {
   title?: string
   /** What the row is, when the page needs to find it: 'stint' is one team on the TEAMS line (SM-31). */
   kind?: 'stint'
+  /** SM-33: more links after the text (the FROM line's "His stats vs the Rockets"). */
+  links?: HomeLink[]
 }
 
 const perGame = (season: BioSeason): string => {
@@ -328,7 +369,7 @@ const perGame = (season: BioSeason): string => {
  * birthplace with its city, and his pay this season (`season`: the year it
  * ends) when known.
  */
-export function bioDetails(bio: Bio, season?: number, today?: string): BioDetail[] {
+export function bioDetails(bio: Bio, season?: number, today?: string, name?: string): BioDetail[] {
   const details: BioDetail[] = []
   // SM-26: his age and NBA year first, in full.
   const ageYear = season === undefined || today === undefined ? null : bioAgeYear(bio, today, season)
@@ -375,7 +416,9 @@ export function bioDetails(bio: Bio, season?: number, today?: string): BioDetail
 
   const from = bio.from
   const place = from && [from.city, from.state, isUsa(from.country) ? '' : from.country].filter(Boolean).join(', ')
-  if (place) details.push({ label: 'From', text: `${place}.` })
+  // SM-33: his stats against the teams near his hometown, after the place.
+  const homeLinks = name ? hometownLinks(name, bio) : []
+  if (place) details.push({ label: 'From', text: `${place}.`, ...(homeLinks.length > 0 && { links: homeLinks }) })
   // SM-24: his pay, when the source has it for this season.
   const pay = season === undefined ? null : bioSalary(bio, season)
   if (pay) details.push({ label: 'Pay', text: pay.title })

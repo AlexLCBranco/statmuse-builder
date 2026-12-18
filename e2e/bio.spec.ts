@@ -283,6 +283,37 @@ test.describe('SM-31 at 1280x800', () => {
   })
 })
 
+// ---- SM-33: his stats against the teams near his hometown ----
+
+test.describe('SM-33 at 1280x800', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('the FROM line links to his stats vs his hometown team on StatMuse', { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill("De'Aaron Fox")
+    await playerBox(page).blur()
+    await more(page).click()
+    const link = details(page).getByTestId('bio-home-link')
+    await expect(link).toHaveText('His stats vs the Rockets ↗')
+    await expect(link).toHaveAttribute('href', 'https://www.statmuse.com/nba/ask/deaaron-fox-stats-vs-rockets')
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(details(page)).toContainText('Houston, TX. His stats vs the Rockets')
+  })
+
+  test('two teams that close get one link each; from abroad, none', async ({ page }) => {
+    await playerBox(page).fill('Jalen Brunson')
+    await playerBox(page).blur()
+    await more(page).click()
+    await expect(details(page).getByTestId('bio-home-link')).toHaveText(['His stats vs the Nets ↗', 'His stats vs the Knicks ↗', 'His stats vs the 76ers ↗'])
+    await page.keyboard.press('Escape')
+    await playerBox(page).fill('Victor Wembanyama')
+    await playerBox(page).blur()
+    await expect(page.getByTestId('bio-home')).toHaveText('France')
+    await more(page).click()
+    await expect(details(page)).toContainText('France.')
+    await expect(details(page).getByTestId('bio-home-link')).toHaveCount(0)
+  })
+})
+
 test('the synced record matches ESPN for Victor Wembanyama (live site only)', { tag: '@live' }, async ({ page, request }) => {
   test.skip(!process.env.BASE_URL, 'asks ESPN, the real source; runs with e2e:prod')
   const response = await request.get('https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/5104157?lang=en&region=us')

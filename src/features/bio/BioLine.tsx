@@ -166,7 +166,7 @@ export function BioLine({ name, onPickTeam }: Props) {
           {open && (
             <div className={styles.details} role="group" aria-label={`About ${name}`} data-testid="bio-details">
               <div className={styles.name}>{name}</div>
-              {bioDetails(bio, season, today()).map((detail, i) => (
+              {bioDetails(bio, season, today(), name).map((detail, i) => (
                 <div key={i} className={styles.detail} title={detail.title} data-testid={detail.kind && `bio-${detail.kind}`}>
                   <span className={styles.label}>{detail.label}</span>
                   <span>
@@ -176,6 +176,14 @@ export function BioLine({ name, onPickTeam }: Props) {
                         {detail.linkText} <span aria-hidden="true">↗</span>
                       </a>
                     )}
+                    {detail.links?.map((link) => (
+                      <Fragment key={link.href}>
+                        {' '}
+                        <a className={styles.detailLink} href={link.href} target="_blank" rel="noopener noreferrer" title={link.title} data-testid="bio-home-link">
+                          {link.text} <span aria-hidden="true">↗</span>
+                        </a>
+                      </Fragment>
+                    ))}
                   </span>
                 </div>
               ))}
