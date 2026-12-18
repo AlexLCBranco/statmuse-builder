@@ -269,7 +269,8 @@ test.describe('SM-31 at 1280x800', () => {
     ])
     // Between DRAFT and COLLEGE.
     const labels = await details(page).locator('[class*="label"]').allTextContents()
-    expect(labels.slice(labels.indexOf('Draft'), labels.indexOf('College') + 1)).toEqual(['Draft', 'Teams', '', 'College'])
+    // SM-32: the link to every trade and signing comes after the teams, with no label of its own.
+    expect(labels.slice(labels.indexOf('Draft'), labels.indexOf('College') + 1)).toEqual(['Draft', 'Teams', '', '', 'College'])
   })
 
   test('a stint the sources cannot explain shows a dash, with a hover that says why', async ({ page }) => {
@@ -311,6 +312,46 @@ test.describe('SM-33 at 1280x800', () => {
     await more(page).click()
     await expect(details(page)).toContainText('France.')
     await expect(details(page).getByTestId('bio-home-link')).toHaveCount(0)
+  })
+})
+
+// ---- SM-32: every trade and signing, in full ----
+
+test.describe('SM-32 at 1280x800', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  const moves = (page: Page) => details(page).getByTestId('bio-moves')
+
+  test('under the TEAMS line, a link opens his Transactions on Basketball-Reference', { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill('James Harden')
+    await playerBox(page).blur()
+    await more(page).click()
+    const link = moves(page).getByRole('link')
+    await expect(link).toHaveText('Every trade and signing, in full ↗')
+    await expect(link).toHaveAttribute('href', 'https://www.basketball-reference.com/players/h/hardeja01.html#all_transactions')
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(moves(page)).toHaveAttribute('title', /every trade, signing and waiver of James Harden/)
+    // Right after his last team.
+    const rows = await details(page).locator(':scope > div').evaluateAll((divs) => divs.map((d) => d.getAttribute('data-testid')))
+    expect(rows[rows.indexOf('bio-moves') - 1]).toBe('bio-stint')
+  })
+
+  test('with no TEAMS line (no NBA games yet), it comes under DRAFT', async ({ page }) => {
+    await playerBox(page).fill('Jayden Quaintance')
+    await playerBox(page).blur()
+    await more(page).click()
+    await expect(details(page).getByTestId('bio-stint')).toHaveCount(0)
+    await expect(moves(page).getByRole('link')).toHaveAttribute('href', /\/players\/q\/[a-z]+\d{2}\.html#all_transactions$/)
+    const labels = await details(page).locator('[class*="label"]').allTextContents()
+    expect(labels[labels.indexOf('Draft') + 1]).toBe('')
+  })
+
+  test('a player Basketball-Reference has no page for gets its search', async ({ page }) => {
+    await playerBox(page).fill('Michael Ajayi')
+    await playerBox(page).blur()
+    await more(page).click()
+    await expect(moves(page).getByRole('link')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Michael+Ajayi')
+    await expect(moves(page)).toHaveAttribute('title', 'Basketball-Reference: pick Michael Ajayi in the list, then scroll down to Transactions.')
   })
 })
 

@@ -7,18 +7,6 @@ Dropped, never built, IDs not to be reused: SM-22 (2026-12-14, owner parked goin
 
 ## Ready
 
-### SM-32 — Player card: a link to the full details of every trade and signing
-**In short:** Under the TEAMS line, one link opens the page that lists each of his trades and signings in full (who went where, for whom).
-**Batch:** D
-**Answered (2026-12-18):** may Claude open Basketball-Reference player pages with a browser script (scripts/check-sites.mjs) to check the link lands on his Transactions part? On 2026-12-18 Claude Code's auto mode refused that script, and plain scripts get Cloudflare's bot check (403), so the address (his search link plus "#all_transactions") could not be checked on the live page. Answer "yes, allow it" (then allow the check-sites run) or "I'll check by hand". → yes
-
-From the owner, 2026-12-18: "im sure theres a website that has the full trade/signing details that can get a direct link here too somewhere".
-
-What to build: a link "Every trade and signing, in full ↗" on the card, under the TEAMS line of SM-31 (or under DRAFT if SM-31 was blocked). First choice: the Transactions part of his Basketball-Reference page, opened right at that part if the page has an address for it; the app already builds his Basketball-Reference address (`src/domain/sites.ts`). Check on the live page that the link lands on his transactions for three players (a long career with many trades, a one-team player, an undrafted player) and add it to `scripts/check-sites.mjs`. If Basketball-Reference has no such part, use the best free page that does (say which in the report); if none, `Blocked:` with what was found.
-
-Tests (automatic): the link's address for three players; it is on the card with and without the TEAMS line; the site check passes.
-**Estimate:** build ~10–15 min · suite ~5 min
-
 ### SM-34 — Recent: a "View more" button and a page with every past search
 **In short:** Under the Recent list a "View more" button opens a History page with many more of your past searches, newest first, that you can filter, star, edit or run again.
 **Batch:** E

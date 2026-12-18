@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { withPlaces, withSalaries, withStints, type Bio } from '../../domain/bio'
+import { withBbref, withPlaces, withSalaries, withStints, type Bio } from '../../domain/bio'
 
 type Bios = Readonly<Record<string, Bio>>
 
@@ -21,15 +21,16 @@ export function useBio(name: string | null): Bio | null {
   useEffect(() => {
     if (!name || bios) return
     let live = true
-    // SM-24, SM-31, SM-33: the pay, the teams and the hometowns' spots come in their own files, loaded at the same time.
+    // SM-24, SM-31, SM-33, SM-32: the pay, the teams, the hometowns' spots and the Basketball-Reference ids come in their own files, loaded at the same time.
     Promise.all([
       import('../../domain/data/bios'),
       import('../../domain/data/salaries'),
       import('../../domain/data/stints'),
       import('../../domain/data/places'),
+      import('../../domain/data/bbref'),
     ]).then(
-      ([bioData, salaryData, stintData, placeData]) => {
-        loaded = withPlaces(withStints(withSalaries(bioData.BIOS, salaryData.SALARIES), stintData.STINTS), placeData.PLACES)
+      ([bioData, salaryData, stintData, placeData, bbrefData]) => {
+        loaded = withBbref(withPlaces(withStints(withSalaries(bioData.BIOS, salaryData.SALARIES), stintData.STINTS), placeData.PLACES), bbrefData.BBREF_IDS)
         season = salaryData.SALARIES_SEASON
         if (live) setBios(loaded)
       },

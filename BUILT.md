@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-18
+- SM-32 — Player card: a link to the full details of every trade and signing (v0.48.0)
+  Under the TEAMS line in the ⓘ box, "Every trade and signing, in full ↗" opens his Basketball-Reference page right at Transactions: each trade, signing and waiver, with who went where.
 - SM-33 — Player card: his stats against his hometown team, one click (v0.47.0)
   When he is from a place within 100 km of an NBA arena (US or Canada), the FROM line in the ⓘ box gets "His stats vs the Rockets ↗" (one link per team that close), which asks StatMuse.
 - SM-31 — Player card: a "Teams" line, every team he played for and how he got there (v0.46.0)

@@ -6,6 +6,7 @@ import { buildQuestion, DEFAULT_QUERY, type QueryState } from './query'
 import { TEAM_TRICODES } from './rotations'
 import { statmuseUrl } from './slug'
 import { stintText, type Stint } from './teams'
+import { movesLink } from './transactions'
 
 /**
  * A player's background (SM-4): where he was picked in the draft, his US
@@ -55,6 +56,8 @@ export interface Bio {
   stints?: readonly Stint[]
   /** SM-33: where his hometown is on the map, from `data/places.ts`. Missing: outside the US and Canada, or not found. */
   home?: Spot
+  /** SM-32: his Basketball-Reference id ('vanvlfr01'), from `data/bbref.ts`. Missing: not found there. */
+  bbref?: string
 }
 
 /** One player's pay this season, from `data/salaries.ts` (SM-24). */
@@ -83,6 +86,11 @@ export function withStints(
   return Object.fromEntries(
     Object.entries(bios).map(([name, bio]) => [name, stints[name]?.length ? { ...bio, stints: stints[name] } : bio]),
   )
+}
+
+/** Each player's record with his Basketball-Reference id added (SM-32), for the players who have one. */
+export function withBbref(bios: Readonly<Record<string, Bio>>, ids: Readonly<Record<string, string>>): Readonly<Record<string, Bio>> {
+  return Object.fromEntries(Object.entries(bios).map(([name, bio]) => [name, ids[name] ? { ...bio, bbref: ids[name] } : bio]))
 }
 
 /** Each player's record with his hometown's spot on the map added (SM-33), for the places that have one. */
@@ -348,8 +356,8 @@ export interface BioDetail {
   linkText?: string
   /** Its hover, when the row needs a word more. */
   title?: string
-  /** What the row is, when the page needs to find it: 'stint' is one team on the TEAMS line (SM-31). */
-  kind?: 'stint'
+  /** What the row is, when the page needs to find it: 'stint' is one team on the TEAMS line (SM-31), 'moves' the link under it (SM-32). */
+  kind?: 'stint' | 'moves'
   /** SM-33: more links after the text (the FROM line's "His stats vs the Rockets"). */
   links?: HomeLink[]
 }
@@ -398,6 +406,11 @@ export function bioDetails(bio: Bio, season?: number, today?: string, name?: str
         ...(!stint.how && { title: 'The sources do not say how he got to this team.' }),
       }),
     )
+  // SM-32: under the TEAMS line (under DRAFT when there is none), every trade and signing in full.
+  if (name) {
+    const moves = movesLink(name, bio.bbref)
+    details.push({ label: '', kind: 'moves', text: '', href: moves.href, linkText: moves.text, title: moves.title })
+  }
 
   const colleges = bio.colleges ?? []
   if (colleges.length === 0) details.push({ label: 'College', text: 'He did not play for a US college.' })

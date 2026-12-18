@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-18, v0.47.0_
+_Last updated: 2026-12-18, v0.48.0_
 
 ## What it is
 
@@ -24,7 +24,8 @@ StatMuse's answer. The only outside data is each roster player's background
 addresses on other sites, synced from ESPN into the build by scripts; the
 photos and team logos load from ESPN's image server. Also synced: how he got
 to each team (NBA.com's player movement list, SM-31) and where his hometown
-is on the map (Open-Meteo's place lookup, SM-33).
+is on the map (Open-Meteo's place lookup, SM-33), and each roster
+player's Basketball-Reference id (SM-32).
 
 ## Stack
 
@@ -79,6 +80,13 @@ Layers: `app -> features -> lib -> domain -> styles`
     teams within 100 km of his hometown (US and Canada) for the FROM
     line's "His stats vs the Rockets" links (`npm run sync:places`,
     Open-Meteo, no key)
+  - `transactions.ts` + `data/bbref.ts` (SM-32) — the link under the
+    TEAMS line (under DRAFT without one): "Every trade and signing, in
+    full", his Basketball-Reference page at `#all_transactions`. The ids
+    come from its per-game pages (3 seasons) and the last 2 drafts, read
+    in a real browser (`npm run sync:bbref`; 523 of 531 found). Without an
+    id the link is its search, which since 2026-12-18 (or earlier) shows a
+    list instead of jumping to the player
   - `whiteboard.ts` — the "Put on whiteboard" button (SM-12): the one line
     of JSON the gauntlet's Stats card reads (GT-35), or null when the card
     can't draw the question
@@ -208,8 +216,9 @@ Layers: `app -> features -> lib -> domain -> styles`
     (turnovers the right way round); a name not on a roster opens ESPN's
     search
   - **Basketball-Reference** (everything on one page): a player's whole
-    career (through its search, which lands on his page when the name is
-    unique), a team's season page, the league leaders page
+    career (through its search: it used to land on his page when the name
+    was unique; by 2026-12-18 it shows a short list to pick from, so it is
+    one click more), a team's season page, the league leaders page
   - **CraftedNBA** (shot chart and skill ratings; StatMuse has neither):
     roster players only; 520 of 531 have a page (each checked by the sync);
     for the others the button is shown but goes nowhere and says so
@@ -614,11 +623,8 @@ This is a sample, not proof that every combination works.
   after the free-view limit resets), above all the game log rows: confirm
   each one really lists one row per game
 - Re-run `npm run sync:players`, then `npm run sync:bios`,
-  `npm run sync:faces`, `sync:salaries`, `sync:teams` and `sync:places`,
+  `npm run sync:faces`, `sync:salaries`, `sync:teams`, `sync:places` and `sync:bbref`,
   after trades/signings (all are snapshots)
-- SM-32 (link to every trade and signing on Basketball-Reference) is
-  blocked: checking the link on the live page needs a browser script that
-  auto mode refused on 2026-12-18 (see its `Blocked:` line)
 - After changing `domain/sites.ts`: `node scripts/check-sites.mjs` (opens
   every kind of link on ESPN, Basketball-Reference and CraftedNBA)
 

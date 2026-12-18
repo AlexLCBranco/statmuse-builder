@@ -393,6 +393,21 @@ test('SM-33: the hometown links are finger-sized and inside the screen', async (
   await expectFits(page, testInfo, 'background-hometown')
 })
 
+// ---- SM-32: every trade and signing, on a phone ----
+
+test('SM-32: the trades and signings link is finger-sized and inside the screen', async ({ page }, testInfo) => {
+  await playerBox(page).fill('Fred VanVleet')
+  await playerBox(page).blur()
+  await page.getByRole('button', { name: 'More about where Fred VanVleet comes from' }).tap()
+  const link = page.getByTestId('bio-details').getByTestId('bio-moves').getByRole('link')
+  await expect(link).toHaveAttribute('href', 'https://www.basketball-reference.com/players/v/vanvlfr01.html#all_transactions')
+  const box = (await link.boundingBox())!
+  expect(box.height).toBeGreaterThanOrEqual(44)
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+  await expectFits(page, testInfo, 'background-moves')
+})
+
 // ---- SM-4: the draft, college and hometown line on a phone ----
 
 test('the background line fits and works by tap', async ({ page }, testInfo) => {

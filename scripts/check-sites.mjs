@@ -5,7 +5,9 @@
 // Checked: ESPN and Basketball-Reference team pages for all 30 teams, ESPN's
 // league table sorted by each stat (the column really is in order, most
 // first), a few players' ESPN splits and game logs and Basketball-Reference
-// pages, both searches, and CraftedNBA. (Every roster player's CraftedNBA
+// pages, both searches, CraftedNBA, and (SM-32) the Transactions part of
+// three players' Basketball-Reference pages: a long career with many trades,
+// a one-team player and an undrafted player. (Every roster player's CraftedNBA
 // page is checked one by one in scripts/sync-bios.mjs.)
 //
 // Not checked here: NBA.com (SM-8). It answers scripts with 403 "Access
@@ -122,6 +124,26 @@ for (const [name] of [...PLAYERS, ['Michael Jordan']]) {
   // A name only one player has lands on his page; otherwise on the list of matches.
   const landed = /\/players\/[a-z]\//.test(url) ? title.includes(name.split(' ')[1]) : /Search Results/.test(title)
   check(status === 200 && landed, `Basketball-Reference search: ${name}`, `${status} "${title}" ${url}`)
+}
+
+// SM-32: the card's link opens his page right at Transactions, which lists his moves.
+const MOVES = [
+  ['James Harden', 'hardeja01', /traded by the Houston Rockets to the Brooklyn Nets/i],
+  ['Stephen Curry', 'curryst01', /Drafted by the Golden State Warriors/],
+  ['Fred VanVleet', 'vanvlfr01', /Signed .*Toronto Raptors/],
+]
+for (const [name, id, move] of MOVES) {
+  await wait(PAUSE)
+  const response = await page.goto(`https://www.basketball-reference.com/players/${id[0]}/${id}.html#all_transactions`, { waitUntil: 'load', timeout: 45_000 })
+  await wait(1000)
+  const part = await page.evaluate(() => {
+    const el = document.getElementById('all_transactions')
+    // Its heading is on screen (ads loading late move it a few hundred pixels; near the page's end it can't reach the top).
+    return el && { top: el.getBoundingClientRect().top, onScreen: el.getBoundingClientRect().top < innerHeight - 100, text: el.innerText }
+  })
+  // The part is there, the page opened with it on screen, and it has his moves.
+  const ok = response?.status() === 200 && !!part && part.top >= -5 && part.onScreen && /^Transactions/.test(part.text) && move.test(part.text)
+  check(ok, `Basketball-Reference transactions: ${name}`, `${response?.status()} ${part ? `top ${Math.round(part.top)}, ${part.text.slice(0, 80)}` : 'no Transactions part'}`)
 }
 
 await browser.close()
