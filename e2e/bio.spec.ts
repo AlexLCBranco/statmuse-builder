@@ -253,6 +253,36 @@ test.describe('at 1280x800', () => {
   })
 })
 
+// ---- SM-31: the TEAMS line in the details ----
+
+test.describe('SM-31 at 1280x800', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('the details list every team he played for and how he got there, between DRAFT and COLLEGE', { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill("De'Aaron Fox")
+    await playerBox(page).blur()
+    await more(page).click()
+    const stints = details(page).getByTestId('bio-stint')
+    await expect(stints).toHaveText([
+      'TeamsSacramento Kings, 2017-18 to 2024-25: drafted (round 1, pick 5).',
+      'San Antonio Spurs, 2024-25 to now: traded there in February 2025.',
+    ])
+    // Between DRAFT and COLLEGE.
+    const labels = await details(page).locator('[class*="label"]').allTextContents()
+    expect(labels.slice(labels.indexOf('Draft'), labels.indexOf('College') + 1)).toEqual(['Draft', 'Teams', '', 'College'])
+  })
+
+  test('a stint the sources cannot explain shows a dash, with a hover that says why', async ({ page }) => {
+    await playerBox(page).fill('LeBron James')
+    await playerBox(page).blur()
+    await more(page).click()
+    const heat = details(page).getByTestId('bio-stint').filter({ hasText: 'Miami Heat' })
+    await expect(heat).toHaveText('Miami Heat, 2010-11 to 2013-14: —')
+    await expect(heat).toHaveAttribute('title', 'The sources do not say how he got to this team.')
+    await expect(details(page).getByTestId('bio-stint').first()).toHaveText('TeamsCleveland Cavaliers, 2003-04 to 2009-10: drafted (round 1, pick 1).')
+  })
+})
+
 test('the synced record matches ESPN for Victor Wembanyama (live site only)', { tag: '@live' }, async ({ page, request }) => {
   test.skip(!process.env.BASE_URL, 'asks ESPN, the real source; runs with e2e:prod')
   const response = await request.get('https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/5104157?lang=en&region=us')

@@ -1,0 +1,116 @@
+{
+ "NBA_Player_Movement": {
+  "rows": [
+   {
+    "Transaction_Type": "Signing",
+    "TRANSACTION_DATE": "2025-08-04T00:00:00",
+    "TRANSACTION_DESCRIPTION": "San Antonio Spurs re-signed guard De'Aaron Fox to a Veteran Extension.",
+    "TEAM_ID": 1610612759,
+    "TEAM_SLUG": "spurs",
+    "PLAYER_ID": 1628368,
+    "PLAYER_SLUG": "deaaron-fox",
+    "Additional_Sort": 0,
+    "GroupSort": "Signing 1136194"
+   },
+   {
+    "Transaction_Type": "Trade",
+    "TRANSACTION_DATE": "2025-02-03T00:00:00",
+    "TRANSACTION_DESCRIPTION": "San Antonio Spurs received guard De'Aaron Fox from Sacramento Kings.",
+    "TEAM_ID": 1610612759,
+    "TEAM_SLUG": "spurs",
+    "PLAYER_ID": 1628368,
+    "PLAYER_SLUG": "deaaron-fox",
+    "Additional_Sort": 1610612758,
+    "GroupSort": "Trade 2024023"
+   },
+   {
+    "Transaction_Type": "Signing",
+    "TRANSACTION_DATE": "2020-11-24T00:00:00",
+    "TRANSACTION_DESCRIPTION": "Sacramento Kings re-signed guard De'Aaron Fox to a Rookie Scale Extension.",
+    "TEAM_ID": 1610612758,
+    "TEAM_SLUG": "kings",
+    "PLAYER_ID": 1628368,
+    "PLAYER_SLUG": "deaaron-fox",
+    "Additional_Sort": 0,
+    "GroupSort": "Signing 1033362"
+   },
+   {
+    "Transaction_Type": "Signing",
+    "TRANSACTION_DATE": "2017-07-07T00:00:00",
+    "TRANSACTION_DESCRIPTION": "Sacramento Kings re-signed guard De'Aaron Fox to a Rookie Scale Contract.",
+    "TEAM_ID": 1610612758,
+    "TEAM_SLUG": "kings",
+    "PLAYER_ID": 1628368,
+    "PLAYER_SLUG": "deaaron-fox",
+    "Additional_Sort": 0,
+    "GroupSort": "Signing 989475"
+   },
+   {
+    "Transaction_Type": "Trade",
+    "TRANSACTION_DATE": "2026-07-06T00:00:00",
+    "TRANSACTION_DESCRIPTION": "Miami Heat received forward Bobby Portis Jr. from Milwaukee Bucks.",
+    "TEAM_ID": 1610612748,
+    "TEAM_SLUG": "heat",
+    "PLAYER_ID": 1626171,
+    "PLAYER_SLUG": "bobby-portis-jr",
+    "Additional_Sort": 1610612749,
+    "GroupSort": "Trade 2026001"
+   },
+   {
+    "Transaction_Type": "AwardOnWaivers",
+    "TRANSACTION_DATE": "2026-10-19T00:00:00",
+    "TRANSACTION_DESCRIPTION": "Phoenix Suns claimed forward Drew Timme off waivers.",
+    "TEAM_ID": 1610612756,
+    "TEAM_SLUG": "suns",
+    "PLAYER_ID": 1631166,
+    "PLAYER_SLUG": "drew-timme",
+    "Additional_Sort": 0,
+    "GroupSort": "AwardedOnWaivers 1155740"
+   },
+   {
+    "Transaction_Type": "Waive",
+    "TRANSACTION_DATE": "2026-12-08T00:00:00",
+    "TRANSACTION_DESCRIPTION": "Washington Wizards waived guard Reece Beekman.",
+    "TEAM_ID": 1610612764,
+    "TEAM_SLUG": "wizards",
+    "PLAYER_ID": 1641736,
+    "PLAYER_SLUG": "reece-beekman",
+    "Additional_Sort": 0,
+    "GroupSort": "Waive 1159581"
+   },
+   {
+    "Transaction_Type": "ContractConverted",
+    "TRANSACTION_DATE": "2026-10-19T00:00:00",
+    "TRANSACTION_DESCRIPTION": "Phoenix Suns converted the contract of center Duop Reath to a Two-Way Contract.",
+    "TEAM_ID": 1610612756,
+    "TEAM_SLUG": "suns",
+    "PLAYER_ID": 1641871,
+    "PLAYER_SLUG": "duop-reath",
+    "Additional_Sort": 0,
+    "GroupSort": "ContractConverted 1155732"
+   },
+   {
+    "Transaction_Type": "Trade",
+    "TRANSACTION_DATE": "2026-12-16T00:00:00",
+    "TRANSACTION_DESCRIPTION": "LA Clippers received draft consideration from Denver Nuggets.",
+    "TEAM_ID": 1610612746,
+    "TEAM_SLUG": "clippers",
+    "PLAYER_ID": 0,
+    "PLAYER_SLUG": "",
+    "Additional_Sort": 1610612743,
+    "GroupSort": "Trade 2026021"
+   },
+   {
+    "Transaction_Type": "Signing",
+    "TRANSACTION_DATE": "2023-07-07T00:00:00",
+    "TRANSACTION_DESCRIPTION": "Houston Rockets signed guard Fred VanVleet to a Contract.",
+    "TEAM_ID": 1610612745,
+    "TEAM_SLUG": "rockets",
+    "PLAYER_ID": 1627832,
+    "PLAYER_SLUG": "fred-vanvleet",
+    "Additional_Sort": 0,
+    "GroupSort": "Signing 1104416"
+   }
+  ]
+ }
+}

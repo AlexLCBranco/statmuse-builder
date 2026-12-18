@@ -7,19 +7,6 @@ Dropped, never built, IDs not to be reused: SM-22 (2026-12-14, owner parked goin
 
 ## Ready
 
-### SM-31 — Player card: a "Teams" line, every team he played for and how he got there
-**In short:** The player card gets a TEAMS line: each NBA team he has played for, in order, with the years and how he arrived (drafted, traded, signed, claimed off waivers).
-**Batch:** D
-
-From the owner, 2026-12-18 (screenshot of De'Aaron Fox's card: AGE, NBA, DRAFT, COLLEGE, FROM, PAY): "gimme a line here with the teams that he played for with how he got there".
-
-Check first, before any screen work: today's card data comes from ESPN (`scripts/sync-bios.mjs`, `src/domain/bio.ts`), and nobody has proven that ESPN, or any free source, gives how a player joined each team. Candidates, both unproven: the Transactions list on his Basketball-Reference page, and NBA.com's player movement feed. Pick the one a sync script can read reliably and within that site's rules for automated reading; write what was tried in the report. If none works, build nothing, leave this item with a `Blocked:` line saying what is missing, and go on.
-
-What to build once a source is proven: a sync step saves, per player, his stints oldest first (team, first and last season, how he arrived, date when known). The card shows a TEAMS line between DRAFT and COLLEGE, one stint per row in short sentences: "Sacramento Kings, 2017-18 to 2024-25: drafted (round 1, pick 5)." "San Antonio Spurs, 2024-25 to now: traded there in February 2025." A second spell with the same team is its own row. A stint whose "how" the source lacks shows the team and years with a dash for the how. Never guessed.
-
-Tests (automatic, on saved sample data): a one-team player, a traded player, a signed free agent, a player with two spells at one team, a stint with no "how" (dash); the line is left out for a player with no data; the sync step's parser on a saved copy of the source's page.
-**Estimate:** build ~40–60 min · suite ~5 min
-
 ### SM-32 — Player card: a link to the full details of every trade and signing
 **In short:** Under the TEAMS line, one link opens the page that lists each of his trades and signings in full (who went where, for whom).
 **Batch:** D

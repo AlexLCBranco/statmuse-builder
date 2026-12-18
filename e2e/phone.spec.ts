@@ -359,6 +359,23 @@ test('build report: a screenshot of each main page (390px)', async ({ page }) =>
   }
 })
 
+// ---- SM-31: the TEAMS line in the details on a phone ----
+
+test('SM-31: the TEAMS rows fit inside the screen', async ({ page }, testInfo) => {
+  await playerBox(page).fill('Kyle Anderson')
+  await playerBox(page).blur()
+  await page.getByRole('button', { name: 'More about where Kyle Anderson comes from' }).tap()
+  const stints = page.getByTestId('bio-details').getByTestId('bio-stint')
+  await expect(stints.first()).toContainText('San Antonio Spurs, 2014-15 to 2017-18: drafted (round 1, pick 30).')
+  expect(await stints.count()).toBeGreaterThan(3)
+  for (const row of await stints.all()) {
+    const box = (await row.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+  }
+  await expectFits(page, testInfo, 'background-teams')
+})
+
 // ---- SM-4: the draft, college and hometown line on a phone ----
 
 test('the background line fits and works by tap', async ({ page }, testInfo) => {

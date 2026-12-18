@@ -3,6 +3,7 @@ import { logoUrl } from './face'
 import { normalizeName } from './playerSearch'
 import type { QueryState } from './query'
 import { TEAM_TRICODES } from './rotations'
+import { stintText, type Stint } from './teams'
 
 /**
  * A player's background (SM-4): where he was picked in the draft, his US
@@ -48,6 +49,8 @@ export interface Bio {
   experience?: number
   /** The season of his first NBA game (2024 is 2023-24), when ESPN has it (SM-26). */
   debut?: number
+  /** SM-31: every NBA team he played for, oldest first, from `data/stints.ts`. Missing: no NBA games yet. */
+  stints?: readonly Stint[]
 }
 
 /** One player's pay this season, from `data/salaries.ts` (SM-24). */
@@ -65,6 +68,16 @@ export function withSalaries(
 ): Readonly<Record<string, Bio>> {
   return Object.fromEntries(
     Object.entries(bios).map(([name, bio]) => [name, salaries[name] ? { ...bio, salary: salaries[name] } : bio]),
+  )
+}
+
+/** Each player's record with his NBA teams added (SM-31), for the players who have some. */
+export function withStints(
+  bios: Readonly<Record<string, Bio>>,
+  stints: Readonly<Record<string, readonly Stint[]>>,
+): Readonly<Record<string, Bio>> {
+  return Object.fromEntries(
+    Object.entries(bios).map(([name, bio]) => [name, stints[name]?.length ? { ...bio, stints: stints[name] } : bio]),
   )
 }
 
@@ -294,6 +307,10 @@ export interface BioDetail {
   text: string
   href?: string
   linkText?: string
+  /** Its hover, when the row needs a word more. */
+  title?: string
+  /** What the row is, when the page needs to find it: 'stint' is one team on the TEAMS line (SM-31). */
+  kind?: 'stint'
 }
 
 const perGame = (season: BioSeason): string => {
@@ -329,6 +346,17 @@ export function bioDetails(bio: Bio, season?: number, today?: string): BioDetail
   } else {
     details.push({ label: 'Draft', text: 'No team picked him in the draft. He signed with a team afterwards.' })
   }
+
+  // SM-31: his NBA teams, one row each, oldest first; the label only on the first.
+  if (season !== undefined)
+    bio.stints?.forEach((stint, i) =>
+      details.push({
+        label: i === 0 ? 'Teams' : '',
+        kind: 'stint',
+        text: stintText(stint, season, bio.team),
+        ...(!stint.how && { title: 'The sources do not say how he got to this team.' }),
+      }),
+    )
 
   const colleges = bio.colleges ?? []
   if (colleges.length === 0) details.push({ label: 'College', text: 'He did not play for a US college.' })

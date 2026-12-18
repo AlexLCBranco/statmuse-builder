@@ -167,7 +167,7 @@ export function BioLine({ name, onPickTeam }: Props) {
             <div className={styles.details} role="group" aria-label={`About ${name}`} data-testid="bio-details">
               <div className={styles.name}>{name}</div>
               {bioDetails(bio, season, today()).map((detail, i) => (
-                <div key={i} className={styles.detail}>
+                <div key={i} className={styles.detail} title={detail.title} data-testid={detail.kind && `bio-${detail.kind}`}>
                   <span className={styles.label}>{detail.label}</span>
                   <span>
                     {detail.text}{' '}
