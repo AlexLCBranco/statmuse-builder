@@ -10,6 +10,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - SM-35 — The first box is ready to type in as soon as the site opens (v0.50.0)
   On a computer the cursor is already in the Player box (or the Team box in Team leaders), so you can type right away; on a phone nothing changes.
 
+### Internal
+- Waiting for the live site after a push now checks every 30 seconds, not every 5, to save Vercel requests
+
 ## 2026-12-18
 - SM-34 — Recent: a "View more" button and a page with every past search (v0.49.0)
   Under Recent, "View more" opens a History page with your last 300 searches (and your pinned ones), newest first, by day, with a box to find one and the same star, ✕ and Edit buttons.
