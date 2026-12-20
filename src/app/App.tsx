@@ -15,6 +15,7 @@ import { QuestionCard } from '../features/question/QuestionCard'
 import { RecentList } from '../features/recent/RecentList'
 import { useSaved } from '../features/recent/useSaved'
 import { SiteVersion } from '../features/version/SiteVersion'
+import { focusQuietly, MOUSE_QUERY } from '../lib/quietFocus'
 import { PHONE_QUERY, useMediaQuery } from '../lib/useMediaQuery'
 import { useTyping } from '../lib/useTyping'
 import styles from './App.module.css'
@@ -47,10 +48,18 @@ export function App() {
 
   const update = (changes: Partial<QueryState>) => go({ ...query, ...changes })
   // The first box: the player, or the team in leaders mode.
-  const focusFirst = (of: QueryState = query) => document.getElementById(isLeaders(of) ? 'team' : 'player')?.focus()
+  const firstBox = (of: QueryState = query) => document.getElementById(isLeaders(of) ? 'team' : 'player')
+  const focusFirst = () => firstBox()?.focus()
   // "Clicks" the Ask link, so every keyboard path opens the tab and saves to
   // Recent exactly like a click.
   const ask = () => askRef.current?.click()
+
+  // SM-35: on a computer the page opens with the cursor in the first box, so
+  // typing works right away. Once, on load; its list waits for a click or a key.
+  const focusOnLoad = useRef(() => {
+    if (!phone && window.matchMedia(MOUSE_QUERY).matches) focusQuietly(firstBox())
+  })
+  useEffect(() => focusOnLoad.current(), [])
 
   // Ctrl+Enter (Cmd+Enter on Mac) anywhere on the page presses Ask.
   useEffect(() => {
@@ -95,7 +104,7 @@ export function App() {
       query={query}
       askRef={askRef}
       onAsk={() => add({ question, query })}
-      onMissingSubject={() => focusFirst()}
+      onMissingSubject={focusFirst}
       onClear={clear}
       onSwap={(kind) => go(applySwap(query, kind))}
       onPickTeam={(team) => jump({ ...setMode(query, 'leaders'), team })}

@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 
 import { TEAMS, type Option } from '../../domain/options'
 import { exactTeam, findTeams, isExactOption, optionMatches } from '../../domain/teamSearch'
+import { isQuiet } from '../../lib/quietFocus'
 import styles from './Filters.module.css'
 import { SuggestionList } from './SuggestionList'
 import { flatten, recentGroups, type Recents, type SuggestionGroup } from './suggestions'
@@ -180,9 +181,15 @@ export function TeamCombobox({
         }}
         onFocus={(event) => {
           setText(shown)
-          openList()
+          if (!isQuiet(event.target)) openList()
           // Select it all, so typing replaces the current team.
           event.target.select()
+        }}
+        // Already in the box with the list closed (the page just opened): a click opens it.
+        onClick={() => {
+          if (open) return
+          setText(text ?? shown)
+          openList()
         }}
         onBlur={commit}
         onKeyDown={handleKeyDown}

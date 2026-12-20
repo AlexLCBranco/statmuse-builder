@@ -4,6 +4,7 @@ import { PLAYERS } from '../../domain/data/players'
 import { findPlayers, highlightRange } from '../../domain/playerSearch'
 import { findSubjects, type SubjectHit } from '../../domain/subjectSearch'
 import { exactTeam } from '../../domain/teamSearch'
+import { isQuiet } from '../../lib/quietFocus'
 import styles from './Filters.module.css'
 import { SuggestionList } from './SuggestionList'
 import { flatten, recentGroups, type Recents, type SuggestionGroup } from './suggestions'
@@ -135,6 +136,9 @@ export function PlayerCombobox({
     if (event.ctrlKey || event.metaKey) return
     if (event.key === 'Backspace' && value === '' && onBackspaceEmpty) {
       onBackspaceEmpty()
+    } else if (event.key === 'ArrowDown' && !open) {
+      event.preventDefault()
+      show()
     } else if (event.key === 'ArrowDown' && showList) {
       event.preventDefault()
       setActive((i) => (i + 1) % items.length)
@@ -181,7 +185,13 @@ export function PlayerCombobox({
             onChange(event.target.value)
             show()
           }}
-          onFocus={show}
+          onFocus={(event) => {
+            if (!isQuiet(event.target)) show()
+          }}
+          // Already in the box with the list closed (the page just opened): a click opens it.
+          onClick={() => {
+            if (!open) show()
+          }}
           onBlur={() => {
             // Several names: a name typed and left in the box is kept.
             if (onPick && value.trim()) pick(value.trim())

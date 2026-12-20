@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-18, v0.49.0_
+_Last updated: 2026-12-20, v0.50.0_
 
 ## What it is
 
@@ -126,6 +126,14 @@ Layers: `app -> features -> lib -> domain -> styles`
   ported from.
 
 ## What works now (v0.38.0)
+
+- **Cursor in the first box on load, Batch A** (v0.50.0, SM-35): `App`
+  focuses Player (or Team) once, on a computer only: not the 640px phone
+  layout, and the main pointer is a mouse (`MOUSE_QUERY`), so a phone held
+  sideways or a tablet gets no keyboard. `lib/quietFocus.ts` keeps the list
+  shut until the first press or key; both comboboxes ask `isQuiet`. A click
+  or the down arrow in a focused box with a shut list opens it. Tests:
+  `e2e/focus.spec.ts`, one phone test.
 
 - **History page, Batch E** (v0.49.0, SM-34): "View more" under Recent
   opens `#history` (`app/useHistoryPage.ts`; a reload stays there,

@@ -7,16 +7,6 @@ Dropped, never built, IDs not to be reused: SM-22 (2026-12-14, owner parked goin
 
 ## Ready
 
-### SM-35 — The first box is ready to type in as soon as the site opens
-**In short:** On opening the site the cursor is already in the Player box, so typing works without a click.
-**Batch:** A
-Owner, 2026-12-20: "AS SOON AS I ENTER STATMUSE BUILDER THE PLAYER NAME BOX HAS TO BE ALREADY SELECTED SO THAT TYPING ALREADY WORKS". Checked in the code: `focusFirst` (`src/app/App.tsx`) runs after Clear all and on a missing subject, never on load.
-- On load, focus the first box: Player, or Team when the site opens in Team leaders (the saved default or a shared link). Use `focusFirst`.
-- Desktop only. On a phone it stays as today: focusing would throw the keyboard up over the page.
-- The list of recent searches does NOT drop open by itself on load; it opens on the first click or key, as today. If focusing always opens it, open it only once he types or clicks.
-- Also when the tab is opened from a link with a question already filled in: the cursor still goes to the first box, nothing is cleared, and Ctrl+Enter keeps working.
-- Tests: e2e desktop: load, type "luka" with no click, the Player box has it; load in Team leaders, the Team box has focus; phone project: nothing is focused on load.
-
 ### SM-36 — Without (and With) in Team leaders
 **In short:** Team leaders can be asked "without" a player, like "Grizzlies points leaders last 5 games without Ty Jerome".
 **Batch:** A

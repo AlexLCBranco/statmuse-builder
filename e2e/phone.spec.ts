@@ -937,3 +937,20 @@ test('SM-30: the With swap on a phone, behind one ⇄ Swap button; with Vs too, 
   await page.getByTestId('swap-vs').tap()
   await expect(page.getByTestId('question')).toHaveText('Giannis Antetokounmpo stats vs Shai Gilgeous-Alexander with Jalen Williams')
 })
+
+// ---- SM-35: no cursor in the box on load (a phone would throw its keyboard up) ----
+
+test('SM-35: on a phone nothing has the cursor when the site opens', async ({ page }) => {
+  for (const address of ['/', '/?mode=leaders', '/?player=Jayson+Tatum']) {
+    await page.goto(address)
+    await expect(question(page)).toBeVisible()
+    await page.waitForTimeout(200)
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY')
+  }
+  // Held sideways it is wider than the phone layout, and still a phone.
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/')
+  await expect(question(page)).toBeVisible()
+  await page.waitForTimeout(200)
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY')
+})
