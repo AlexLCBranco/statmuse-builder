@@ -305,9 +305,9 @@ test('SM-20: with box: a teammate who played, next to Without', async ({ page })
   await withBox.press('Enter')
   await expect(question(page)).toHaveText('Nuggets stats with Nikola Jokic this season')
 
-  // Team leaders has no With box, and its question leaves it out.
+  // Team leaders has the With box too (SM-36).
   await place(page, 'Team leaders').click()
-  await expect(page.getByRole('combobox', { name: 'With', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('combobox', { name: 'With', exact: true })).toBeVisible()
 })
 
 test('SM-20: Vs player sits next to Opponent; With and Without share the next row (1280px)', async ({ page }) => {
@@ -435,7 +435,7 @@ test('a team in the Player box: team stats with every filter', async ({ page }) 
   await place(page, 'Team leaders').click()
   await teamBox(page).fill('Timberwolves')
   await teamBox(page).press('Enter')
-  await expect(question(page)).toHaveText('Timberwolves points leaders this season')
+  await expect(question(page)).toHaveText('Timberwolves points leaders without Anthony Edwards this season')
 })
 
 test('team leaders mode: builds a leaders question and sends it', async ({ page }) => {
@@ -460,7 +460,6 @@ test('team leaders mode: builds a leaders question and sends it', async ({ page 
   await expect(group(page, 'How')).toHaveCount(0)
   await expect(playerBox(page)).toHaveCount(0)
   await expect(page.getByRole('combobox', { name: 'Vs player' })).toHaveCount(0)
-  await expect(page.getByRole('combobox', { name: 'Without' })).toHaveCount(0)
 
   // The team box lists the league first, then the 30 teams.
   const team = teamBox(page)
@@ -510,6 +509,62 @@ test('team leaders mode: builds a leaders question and sends it', async ({ page 
   await recent(page).getByRole('button', { name: 'Edit' }).click()
   await expect(place(page, 'Team leaders')).toHaveAttribute('aria-current', 'page')
   await expect(question(page)).toHaveText(leadersQuestion)
+})
+
+test('SM-36: Team leaders takes Without and With: the question, the link, the resets; not for the league', { tag: '@live' }, async ({ page, browser }) => {
+  await place(page, 'Team leaders').click()
+  await teamBox(page).fill('griz')
+  await teamBox(page).press('Enter')
+  await chip(page, 'Stat', 'Points').click()
+  await chip(page, 'Period', 'Last 5').click()
+  const without = page.getByRole('combobox', { name: 'Without' })
+  await without.fill('Ty Jerome')
+  await without.press('Enter')
+  await expect(picked(page, 'Without')).toHaveText(['Ty Jerome'])
+  await expect(question(page)).toHaveText('Grizzlies points leaders without Ty Jerome last 5 games')
+  const url = (await askLink(page).getAttribute('href'))!
+  expect(url).toBe(`${ASK}grizzlies-points-leaders-without-ty-jerome-last-5-games`)
+
+  // The help has a leaders example.
+  await page.getByRole('button', { name: 'What Without does' }).click()
+  await expect(page.getByRole('tooltip')).toContainText('Example: Grizzlies points leaders without Ty Jerome')
+  await page.keyboard.press('Escape')
+
+  // With joins in, before Without; a reload (the share link) keeps both.
+  const withBox = page.getByRole('combobox', { name: 'With', exact: true })
+  await withBox.fill('Cam Spencer')
+  await withBox.press('Enter')
+  const both = 'Grizzlies points leaders with Cam Spencer without Ty Jerome last 5 games'
+  await expect(question(page)).toHaveText(both)
+  await page.reload()
+  await expect(question(page)).toHaveText(both)
+
+  // No swap here: there is no player in front to swap with.
+  await expect(page.getByTestId('swap-with')).toHaveCount(0)
+
+  // The league has no teammates: both boxes go, and come back with a team.
+  await teamBox(page).fill('nba')
+  await teamBox(page).press('Enter')
+  await expect(without).toHaveCount(0)
+  await expect(withBox).toHaveCount(0)
+  await expect(question(page)).toHaveText('NBA points leaders')
+  await teamBox(page).fill('griz')
+  await teamBox(page).press('Enter')
+  await expect(question(page)).toHaveText(both)
+
+  // The row's ✕ empties one; Clear all empties the rest.
+  await resetButton(page, 'With').click()
+  await expect(question(page)).toHaveText('Grizzlies points leaders without Ty Jerome last 5 games')
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(picked(page, 'Without')).toHaveCount(0)
+  await expect(question(page)).toHaveText('Pick a team points leaders')
+
+  // The real StatMuse applies it, so only after a deploy (npm run e2e:prod).
+  if (!process.env.BASE_URL) return
+  const live = await browser.newPage()
+  await live.goto(url)
+  await expect(live.locator('main')).toContainText(/for the Grizzlies in the last 5 team games without Ty Jerome/, { timeout: 30_000 })
+  await live.close()
 })
 
 test('league leaders: "NBA ... leaders", without "last N games"', async ({ page }) => {

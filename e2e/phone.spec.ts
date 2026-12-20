@@ -938,6 +938,18 @@ test('SM-30: the With swap on a phone, behind one ⇄ Swap button; with Vs too, 
   await expect(page.getByTestId('question')).toHaveText('Giannis Antetokounmpo stats vs Shai Gilgeous-Alexander with Jalen Williams')
 })
 
+// ---- SM-36: With and Without in Team leaders ----
+
+test('SM-36: Without in Team leaders by tap; it fits the screen', async ({ page }, testInfo) => {
+  await page.goto('/?mode=leaders&team=Grizzlies&stat=points&period=last+5+games')
+  const without = page.getByRole('combobox', { name: 'Without' })
+  await without.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await without.fill('ty jer')
+  await page.getByRole('listbox', { name: 'Teammates' }).getByRole('option', { name: 'Ty Jerome' }).tap()
+  await expect(question(page)).toHaveText('Grizzlies points leaders without Ty Jerome last 5 games')
+  await expectFits(page, testInfo, 'sm36-leaders-without')
+})
+
 // ---- SM-35: no cursor in the box on load (a phone would throw its keyboard up) ----
 
 test('SM-35: on a phone nothing has the cursor when the site opens', async ({ page }) => {

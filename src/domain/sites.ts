@@ -1,4 +1,4 @@
-import { isGameLog, isLeague, isLeaders } from './availability'
+import { isGameLog, isLeague, isLeaders, offersFilter } from './availability'
 import type { Bio } from './bio'
 import { TEAMS } from './options'
 import { effectivePeriod, effectiveStat, joinNames, playerBoxTeam, subject, type QueryState } from './query'
@@ -101,8 +101,8 @@ function nbaLeftOut(query: QueryState): string[] {
   const out: string[] = []
   if (query.quarter) out.push(query.quarter.replace(/^in /, ''))
   if (!isLeaders(query) && query.vsPlayer.trim()) out.push(`games against ${query.vsPlayer.trim()}`)
-  if (!isLeaders(query) && joinNames(query.withPlayer)) out.push(`games with ${joinNames(query.withPlayer)}`)
-  if (!isLeaders(query) && joinNames(query.without)) out.push(`games without ${joinNames(query.without)}`)
+  if (offersFilter(query, 'withPlayer') && joinNames(query.withPlayer)) out.push(`games with ${joinNames(query.withPlayer)}`)
+  if (offersFilter(query, 'without') && joinNames(query.without)) out.push(`games without ${joinNames(query.without)}`)
   if (query.rest) out.push('back-to-backs')
   if (effectivePeriod(query) === 'career') out.push('a whole career')
   return out

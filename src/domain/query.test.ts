@@ -198,10 +198,38 @@ describe('buildQuestion (leaders mode)', () => {
     ).toBe('Lakers rebounds leaders at home vs Warriors last season')
   })
 
-  it('leaves Vs player and Without out, but keeps them in the state', () => {
+  it('leaves Vs player out, but keeps it in the state', () => {
     const query = leaders({ vsPlayer: 'LeBron James', without: ['Jaylen Brown'], result: 'in wins' })
-    expect(buildQuestion(query)).toBe('Celtics points leaders in wins')
+    expect(buildQuestion(query)).toBe('Celtics points leaders without Jaylen Brown in wins')
     expect(buildQuestion(setMode(query, 'player'))).toBe('points vs LeBron James without Jaylen Brown in wins')
+  })
+
+  // Checked on StatMuse 2026-12-20: each was applied (see PROJECT.md).
+  it('SM-36: "without" with one and with three names, where player mode puts it', () => {
+    expect(buildQuestion(leaders({ team: 'Grizzlies', without: ['Ty Jerome'], period: 'last 5 games' }))).toBe(
+      'Grizzlies points leaders without Ty Jerome last 5 games',
+    )
+    expect(buildQuestion(leaders({ team: 'Lakers', without: ['Luka Doncic', 'LeBron James', 'Austin Reaves'], period: 'last season' }))).toBe(
+      'Lakers points leaders without Luka Doncic, LeBron James and Austin Reaves last season',
+    )
+    expect(buildQuestion(leaders({ team: 'Grizzlies', quarter: 'in the 4th quarter', without: ['Ty Jerome'], lastN: '5' }))).toBe(
+      'Grizzlies points leaders in the 4th quarter without Ty Jerome last 5 games',
+    )
+  })
+
+  it('SM-36: "with", alone and together with "without"', () => {
+    expect(buildQuestion(leaders({ team: 'Grizzlies', withPlayer: ['Ja Morant'], period: 'last 10 games' }))).toBe(
+      'Grizzlies points leaders with Ja Morant last 10 games',
+    )
+    expect(buildQuestion(leaders({ team: 'Lakers', withPlayer: ['LeBron James'], without: ['Luka Doncic'], period: 'last season' }))).toBe(
+      'Lakers points leaders with LeBron James without Luka Doncic last season',
+    )
+  })
+
+  it('SM-36: the league has neither; they come back with a team', () => {
+    const nba = leaders({ team: 'NBA', withPlayer: ['Ja Morant'], without: ['Ty Jerome'] })
+    expect(buildQuestion(nba)).toBe('NBA points leaders')
+    expect(buildQuestion({ ...nba, team: 'Grizzlies' })).toBe('Grizzlies points leaders with Ja Morant without Ty Jerome')
   })
 
   it('never asks for "stats leaders" or "turnovers leaders"', () => {

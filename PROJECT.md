@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-20, v0.50.0_
+_Last updated: 2026-12-20, v0.51.0_
 
 ## What it is
 
@@ -134,6 +134,13 @@ Layers: `app -> features -> lib -> domain -> styles`
   shut until the first press or key; both comboboxes ask `isQuiet`. A click
   or the down arrow in a focused box with a shut list opens it. Tests:
   `e2e/focus.spec.ts`, one phone test.
+
+- **With and Without in Team leaders, Batch A** (v0.51.0, SM-36): both boxes
+  show for a team, not for League (NBA) (`HIDDEN_IN_LEAGUE` in
+  `domain/availability.ts`), with a leaders example in their "?"
+  (`LEADERS_HELP`). They go where Player mode puts them, before the result
+  and period. As in Player mode, the share link carries them and the saved
+  defaults do not (boxes always start empty). The With swap stays Player only.
 
 - **History page, Batch E** (v0.49.0, SM-34): "View more" under Recent
   opens `#history` (`app/useHistoryPage.ts`; a reload stays there,
@@ -396,8 +403,8 @@ Layers: `app -> features -> lib -> domain -> styles`
     those two. On a phone the four How choices sit in two rows of two
   - Team leaders: "Celtics points leaders in the 4th quarter in wins last 10
     games" (a ranked list). The first row is a team box, with "League (NBA)"
-    first for league-wide leaders. No "All stats", Turnovers, Vs player or
-    Without; League also has no "last N games"
+    first for league-wide leaders. No "All stats", Turnovers or Vs
+    player; League also has no "last N games", With or Without
   Switching mode keeps every filter (a hidden one is only left out of the
   question) and each mode remembers its own player/team
 - Starts empty: no player, "All stats", every filter on "Any" (the "factory
@@ -497,6 +504,30 @@ Layers: `app -> features -> lib -> domain -> styles`
 
 Rule: a chip or filter is only offered in a mode where a real StatMuse page
 answered that phrasing correctly. The rules live in `domain/availability.ts`.
+
+### Checked 2026-12-20 (With and Without in Team leaders, SM-36)
+
+Opened in a browser; each was compared with the same question without the
+name, or names the players in its answer sentence.
+
+| Question | Result |
+|---|---|
+| Grizzlies points leaders last 5 games without Ty Jerome | answered: "in the last 5 team games without Ty Jerome" (Coward 24.8) |
+| Grizzlies points leaders without Ty Jerome last 5 games | the same answer (the app's word order) |
+| Grizzlies points leaders with Ja Morant last 10 games | answered: the last 10 with Morant (Jackson Jr. 21.7; without "with": Coward 20.7) |
+| Lakers points leaders with Luka Doncic last season | applied: the same leader, the others' numbers change (Reaves 23.3 -> 22.0) |
+| Lakers points leaders with Austin Reaves last season | answered: "with Austin Reaves" (Doncic 33.5 -> 34.0) |
+| Celtics rebounds leaders with Jaylen Brown this season | answered for 2025-26, the last season they played together, and says so |
+| Lakers points leaders without Luka Doncic and LeBron James last season | answered: both named (Reaves 39.0) |
+| ... without Luka Doncic, LeBron James and Austin Reaves last season | answered: all three named (Hachimura 16.3) |
+| ... with Luka Doncic, LeBron James and Austin Reaves last season | answered (Doncic 33.3) |
+| ... with LeBron James without Luka Doncic last season | applied: James 22.2 (without "with": Reaves 28.6) |
+| Grizzlies points leaders in the 4th quarter without Ty Jerome last 5 games | answered: quarter, name and period all said |
+| Lakers points leaders at home vs Warriors without Luka Doncic in wins last season | answered, every filter said (James 20.0) |
+| ... without Luka Doncic on the second night of a back to back last season | answered: "exactly 0 days of rest" (Reaves 38.5) |
+
+A player who is the leader himself is often not named again in the sentence
+("with Luka Doncic": the leader is Doncic), so compare the numbers.
 
 ### Checked 2026-12-16 (three names in one box, SM-23)
 

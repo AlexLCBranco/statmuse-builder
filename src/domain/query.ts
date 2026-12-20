@@ -135,7 +135,7 @@ export function swapPlayers(query: QueryState): QueryState {
  */
 export function canSwapWith(query: QueryState): boolean {
   const withNames = query.withPlayer.map((n) => n.trim()).filter(Boolean)
-  return offersFilter(query, 'withPlayer') && query.player.trim() !== '' && playerBoxTeam(query) === null && withNames.length === 1
+  return !isLeaders(query) && offersFilter(query, 'withPlayer') && query.player.trim() !== '' && playerBoxTeam(query) === null && withNames.length === 1
 }
 
 /**

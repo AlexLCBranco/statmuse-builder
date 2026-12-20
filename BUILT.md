@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-20
+- SM-36 — Without (and With) in Team leaders (v0.51.0)
+  Pick a team in Team leaders and the With and Without boxes are there, so you can ask "Grizzlies points leaders without Ty Jerome last 5 games"; League (NBA) does not have them.
 - SM-35 — The first box is ready to type in as soon as the site opens (v0.50.0)
   On a computer the cursor is already in the Player box (or the Team box in Team leaders), so you can type right away; on a phone nothing changes.
 

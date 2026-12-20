@@ -36,6 +36,12 @@ const HELP = {
   without: 'Pick up to 3 teammates. You get only the games where none of them played. Example: without Luka Doncic and Kyrie Irving = games where both sat out.',
 } as const
 
+/** The same two in Team leaders (SM-36): the list is the team's, so is the example. */
+const LEADERS_HELP = {
+  withPlayer: 'Pick up to 3 players of the team. You get only the games where all of them played. Example: Lakers points leaders with Austin Reaves = who scored the most in the games he played.',
+  without: 'Pick up to 3 players of the team. You get only the games where none of them played. Example: Grizzlies points leaders without Ty Jerome = who scored the most in the games he missed.',
+} as const
+
 interface Props {
   query: QueryState
   /** Changes some fields. */
@@ -259,7 +265,7 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
               )}
             </NameBox>,
             'with-player',
-            HELP.withPlayer,
+            (leaders ? LEADERS_HELP : HELP).withPlayer,
           )}
           {filter(
             'without',
@@ -268,7 +274,7 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
               {(input) => <TypedName id="without" onSubmit={onSubmit} placeholder="Who sat out" listLabel="Teammates" input={input} />}
             </NameBox>,
             'without',
-            HELP.without,
+            (leaders ? LEADERS_HELP : HELP).without,
           )}
         </Row>
       )}

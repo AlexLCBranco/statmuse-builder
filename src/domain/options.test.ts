@@ -43,8 +43,8 @@ describe('what each mode offers', () => {
     expect(offersLastN(player)).toBe(true)
   })
 
-  it('leaders: no All stats, no Turnovers, no Vs player, With or Without', () => {
-    expect(offered(leaders)).toEqual(['stat', 'quarter', 'court', 'opponent', 'result', 'period'])
+  it('leaders: no All stats, no Turnovers, no Vs player; With and Without are there (SM-36)', () => {
+    expect(offered(leaders)).toEqual(['stat', 'quarter', 'court', 'opponent', 'withPlayer', 'without', 'result', 'period'])
     expect(labels(statOptions(leaders))).toEqual([
       'Points', 'Rebounds', 'Assists', 'FGA', 'FGM', '3PA', '3PM', 'Steals', 'Blocks', 'Minutes',
     ])
@@ -52,7 +52,8 @@ describe('what each mode offers', () => {
     expect(offersLastN(leaders)).toBe(true)
   })
 
-  it('league leaders: no "last N games"', () => {
+  it('league leaders: no "last N games", no With or Without (SM-36)', () => {
+    expect(offered(league)).toEqual(['stat', 'quarter', 'court', 'opponent', 'result', 'period'])
     expect(labels(periodOptions(league))).toEqual(['Any', 'This season', 'Last season', 'Playoffs', 'Career'])
     expect(offersLastN(league)).toBe(false)
   })

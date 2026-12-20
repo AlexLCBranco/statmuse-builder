@@ -35,11 +35,14 @@ const SEASONS: readonly string[] = ['this season', 'last season']
 
 export const isLeague = (query: Context): boolean => isLeaders(query) && query.team === LEAGUE
 
-/** Leaders questions have no single player to match up, play with or sit out. */
-const HIDDEN_IN_LEADERS: readonly FilterKey[] = ['vsPlayer', 'withPlayer', 'without']
+/** Leaders questions have no single player to match up. */
+const HIDDEN_IN_LEADERS: readonly FilterKey[] = ['vsPlayer']
+/** The league has no teammates: With and Without are for one team's leaders (SM-36). */
+const HIDDEN_IN_LEAGUE: readonly FilterKey[] = [...HIDDEN_IN_LEADERS, 'withPlayer', 'without']
 
 /** Player questions (averages and game by game alike) take every filter. */
 export function offersFilter(query: Context, key: FilterKey): boolean {
+  if (isLeague(query)) return !HIDDEN_IN_LEAGUE.includes(key)
   return isLeaders(query) ? !HIDDEN_IN_LEADERS.includes(key) : true
 }
 

@@ -171,6 +171,13 @@ describe('NBA.com potential assists (SM-8)', () => {
     )
   })
 
+  it('SM-36: in Team leaders it says With and Without are left out; the league has neither', () => {
+    const tip = (team: string) =>
+      siteLinks(q({ mode: 'leaders', team, withPlayer: ['Ja Morant'], without: ['Ty Jerome'] }), NOBODY, SEASON, TODAY).find((l) => l.site === 'nba')!.tip
+    expect(tip('Grizzlies')).toContain("NBA.com can't pick games with Ja Morant, games without Ty Jerome")
+    expect(tip('NBA')).not.toContain('Morant')
+  })
+
   it('a player not on a roster gets no NBA.com button', () => {
     expect(siteLinks(q({ player: 'Michael Jordan' }), NOBODY, SEASON).map((l) => l.site)).not.toContain('nba')
   })
