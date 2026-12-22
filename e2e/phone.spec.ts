@@ -714,12 +714,12 @@ test('SM-18: the header Recent button jumps to the Recent list', { tag: '@live' 
 
 // ---- SM-20: the With box on a phone ----
 
-test('SM-20: the With box sits full width between Vs player and Without, and a tap on a suggestion fills it', async ({ page }) => {
+test('SM-20, SM-37: the With box sits full width under Without, which is under Vs player, and a tap on a suggestion fills it', async ({ page }) => {
   await playerBox(page).fill('Jamal Murray')
   const box = (name: string) => page.getByRole('combobox', { name, exact: true })
   const [vs, withBox, without] = await Promise.all(['Vs player', 'With', 'Without'].map(async (name) => (await box(name).boundingBox())!))
-  expect(withBox.y).toBeGreaterThan(vs!.y)
-  expect(without!.y).toBeGreaterThan(withBox!.y)
+  expect(without!.y).toBeGreaterThan(vs!.y)
+  expect(withBox!.y).toBeGreaterThan(without!.y)
   expect(withBox!.width).toBeGreaterThan(280)
   // A phone scrolls a focused box up above its keyboard; Playwright only
   // brings it to the bottom edge, where the list would open off screen.
@@ -948,6 +948,12 @@ test('SM-36: Without in Team leaders by tap; it fits the screen', async ({ page 
   await page.getByRole('listbox', { name: 'Teammates' }).getByRole('option', { name: 'Ty Jerome' }).tap()
   await expect(question(page)).toHaveText('Grizzlies points leaders without Ty Jerome last 5 games')
   await expectFits(page, testInfo, 'sm36-leaders-without')
+})
+
+test('SM-37: in Team leaders too, Without is above With', async ({ page }) => {
+  await page.goto('/?mode=leaders&team=Grizzlies')
+  const top = async (name: string) => (await page.getByRole('combobox', { name, exact: true }).boundingBox())!.y
+  expect(await top('With')).toBeGreaterThan(await top('Without'))
 })
 
 // ---- SM-35: no cursor in the box on load (a phone would throw its keyboard up) ----

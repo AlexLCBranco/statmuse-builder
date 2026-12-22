@@ -310,7 +310,7 @@ test('SM-20: with box: a teammate who played, next to Without', async ({ page })
   await expect(page.getByRole('combobox', { name: 'With', exact: true })).toBeVisible()
 })
 
-test('SM-20: Vs player sits next to Opponent; With and Without share the next row (1280px)', async ({ page }) => {
+test('SM-20: Vs player sits next to Opponent; Without and With share the next row (1280px)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.evaluate(() => document.fonts.ready)
   const top = async (name: string) => Math.round((await page.getByRole('combobox', { name, exact: true }).boundingBox())!.y)
@@ -327,6 +327,28 @@ test('SM-20: Vs player sits next to Opponent; With and Without share the next ro
       return ctx.measureText(input.placeholder).width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) <= input.clientWidth
     })
     expect(fits, name).toBe(true)
+  }
+})
+
+test('SM-37: Without is left of With, in Player and in Team leaders; Tab goes Without then With', { tag: '@live' }, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const without = page.getByRole('combobox', { name: 'Without', exact: true })
+  const withBox = page.getByRole('combobox', { name: 'With', exact: true })
+  for (const address of ['/?player=Jamal+Murray', '/?mode=leaders&team=Grizzlies']) {
+    await page.goto(address)
+    await expect(without).toBeVisible()
+    const [left, right] = [(await without.boundingBox())!, (await withBox.boundingBox())!]
+    expect(left.x + left.width, address).toBeLessThan(right.x)
+    expect(Math.round(left.y), address).toBe(Math.round(right.y))
+
+    // Tab from Without: the next text box is With (its "?" comes first).
+    await without.focus()
+    const focused = () => page.evaluate(() => [document.activeElement?.tagName, document.activeElement?.id])
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Tab')
+      if ((await focused())[0] === 'INPUT') break
+    }
+    expect(await focused(), address).toEqual(['INPUT', 'with-player'])
   }
 })
 

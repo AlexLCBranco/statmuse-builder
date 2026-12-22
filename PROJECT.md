@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-20, v0.51.0_
+_Last updated: 2026-12-22, v0.52.0_
 
 ## What it is
 
@@ -134,6 +134,11 @@ Layers: `app -> features -> lib -> domain -> styles`
   shut until the first press or key; both comboboxes ask `isQuiet`. A click
   or the down arrow in a focused box with a shut list opens it. Tests:
   `e2e/focus.spec.ts`, one phone test.
+
+- **Without left, With right, Batch A** (v0.52.0, SM-37): the two boxes
+  swapped places in `Filters.tsx`, in both modes (on a phone Without is the
+  upper one), because Without is used more. The question still says "with X
+  without Y".
 
 - **With and Without in Team leaders, Batch A** (v0.51.0, SM-36): both boxes
   show for a team, not for League (NBA) (`HIDDEN_IN_LEAGUE` in
@@ -304,8 +309,8 @@ Layers: `app -> features -> lib -> domain -> styles`
 - **Filter rows line up** (v0.42.1, SM-27): the label column (`--label-col`)
   is 120 px, wide enough for "OPPONENT ?" (112 px) with room to spare; at
   104 px the "?" stuck out and touched the Opponent box. In the rows of text
-  boxes (Opponent / Vs player, With / Without, `Row boxes`) the second
-  label column is fixed too, so the Vs player and Without boxes line up.
+  boxes (Opponent / Vs player, Without / With, `Row boxes`) the second
+  label column is fixed too, so the Vs player and With boxes line up.
   Guarded by `e2e/rowLayout.ts` (1366, 1920 and phone)
 - **Shared layout** (v0.19.0, SM-6; backlogkit's `NAV_PATTERN.md`, same
   build as footykit's FK-65 in this app's colours and 44px targets): a
@@ -436,8 +441,8 @@ Layers: `app -> features -> lib -> domain -> styles`
   career) + custom "last N games" (1–82, wins over the chips)
 - Opponent box: a dropdown you can type into (nickname or city); only a real
   team is kept
-- Vs player box (next to Opponent), With and Without boxes (a teammate who
-  played / sat out; next to each other) (player mode, every view). "with X
+- Vs player box (next to Opponent), Without and With boxes (a teammate who
+  sat out / played; next to each other) (player mode, every view). "with X
   without Y" checked on StatMuse 2026-12-12 (SM-20)
 - **Clear**: "Clear all" empties the boxes, puts the filter rows back to the
   saved defaults (factory ones when none are saved), keeps the current mode

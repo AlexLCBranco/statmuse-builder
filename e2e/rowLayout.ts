@@ -67,7 +67,7 @@ export function expectRowsLinedUp(rows: FieldBox[][], columns: 'desktop' | 'phon
     for (const field of column) expect(Math.abs(field.boxX - first), `${field.label} box starts with the others`).toBeLessThanOrEqual(1)
   }
   const helped = fields.filter((f) => f.helpGap !== null)
-  expect(helped.map((f) => f.label)).toEqual(['Opponent', 'With', 'Without'])
+  expect(helped.map((f) => f.label)).toEqual(['Opponent', 'Without', 'With'])
   for (const field of helped) {
     expect(Math.abs(field.helpGap! - helped[0].helpGap!), `${field.label}'s "?" gap`).toBeLessThanOrEqual(1)
     if (columns === 'desktop') expect(field.helpToBox!, `${field.label}'s "?" stays off the box`).toBeGreaterThanOrEqual(8)

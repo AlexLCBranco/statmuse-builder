@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-22
+- SM-37 — Without on the left, With on the right (v0.52.0)
+  The Without box now comes first, in Player and in Team leaders (on a phone it is the upper one), and Tab goes from Without to With.
 
 ### Internal
 - Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74, v0.51.1)

@@ -236,8 +236,9 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
           'opponent',
           HELP.opponent,
         )}
-        {/* The two "vs" filters share a row; With and Without get the next
-            one, so three boxes never squeeze into one line (SM-20). */}
+        {/* The two "vs" filters share a row; Without and With get the next
+            one, so three boxes never squeeze into one line (SM-20). Without is
+            first: it is used more (SM-37). */}
         {offers('vsPlayer') &&
           filter(
             'vsPlayer',
@@ -257,6 +258,15 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
       {offers('withPlayer') && offers('without') && (
         <Row boxes>
           {filter(
+            'without',
+            'Without',
+            <NameBox label="Without" names={query.without} onChange={(without) => onChange({ without })}>
+              {(input) => <TypedName id="without" onSubmit={onSubmit} placeholder="Who sat out" listLabel="Teammates" input={input} />}
+            </NameBox>,
+            'without',
+            (leaders ? LEADERS_HELP : HELP).without,
+          )}
+          {filter(
             'withPlayer',
             'With',
             <NameBox label="With" names={query.withPlayer} onChange={(withPlayer) => onChange({ withPlayer })}>
@@ -266,15 +276,6 @@ export function Filters({ query, onChange, onReplace, onSubmit, saved }: Props) 
             </NameBox>,
             'with-player',
             (leaders ? LEADERS_HELP : HELP).withPlayer,
-          )}
-          {filter(
-            'without',
-            'Without',
-            <NameBox label="Without" names={query.without} onChange={(without) => onChange({ without })}>
-              {(input) => <TypedName id="without" onSubmit={onSubmit} placeholder="Who sat out" listLabel="Teammates" input={input} />}
-            </NameBox>,
-            'without',
-            (leaders ? LEADERS_HELP : HELP).without,
           )}
         </Row>
       )}

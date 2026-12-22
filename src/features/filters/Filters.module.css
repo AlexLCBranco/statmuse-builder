@@ -74,9 +74,9 @@
   grid-template-columns: auto minmax(0, 1fr) var(--hit);
 }
 
-/* Except in the rows of text boxes (Opponent / Vs player, With / Without):
+/* Except in the rows of text boxes (Opponent / Vs player, Without / With):
    there the second label column has the fixed width too, so the Vs player
-   and Without boxes start on the same line (SM-27). */
+   and With boxes start on the same line (SM-27). */
 .boxPair > .field + .field {
   grid-template-columns: var(--label-col) minmax(0, 1fr) var(--hit);
 }
