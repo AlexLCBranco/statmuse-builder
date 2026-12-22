@@ -4,6 +4,11 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-22
+
+### Internal
+- Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74, v0.51.1)
+
 ## 2026-12-20
 - SM-36 — Without (and With) in Team leaders (v0.51.0)
   Pick a team in Team leaders and the With and Without boxes are there, so you can ask "Grizzlies points leaders without Ty Jerome last 5 games"; League (NBA) does not have them.
