@@ -26,7 +26,7 @@ import { possessive, TEAM_TRICODES } from './rotations'
  * (scripts/check-sites.mjs, and e2e/sites.spec.ts in live runs).
  */
 
-export type Site = 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba' | 'hoopsjunkie' | 'salaryswish' | 'radarnba'
+export type Site = 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba' | 'hoopsjunkie' | 'salaryswish' | 'radarnba' | 'propsmadness'
 
 export interface SiteLink {
   site: Site
@@ -256,8 +256,9 @@ export function siteLinks(
           href: `${ESPN}/nba/player/splits/_/id/${espnId}`,
           tip: `ESPN: ${name}'s numbers at home, away, in wins, in losses, each month and against each team, all in one table.`,
         }
+  // Basketball-Reference before ESPN: in this order the whole row takes three
+  // lines at 1280 px, not four (SM-39; e2e/sites.spec.ts measures it).
   const links: SiteLink[] = [
-    espn,
     {
       site: 'bbref',
       name: 'Basketball-Reference',
@@ -265,6 +266,7 @@ export function siteLinks(
       href: `${BBREF}/search/search.fcgi?search=${encodeURIComponent(name).replace(/%20/g, '+')}`,
       tip: `Basketball-Reference: ${name}'s whole career on one page: every season, the playoffs, awards and the deeper numbers.`,
     },
+    espn,
   ]
   // Only roster players: the site's pages were checked for them one by one.
   if (player.name !== null) {

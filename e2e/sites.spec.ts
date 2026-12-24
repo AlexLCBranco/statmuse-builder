@@ -15,7 +15,7 @@ test.beforeEach(async ({ context, page }) => {
 
 const playerBox = (page: Page) => page.getByRole('combobox', { name: 'Player', exact: true })
 const sites = (page: Page) => page.getByRole('group', { name: 'Other sites', exact: true })
-const site = (page: Page, name: 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba' | 'salaryswish' | 'radarnba') => page.getByTestId(`site-${name}`)
+const site = (page: Page, name: 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba' | 'salaryswish' | 'radarnba' | 'propsmadness') => page.getByTestId(`site-${name}`)
 
 test.describe('at 1280x800', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
@@ -25,7 +25,7 @@ test.describe('at 1280x800', () => {
     await expect(sites(page)).toHaveCount(0)
 
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'ESPNHome, away, wins↗', 'Basketball-ReferenceWhole career↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗', 'Radar NBALive stat tracker↗', 'Salary SwishPay↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'PropsMadnessProps research↗', 'Radar NBALive stat tracker↗', 'Basketball-ReferenceWhole career↗', 'ESPNHome, away, wins↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗', 'Salary SwishPay↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/splits/_/id/5104157')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Victor+Wembanyama')
     await expect(site(page, 'crafted')).toHaveAttribute('href', 'https://craftednba.com/players/victor-wembanyama')
@@ -51,7 +51,7 @@ test.describe('at 1280x800', () => {
 
   test('a name that is not on a roster: both searches, no CraftedNBA', async ({ page }) => {
     await playerBox(page).fill('Michael Jordan')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieToday\'s games↗', 'ESPNSearch↗', 'Basketball-ReferenceWhole career↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieToday\'s games↗', 'PropsMadnessProps research↗', 'Basketball-ReferenceWhole career↗', 'ESPNSearch↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/search/_/q/Michael%20Jordan')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Michael+Jordan')
   })
@@ -67,7 +67,7 @@ test.describe('at 1280x800', () => {
   test('a team and the league: the team pages, and the league table sorted by the chosen stat', async ({ page }) => {
     // A team in the Player box.
     await playerBox(page).fill('warriors')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'Hoops JunkieLineups, pay↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'Hoops JunkieLineups, pay↗', 'PropsMadnessProps research↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/team/stats/_/name/gs')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/teams/GSW/2027.html')
 
@@ -82,7 +82,7 @@ test.describe('at 1280x800', () => {
 
     // The league: sorted by the stat chip.
     await page.goto('/?mode=leaders&team=NBA&stat=blocks')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoops JunkieToday\'s games↗', 'ESPNWhole league↗', 'Basketball-ReferenceLeague leaders↗', 'NBA.comPotential assists↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoops JunkieToday\'s games↗', 'PropsMadnessProps research↗', 'ESPNWhole league↗', 'Basketball-ReferenceLeague leaders↗', 'NBA.comPotential assists↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/stats/player/_/table/defensive/sort/avgBlocks/dir/desc')
     await page.getByRole('group', { name: 'Stat', exact: true }).getByRole('button', { name: 'Assists', exact: true }).click()
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/stats/player/_/table/offensive/sort/avgAssists/dir/desc')
@@ -145,7 +145,8 @@ test.describe('SM-28 at 1366x768', () => {
     // The row never fit one line at 1366 (six buttons need ~1240 px of the
     // card's 872): it stays two lines at 1366, as before SM-28. SM-29's
     // Salary Swish fits there only with its short "Pay" ("Career pay" made a
-    // third line). SM-38 adds Radar NBA: three lines at both widths, which
+    // third line). SM-38 and SM-39 add two more: three lines at both widths
+    // (at 1280 only with Basketball-Reference before ESPN), which
     // the owner is fine with (2026-12-24); what must fit is his own screen
     // (the 1900x870 test below).
     await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
@@ -201,6 +202,26 @@ test.describe("the owner's screen, 1900x870", () => {
     await expect(radar).toHaveCount(0)
   })
 
+  test('SM-39: PropsMadness opens his page in a new tab, and the board for a team', { tag: '@live' }, async ({ page, context }) => {
+    await context.route('https://propsmadness.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }))
+    const props = site(page, 'propsmadness')
+    await playerBox(page).fill('Shai Gilgeous-Alexander')
+    await expect(props).toHaveAttribute('href', 'https://propsmadness.com/nba/players/shai-gilgeous-alexander')
+    const popup = page.waitForEvent('popup')
+    await props.click()
+    expect((await popup).url()).toBe('https://propsmadness.com/nba/players/shai-gilgeous-alexander')
+    // Right after Hoops Junkie, then Radar NBA.
+    const ids = await sites(page).getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
+    expect(ids.slice(1, 4)).toEqual(['site-hoopsjunkie', 'site-propsmadness', 'site-radarnba'])
+
+    // A kind of name not seen on the site, and a team: the board, and the hover says so.
+    await playerBox(page).fill('Jaren Jackson Jr.')
+    await expect(props).toHaveAttribute('href', 'https://propsmadness.com/nba/props')
+    await page.goto('/?mode=leaders&team=Spurs')
+    await expect(props).toHaveAttribute('href', 'https://propsmadness.com/nba/props')
+    await expect(props).toHaveAttribute('title', "PropsMadness has no team pages: this opens tonight's board.")
+  })
+
   test('with a player picked the whole page fits: nothing scrolls, small words kept', async ({ page }) => {
     // Short and long names, and the longest background line (Max Christie, see PROJECT.md).
     for (const name of ['Victor Wembanyama', 'Shai Gilgeous-Alexander', 'Max Christie', 'LeBron James']) {
@@ -208,6 +229,7 @@ test.describe("the owner's screen, 1900x870", () => {
       await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
       await expect(page.getByTestId('bio-line')).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
+      await expect(site(page, 'propsmadness').getByText('Props research')).toBeVisible()
       await expect(site(page, 'radarnba').getByText('Live stat tracker')).toBeVisible()
       const hidden = await page.evaluate(() => {
         const main = document.querySelector('main')!

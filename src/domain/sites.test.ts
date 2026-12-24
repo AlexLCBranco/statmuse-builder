@@ -33,23 +33,23 @@ describe('siteLinks', () => {
 
   it('a roster player, Averages: his splits, his career, his shot chart', () => {
     expect(hrefs(q({ player: 'lebron james', result: 'in wins' }), { name: 'LeBron James', bio: LEBRON })).toEqual([
-      'ESPN · Home, away, wins -> https://www.espn.com/nba/player/splits/_/id/1966',
       'Basketball-Reference · Whole career -> https://www.basketball-reference.com/search/search.fcgi?search=LeBron+James',
+      'ESPN · Home, away, wins -> https://www.espn.com/nba/player/splits/_/id/1966',
       'CraftedNBA · Shot chart -> https://craftednba.com/players/lebron-james',
       'NBA.com · Potential assists -> https://www.nba.com/stats/players/passing?TeamID=1610612747&Outcome=W',
     ])
   })
 
   it('Game by game: ESPN opens his game log instead', () => {
-    expect(hrefs(q({ player: 'LeBron James', view: 'gamelog' }), { name: 'LeBron James', bio: LEBRON })[0]).toBe(
+    expect(hrefs(q({ player: 'LeBron James', view: 'gamelog' }), { name: 'LeBron James', bio: LEBRON })[1]).toBe(
       'ESPN · Every game -> https://www.espn.com/nba/player/gamelog/_/id/1966',
     )
   })
 
   it('while his record loads: the same three buttons, ESPN as a search, CraftedNBA not yet a link', () => {
     const links = siteLinks(q({ player: 'LeBron James' }), { name: 'LeBron James', bio: null }, SEASON)
-    expect(links.map((l) => l.site)).toEqual(['espn', 'bbref', 'crafted', 'nba'])
-    expect(links[0]!.href).toBe('https://www.espn.com/search/_/q/LeBron%20James')
+    expect(links.map((l) => l.site)).toEqual(['bbref', 'espn', 'crafted', 'nba'])
+    expect(links[1]!.href).toBe('https://www.espn.com/search/_/q/LeBron%20James')
     expect(links[2]!.href).toBeNull()
     expect(links[3]!.href).toBeNull()
     expect(links[3]!.tip).toContain("LeBron James' team's")
@@ -63,10 +63,10 @@ describe('siteLinks', () => {
 
   it('a typed name that is not on a roster: searches, and no CraftedNBA', () => {
     expect(hrefs(q({ player: ' Michael Jordan ' }))).toEqual([
-      'ESPN · Search -> https://www.espn.com/search/_/q/Michael%20Jordan',
       'Basketball-Reference · Whole career -> https://www.basketball-reference.com/search/search.fcgi?search=Michael+Jordan',
+      'ESPN · Search -> https://www.espn.com/search/_/q/Michael%20Jordan',
     ])
-    expect(hrefs(q({ player: "De'Aaron Fox" }))[1]).toContain("search=De'Aaron+Fox")
+    expect(hrefs(q({ player: "De'Aaron Fox" }))[0]).toContain("search=De'Aaron+Fox")
   })
 
   it('a team, in Team leaders or in the Player box: the team pages, each site spelling it its own way', () => {

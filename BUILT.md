@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- SM-39 — "Other sites": a PropsMadness button for the player (v0.54.0)
+  With a player picked, "PropsMadness · Props research" opens his page there; for a team, the league, or a name with an accent, apostrophe, dot or Jr./III it opens tonight's board.
 - SM-38 — "Other sites": a Radar NBA button (v0.53.0)
   With a player picked, "Radar NBA · Live stat tracker" opens the live tracker in a new tab; you pick the player there.
 

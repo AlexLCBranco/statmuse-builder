@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-24, v0.53.0_
+_Last updated: 2026-12-24, v0.54.0_
 
 ## What it is
 
@@ -60,9 +60,14 @@ Layers: `app -> features -> lib -> domain -> styles`
     /players/<first-last> ("Jr." joined: jaren-jacksonjr). Player only.
     Its pages were found by web search: it turns scripts away
   - `radarnba.ts` — the Radar NBA button (SM-38): a roster player only,
-    always the site's front page (it has no address per player). With it
-    the row takes three lines at 1280 and 1366 px, which the owner is fine
-    with; at his own screen (1900x870) the whole page must fit with nothing
+    always the site's front page (it has no address per player)
+  - `propsmadness.ts` — the PropsMadness button (SM-39, right after Hoops
+    Junkie, then Radar NBA): /nba/players/<slug> for a roster player with a
+    plain name (486 of 531). Its board linked no name with an accent,
+    apostrophe, dot or suffix on 2026-12-24, so those players, teams, the
+    league and off-roster names open the board (/nba/props). Nine buttons
+    take three lines at 1280 and 1366 px, which the owner is fine with (at
+    1280 only with Basketball-Reference before ESPN); at his own screen (1900x870) the whole page must fit with nothing
     to scroll (`e2e/sites.spec.ts`)
   - `rotations.ts` — the Hoop Rotations button (first in Other sites):
     rotationkit link for the player or team, the site's placeholder name
