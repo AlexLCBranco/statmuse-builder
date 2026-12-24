@@ -487,7 +487,7 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   await playerBox(page).fill('Shai Gilgeous-Alexander')
   await playerBox(page).blur()
   const sites = page.getByRole('group', { name: 'Other sites', exact: true })
-  await expect(sites.getByRole('link')).toHaveCount(7)
+  await expect(sites.getByRole('link')).toHaveCount(8)
   await sites.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'other-sites')
   for (const link of await sites.getByRole('link').all()) {
@@ -527,10 +527,10 @@ test('SM-14: the bio is one or two lines and the site buttons sit two per row', 
   expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44)
 
   // The sites: name and arrow only, two per row, four rows at most
-  // (three before SM-29 added Salary Swish as the seventh).
+  // (eight buttons since SM-38 added Radar NBA).
   const sites = page.getByRole('group', { name: 'Other sites', exact: true })
   const links = sites.getByRole('link')
-  await expect(links).toHaveCount(7)
+  await expect(links).toHaveCount(8)
   await sites.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'sm14-bio-and-sites')
   await expect(links.first()).toHaveAccessibleName('Hoop Rotations')
@@ -563,7 +563,7 @@ test('SM-14: the bio is one or two lines and the site buttons sit two per row', 
     const desktop = await context.newPage()
     await desktop.goto(new URL('/?player=LeBron+James', page.url()).href)
     const desktopLinks = desktop.getByRole('group', { name: 'Other sites', exact: true }).getByRole('link')
-    await expect(desktopLinks).toHaveCount(7)
+    await expect(desktopLinks).toHaveCount(8)
     // Waits for his record: until it loads, ESPN is a search and two links have no address yet.
     await expect.poll(() => desktopLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(phoneHrefs)
   } finally {

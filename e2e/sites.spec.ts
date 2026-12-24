@@ -15,7 +15,7 @@ test.beforeEach(async ({ context, page }) => {
 
 const playerBox = (page: Page) => page.getByRole('combobox', { name: 'Player', exact: true })
 const sites = (page: Page) => page.getByRole('group', { name: 'Other sites', exact: true })
-const site = (page: Page, name: 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba' | 'salaryswish') => page.getByTestId(`site-${name}`)
+const site = (page: Page, name: 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba' | 'salaryswish' | 'radarnba') => page.getByTestId(`site-${name}`)
 
 test.describe('at 1280x800', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
@@ -25,7 +25,7 @@ test.describe('at 1280x800', () => {
     await expect(sites(page)).toHaveCount(0)
 
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'ESPNHome, away, wins↗', 'Basketball-ReferenceWhole career↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗', 'Salary SwishPay↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'ESPNHome, away, wins↗', 'Basketball-ReferenceWhole career↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗', 'Radar NBALive stat tracker↗', 'Salary SwishPay↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/splits/_/id/5104157')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Victor+Wembanyama')
     await expect(site(page, 'crafted')).toHaveAttribute('href', 'https://craftednba.com/players/victor-wembanyama')
@@ -129,7 +129,7 @@ test.describe('at 1280x800', () => {
 test.describe('SM-28 at 1366x768', () => {
   test.use({ viewport: { width: 1366, height: 768 } })
 
-  test('Hoops Junkie: his page for a player, the team page in Team leaders, and no extra line in the row', { tag: '@live' }, async ({ page }) => {
+  test('Hoops Junkie: his page for a player, the team page in Team leaders, and three lines at most', { tag: '@live' }, async ({ page }) => {
     const hj = page.getByTestId('site-hoopsjunkie')
     await playerBox(page).fill('Victor Wembanyama')
     await expect(hj).toHaveText('Hoops JunkieOn/off, news↗')
@@ -145,10 +145,11 @@ test.describe('SM-28 at 1366x768', () => {
     // The row never fit one line at 1366 (six buttons need ~1240 px of the
     // card's 872): it stays two lines at 1366, as before SM-28. SM-29's
     // Salary Swish fits there only with its short "Pay" ("Career pay" made a
-    // third line). At 1280 the card is 786 px and the seven buttons need
-    // ~1625 px, more than two lines hold, so there it takes a third.
+    // third line). SM-38 adds Radar NBA: three lines at both widths, which
+    // the owner is fine with (2026-12-24); what must fit is his own screen
+    // (the 1900x870 test below).
     await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
-    for (const [width, lines] of [[1366, 2], [1280, 3]] as const) {
+    for (const [width, lines] of [[1366, 3], [1280, 3]] as const) {
       await page.setViewportSize({ width, height: 768 })
       const rows = await sites(page).getByRole('link').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)
       expect(rows, `${width} px`).toBe(lines)
@@ -178,6 +179,43 @@ test.describe('SM-29 at 1280x800', () => {
     await page.goto('/?mode=leaders&team=Spurs')
     await expect(sites(page)).toBeVisible()
     await expect(pay).toHaveCount(0)
+  })
+})
+
+test.describe("the owner's screen, 1900x870", () => {
+  test.use({ viewport: { width: 1900, height: 870 } })
+
+  test('SM-38: Radar NBA opens its front page in a new tab, only for a player', { tag: '@live' }, async ({ page, context }) => {
+    await context.route('https://radarnba.vercel.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }))
+    const radar = site(page, 'radarnba')
+    await playerBox(page).fill('Victor Wembanyama')
+    await expect(radar).toHaveText('Radar NBALive stat tracker↗')
+    await expect(radar).toHaveAttribute('title', 'Opens Radar NBA. Pick the player there.')
+    const popup = page.waitForEvent('popup')
+    await radar.click()
+    expect((await popup).url()).toBe('https://radarnba.vercel.app/')
+
+    // A team: no button.
+    await page.goto('/?mode=leaders&team=Spurs')
+    await expect(sites(page)).toBeVisible()
+    await expect(radar).toHaveCount(0)
+  })
+
+  test('with a player picked the whole page fits: nothing scrolls, small words kept', async ({ page }) => {
+    // Short and long names, and the longest background line (Max Christie, see PROJECT.md).
+    for (const name of ['Victor Wembanyama', 'Shai Gilgeous-Alexander', 'Max Christie', 'LeBron James']) {
+      await page.goto(`/?player=${encodeURIComponent(name)}`)
+      await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
+      await expect(page.getByTestId('bio-line')).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await expect(site(page, 'radarnba').getByText('Live stat tracker')).toBeVisible()
+      const hidden = await page.evaluate(() => {
+        const main = document.querySelector('main')!
+        return { page: document.documentElement.scrollHeight - innerHeight, builder: main.scrollHeight - main.clientHeight }
+      })
+      expect(hidden, name).toEqual({ page: 0, builder: 0 })
+      await expect(page.getByTestId('filter-row').last(), name).toBeInViewport({ ratio: 1 })
+    }
   })
 })
 

@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-22, v0.52.0_
+_Last updated: 2026-12-24, v0.53.0_
 
 ## What it is
 
@@ -58,8 +58,12 @@ Layers: `app -> features -> lib -> domain -> styles`
   - `salaryswish.ts` — the Salary Swish button (SM-29, last in Other
     sites): a roster player's whole-career pay page,
     /players/<first-last> ("Jr." joined: jaren-jacksonjr). Player only.
-    Its pages were found by web search: it turns scripts away. Seven
-    buttons take three lines at 1280 px (two at 1366)
+    Its pages were found by web search: it turns scripts away
+  - `radarnba.ts` — the Radar NBA button (SM-38): a roster player only,
+    always the site's front page (it has no address per player). With it
+    the row takes three lines at 1280 and 1366 px, which the owner is fine
+    with; at his own screen (1900x870) the whole page must fit with nothing
+    to scroll (`e2e/sites.spec.ts`)
   - `rotations.ts` — the Hoop Rotations button (first in Other sites):
     rotationkit link for the player or team, the site's placeholder name
     (`ROTATIONS_SITE_NAME`), and the 30 NBA tricodes
