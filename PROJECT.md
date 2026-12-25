@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-24, v0.54.0_
+_Last updated: 2026-12-25, v0.54.0_
 
 ## What it is
 
@@ -58,7 +58,10 @@ Layers: `app -> features -> lib -> domain -> styles`
   - `salaryswish.ts` — the Salary Swish button (SM-29, last in Other
     sites): a roster player's whole-career pay page,
     /players/<first-last> ("Jr." joined: jaren-jacksonjr). Player only.
-    Its pages were found by web search: it turns scripts away
+    Its pages were found by web search: it turns scripts away. Not
+    HoopsHype (SM-40, tried 2026-12-25): its pages need its own player
+    number (404 without), and DuckDuckGo's first-result jump opened the
+    wrong player for Wembanyama
   - `radarnba.ts` — the Radar NBA button (SM-38): a roster player only,
     always the site's front page (it has no address per player)
   - `propsmadness.ts` — the PropsMadness button (SM-39, right after Hoops
