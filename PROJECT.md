@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-30, v0.58.0_
+_Last updated: 2026-12-30, v0.59.0_
 
 ## What it is
 
@@ -96,6 +96,11 @@ Layers: `app -> features -> lib -> domain -> styles`
     numbers are as old as the last sync until SM-47. Owner and manager:
     `data/teamPeople.ts`, by hand, with the date checked; 11 teams have no
     manager there (no such job title, empty, or unclear)
+  - `teamLinks.ts` (SM-46) — the links under a team's line: Salary Swish
+    (payroll with both aprons at the top; trades), Pro Sports Transactions
+    (draft picks with protections in words), ESPN (depth chart). All opened
+    for the 30 teams on 2026-12-30. Spotrac, RealGM and Fanspo turn our
+    browser away, so there is no Apron link of its own
   - `season.ts` (SM-41) — his numbers this season: ESPN's address for them,
     reading its answer, the short line and the whole words. The browser
     asks ESPN when a player is picked (`bio/useSeasonStats.ts`)

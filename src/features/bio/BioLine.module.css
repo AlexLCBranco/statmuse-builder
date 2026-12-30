@@ -56,6 +56,17 @@
   overflow: hidden;
 }
 
+/* A team's line (SM-45): its room is kept while the data loads. */
+.teamTop {
+  min-height: var(--hit);
+}
+
+/* A team's links (SM-46), under its line: further apart than words. */
+.line.links {
+  flex: none;
+  column-gap: var(--space-4);
+}
+
 /* It does not fit on one row: two, closer together than a row of its own. */
 .line.wrap {
   flex-wrap: wrap;
@@ -232,6 +243,16 @@
     row-gap: 0;
     white-space: normal;
     overflow: visible;
+  }
+
+  /* The coach goes on a second row: its room is kept too. */
+  .teamTop {
+    min-height: calc(2 * var(--hit));
+  }
+
+  .links .link {
+    min-height: var(--hit);
+    line-height: var(--hit);
   }
 
   .text,

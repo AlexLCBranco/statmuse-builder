@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- SM-46 — A team's links: payroll and the apron, draft picks, depth chart, trades (v0.59.0)
+  Under a team's line, "Payroll & cap" opens its page on Salary Swish (the apron is at the top), "Draft picks" lists its picks with their protections in words, and "Depth chart" and "Trades" open those pages.
 - SM-45 — A team gets its own line: record, place and coach (v0.58.0)
   Pick a team and a line says its record, its place in the East or West and its coach; the hover (or the ⓘ button) adds home and away, the last 10, the streak, the owner, the general manager and the arena.
 - Other sites: the ESPN button no longer grows while a player loads (v0.57.1)

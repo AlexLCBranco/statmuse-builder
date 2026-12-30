@@ -11,19 +11,6 @@ From the owner's batch of 2026-12-29 (Claude chat, 27 numbered notes with pictur
 
 The header's three levels (owner, 2026-12-29): "i need the essentials on that statmuse builder header the still very important stuff but still less important on hover either because of size or whetever and everything lese i could want on links to other pages nthat have whatever information in depth". So, for a player and for a team: the line itself holds the essentials, a hover holds what matters but is too long for the line, and a link goes to a page with the depth. The items below follow it, and so does anything added to that header later.
 
-### SM-46 — A team's links: payroll and the apron, draft picks, depth chart, moves
-**In short:** A team gets links to its payroll and cap page (which says whether it is over the apron), its draft picks with their protections, its depth chart and its trades.
-**Batch:** C
-**Why (owner, 2026-12-29, note 21):** "draft picks should be on hover right thats sounds cool like if they own their pick this year and if they own other peoples picks the problem with that is getting the protections right so just direct me to a wesbite that has that i also need to know if the team is over the apron". Offered an estimate of the apron worked out in the app or a link: "some website probably has that information right just direct me there".
-**What:**
-1. Four links on the team's line (SM-45), after what it says: "Payroll & cap", "Draft picks", "Depth chart", "Trades".
-2. Payroll & cap: the team's page on the same salary site SM-43's link ends up on (on Spotrac a team's pages need no number, only its name in the address; seen in a real browser on 2026-12-29, a team has its own pages `…/nba/golden-state-warriors/cap`, `…/apron`, `…/tax`, `…/transactions` and a draft page `…/nba/draft/team/_/team/gsw`: link "Payroll & cap" to the Cap page and add a fifth link, "Apron", straight to the Apron page; try Spotrac's team Transactions and Draft pages first for "Trades" and "Draft picks", and keep RealGM for the picks only if Spotrac's page does not spell out the protections). Before it ships, open it for three teams in a real browser and see that the page says where the team stands against the first and second apron; if it does not, use the one that does and say which in the report.
-3. Draft picks: a page that lists the picks the team owns and owes with their protections in words. First try RealGM's future picks page for the team (said in Claude chat from memory, not opened that day); check it against one team with a known protected pick.
-4. Depth chart: the team's depth chart on ESPN. Trades: the team's transactions on Basketball-Reference or ESPN, whichever lands on the team every time.
-5. A link that cannot be made to land on the right team for all 30 is left out and named in the report. Nothing of these is worked out or shown in the app itself.
-**Tests:** unit: the four addresses for three teams (one with a name ESPN writes its own way). e2e desktop and phone: the links are there for a team; one `@live`.
-**Estimate:** build ~60 min · suite ~8 min
-
 ### SM-47 — The data updates itself once a day
 **In short:** A player's team, age, face and salary are refreshed by themselves once a day, so a traded player shows his new team without anyone running anything.
 **Batch:** D

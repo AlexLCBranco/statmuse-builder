@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react'
 
 import { teamDetails, teamLogo, teamParts } from '../../domain/teamInfo'
+import { teamLinks } from '../../domain/teamLinks'
 import { useDismiss } from '../../lib/useDismiss'
 import styles from './BioLine.module.css'
 import { MoreButton } from './MoreButton'
@@ -16,6 +17,7 @@ interface Props {
  * Coach Steve Kerr". The rest is in the same kind of box as a player's: it
  * opens when the mouse is over the line or the "i" button is pressed. The
  * slot keeps its place while the data loads, and the line wraps when it must.
+ * Under it, links to the pages with the depth (SM-46): they need no data.
  */
 export function TeamLine({ team }: Props) {
   const data = useTeamInfo()
@@ -37,8 +39,10 @@ export function TeamLine({ team }: Props) {
       onPointerEnter={(event) => event.pointerType === 'mouse' && setHover(true)}
       onPointerLeave={() => setHover(false)}
     >
+      {/* Always there, so the links never move when the data lands. */}
+      <div className={`${styles.top} ${styles.teamTop}`}>
       {data && info && (
-        <div className={styles.top}>
+        <>
           <span className={`${styles.line} ${styles.wrap}`} data-testid="team-line-text">
             {teamParts(team, info, data.people[team], data.checked).map((part, i) => (
               <Fragment key={part.key}>
@@ -66,8 +70,16 @@ export function TeamLine({ team }: Props) {
               ))}
             </div>
           )}
-        </div>
+        </>
       )}
+      </div>
+      <span className={`${styles.line} ${styles.wrap} ${styles.links}`} role="group" aria-label={`More about the ${team} on other sites`} data-testid="team-links">
+        {teamLinks(team).map((link) => (
+          <a key={link.key} className={styles.link} href={link.href} target="_blank" rel="noopener noreferrer" title={link.title} data-testid={`team-link-${link.key}`}>
+            {link.text} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </span>
     </div>
   )
 }

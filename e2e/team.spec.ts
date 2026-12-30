@@ -29,6 +29,20 @@ test('a team typed in the Player box gets it too; the league and a player do not
   await expect(page.getByTestId('team-line')).toHaveCount(0)
 })
 
+test('SM-46: links to its payroll, draft picks, depth chart and trades', { tag: '@live' }, async ({ page }) => {
+  await page.goto('/?mode=leaders&team=Warriors')
+  const links = page.getByTestId('team-links').getByRole('link')
+  await expect(links).toHaveText([/^Payroll & cap/, /^Draft picks/, /^Depth chart/, /^Trades/])
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('href', /(teams\/warriors|Future\/Warriors\.htm|name\/gs|trades\/warriors)$/)
+  }
+  await expect(page.getByTestId('team-link-payroll')).toHaveAttribute('title', /The apron is a line for spending/)
+  // Picking another team by hand changes them.
+  await page.goto('/?player=76ers')
+  await expect(page.getByTestId('team-link-payroll')).toHaveAttribute('href', 'https://www.salaryswish.com/teams/sixers')
+})
+
 for (const width of [1280, 1900])
   test(`at ${width}px the line landing moves nothing, and nothing is cut`, async ({ page }) => {
     await page.setViewportSize({ width, height: 870 })
@@ -42,9 +56,13 @@ for (const width of [1280, 1900])
     const sites = page.getByTestId('sites')
     await expect(page.getByTestId('team-line')).toBeAttached()
     const before = await sites.boundingBox()
+    const links = page.getByTestId('team-links')
+    const linksBefore = await links.boundingBox()
     await expect(line(page)).toHaveCount(0)
     release()
     await expect(line(page)).toBeVisible()
     expect(await sites.boundingBox()).toEqual(before)
+    expect(await links.boundingBox()).toEqual(linksBefore)
+    await line(page).hover()
     expect(await line(page).evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
   })

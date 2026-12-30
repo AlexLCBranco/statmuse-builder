@@ -1011,6 +1011,11 @@ test('SM-45: a team has its line on the phone too: it wraps, and "i" opens the r
   await page.goto('/?mode=leaders&team=Timberwolves')
   const line = page.getByTestId('team-line-text')
   await expect(line).toHaveText(/^MIN·\d+-\d+ · \d+(st|nd|rd|th) West·Coach [A-Z]/)
+  // SM-46: its links, each a finger tall.
+  const links = page.getByTestId('team-links').getByRole('link')
+  await expect(links).toHaveText([/^Payroll & cap/, /^Draft picks/, /^Depth chart/, /^Trades/])
+  for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
+  await expectFits(page, testInfo, 'sm46-team-links')
   const details = page.getByTestId('team-details')
   await expect(details).toHaveCount(0)
   await page.getByRole('button', { name: 'More about the Timberwolves' }).tap()
