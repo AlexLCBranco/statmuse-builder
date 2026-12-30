@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { LEAGUE } from './options'
 import { DEFAULT_QUERY, type QueryState } from './query'
 import { SALARY_SWISH_PAGES } from './data/salaryswish'
-import { PLAYERS } from './data/players'
 import { contractUrl, SALARY_SWISH, salarySwishSiteLink, salarySwishSlug } from './salaryswish'
 import type { SitePlayer } from './sites'
 
@@ -29,9 +28,8 @@ describe('contractUrl (SM-43)', () => {
     expect(contractUrl('Bub Carrington')).toBe(`${SALARY_SWISH}/players/carlton-carrington`)
   })
 
-  it('the synced list: roster players only, plain addresses', () => {
+  it('the synced list: plain addresses', () => {
     for (const [name, slug] of Object.entries(SALARY_SWISH_PAGES)) {
-      expect(PLAYERS, name).toContain(name)
       if (slug !== null) expect(slug, name).toMatch(/^[a-z0-9-]+$/)
     }
   })

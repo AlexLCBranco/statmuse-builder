@@ -8,6 +8,8 @@ type Bios = Readonly<Record<string, Bio>>
 let loaded: Bios | null = null
 /** The season the pay is for (2027 is 2026-27), once loaded. */
 let season = 0
+/** The day the data was last synced ("2026-12-30"), once loaded. */
+let synced = ''
 
 /**
  * The background of one roster player, or null while it loads (or when there
@@ -32,6 +34,7 @@ export function useBio(name: string | null): Bio | null {
       ([bioData, salaryData, stintData, placeData, bbrefData]) => {
         loaded = withBbref(withPlaces(withStints(withSalaries(bioData.BIOS, salaryData.SALARIES), stintData.STINTS), placeData.PLACES), bbrefData.BBREF_IDS)
         season = salaryData.SALARIES_SEASON
+        synced = bioData.BIOS_SYNCED
         if (live) setBios(loaded)
       },
       // Offline or blocked: no line, the rest of the page works.
@@ -48,4 +51,9 @@ export function useBio(name: string | null): Bio | null {
 /** The season the pay in the data is for (2027 is 2026-27); read it after useBio gave a record. */
 export function salarySeason(): number {
   return season
+}
+
+/** The day the data was last synced (SM-47); read it after useBio gave a record. */
+export function bioSynced(): string {
+  return synced
 }

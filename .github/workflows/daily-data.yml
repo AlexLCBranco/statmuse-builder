@@ -1,0 +1,63 @@
+# SM-47: once a day, reads ESPN again (rosters, backgrounds, photos, pay, moves, team records) and saves what changed.
+# scripts/sync-daily.mjs does the work and has the safety check: when the new data looks wrong, or a sync fails, this run
+# goes red (GitHub emails the owner), nothing is saved and the site keeps yesterday's data. No change: no commit, no
+# deployment. A push made with GITHUB_TOKEN starts no other workflow, so this one starts the one deployment itself (BL-74).
+# These commits change data only, so they do not raise the version; the commit in the version's tooltip tells them apart.
+name: daily data
+
+on:
+  schedule:
+    - cron: '23 10 * * *' # 10:23 UTC: every US game is over and nobody is trading yet
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: 'The big change is real (I looked at it): save it without the safety check'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Read ESPN and check the new data
+        run: node scripts/sync-daily.mjs ${{ inputs.accept && '--accept' || '' }}
+      - name: The site still builds
+        run: npm run build
+      - name: Save what changed
+        id: save
+        env:
+          GIT_AUTHOR_NAME: ${{ vars.DATA_COMMIT_NAME || 'github-actions[bot]' }}
+          GIT_AUTHOR_EMAIL: ${{ vars.DATA_COMMIT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}
+          GIT_COMMITTER_NAME: ${{ vars.DATA_COMMIT_NAME || 'github-actions[bot]' }}
+          GIT_COMMITTER_EMAIL: ${{ vars.DATA_COMMIT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}
+        run: |
+          if git diff --quiet -- src/domain/data data; then
+            echo "Nothing changed: no commit, no deployment."
+          else
+            git add src/domain/data data
+            git commit -m "data: daily update $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+            echo "saved=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy the new data
+        if: steps.save.outputs.saved == 'true'
+        run: node scripts/deploy.mjs
+        env:
+          BEFORE: ${{ github.sha }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}

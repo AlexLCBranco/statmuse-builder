@@ -409,6 +409,8 @@ test('SM-33: the hometown links are finger-sized and inside the screen', async (
   await playerBox(page).fill('Jalen Brunson')
   await playerBox(page).blur()
   await page.getByRole('button', { name: 'More about where Jalen Brunson comes from' }).tap()
+  // SM-47: the box says how old the data is, on a phone too.
+  await expect(page.getByTestId('bio-details')).toContainText(/Data from \d{1,2} [A-Z][a-z]{2}\./)
   const links = page.getByTestId('bio-details').getByTestId('bio-home-link')
   await expect(links).toHaveCount(3)
   for (const link of await links.all()) {

@@ -27,7 +27,7 @@ async function getJson(url, init, tries = 3) {
   const https = url.replace(/^http:/, 'https:')
   for (let i = 1; ; i++) {
     try {
-      const res = await fetch(https, init)
+      const res = await fetch(https, { signal: AbortSignal.timeout(30_000), ...init })
       if (res.status === 404) return null
       if (!res.ok) throw new Error(`${res.status} ${https}`)
       return await res.json()
@@ -50,10 +50,18 @@ const biosFile = readFileSync(new URL('../src/domain/data/bios.ts', import.meta.
 const bios = JSON.parse(biosFile.slice(biosFile.indexOf('= {') + 2).trim())
 
 const { season } = await getJson(`${SITE}/teams/1/roster`)
-const feed = await getJson(MOVES, { headers: { referer: 'https://www.nba.com/', 'user-agent': 'Mozilla/5.0' } })
-const allMoves = parseMoves(feed)
+// NBA.com may turn away a computer in a data centre, where the daily update
+// runs (SM-47). Then what the last sync knew is kept (how he got to each team),
+// and a new team shows a dash until a sync that can read the list.
+const { STINTS: known } = await import('../src/domain/data/stints.ts')
+let allMoves = null
+try {
+  allMoves = parseMoves(await getJson(MOVES, { headers: { referer: 'https://www.nba.com/', 'user-agent': 'Mozilla/5.0' } }))
+} catch (error) {
+  console.warn(`::warning::NBA.com's list of moves did not answer (${error.message}): how players got to a new team is not known today`)
+}
 const movesOf = new Map()
-for (const move of allMoves) movesOf.set(playerKey(move.player), [...(movesOf.get(playerKey(move.player)) ?? []), move])
+for (const move of allMoves ?? []) movesOf.set(playerKey(move.player), [...(movesOf.get(playerKey(move.player)) ?? []), move])
 
 /** The franchise's code today (ESPN keeps one id per franchise: Seattle and Oklahoma City are one). */
 const franchise = async (id) => {
@@ -85,8 +93,13 @@ await Promise.all(
       }
       const moves = movesOf.get(playerKey(name)) ?? []
       const list = buildStints(seasons, moves, bio.draft)
+      if (!allMoves)
+        for (const stint of list) {
+          const how = known[name]?.find((s) => s.code === stint.code && s.from === stint.from)?.how
+          if (how) stint.how = how
+        }
       if (list.length) stints[name] = list
-      if (!moves.length && list.some((s) => s.to >= 2017)) noMoves.push(name)
+      if (allMoves && !moves.length && list.some((s) => s.to >= 2017)) noMoves.push(name)
       if (next % 100 === 0) console.log(`${next}/${names.length}`)
     }
   }),
@@ -118,4 +131,4 @@ export const STINTS: Readonly<Record<string, readonly Stint[]>> = ${JSON.stringi
 )
 const stays = Object.values(sorted).flat()
 console.log(`${season.displayName}: ${names.length} players, ${Object.keys(sorted).length} with teams, ${stays.length} stints, ${stays.filter((s) => s.how).length} with a "how"`)
-console.log(`${allMoves.length} moves read; players since 2016-17 with no move found by name (${noMoves.length}): ${noMoves.join(', ')}`)
+console.log(`${allMoves?.length ?? 'No'} moves read; players since 2016-17 with no move found by name (${noMoves.length}): ${noMoves.join(', ')}`)

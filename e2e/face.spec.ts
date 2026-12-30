@@ -74,7 +74,14 @@ test.describe('with ESPN pictures stubbed', () => {
   })
 
   test('a roster player ESPN has no photo or number for: no picture', async ({ page }) => {
-    await page.goto('/?player=Rafael+Castro')
+    // Made up: who has none changes with the daily update (SM-47).
+    await page.route(/\/assets\/faces-.*\.js$/, async (route) => {
+      const response = await route.fetch()
+      const body = (await response.text()).replace(/(Franz Wagner["'`]:)\{[^}]*\}/, '$1{}')
+      expect(body).toMatch(/Franz Wagner["'`]:\{\}/)
+      await route.fulfill({ response, body })
+    })
+    await page.goto('/?player=Franz+Wagner')
     await expect(page.getByTestId('bio-line')).toBeVisible()
     await expect(picture(page)).toHaveCount(0)
   })

@@ -1,12 +1,12 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
-import { bioAgeYear, bioDetails, bioParts, bioSalary, bioTeam, BIO_LAYOUTS } from '../../domain/bio'
+import { bioAgeYear, bioDetails, bioParts, bioSalary, bioTeam, BIO_LAYOUTS, syncedDetail } from '../../domain/bio'
 import { contractUrl } from '../../domain/salaryswish'
 import { NO_GAMES, seasonGroups, seasonText } from '../../domain/season'
 import { useDismiss } from '../../lib/useDismiss'
 import styles from './BioLine.module.css'
 import { MoreButton } from './MoreButton'
-import { salarySeason, useBio } from './useBio'
+import { bioSynced, salarySeason, useBio } from './useBio'
 import { useSeasonStats } from './useSeasonStats'
 
 interface Props {
@@ -180,7 +180,7 @@ export function BioLine({ name, onPickTeam }: Props) {
                   <span>{stats === 'none' ? `${NO_GAMES}.` : seasonText(stats)}</span>
                 </div>
               )}
-              {bioDetails(bio, season, today(), name).map((detail, i) => (
+              {[...bioDetails(bio, season, today(), name), syncedDetail(bioSynced())].map((detail, i) => (
                 <div key={i} className={styles.detail} title={detail.title} data-testid={detail.kind && `bio-${detail.kind}`}>
                   <span className={styles.label}>{detail.label}</span>
                   <span>

@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-30, v0.59.0_
+_Last updated: 2026-12-30, v0.60.0_
 
 ## What it is
 
@@ -93,7 +93,7 @@ Layers: `app -> features -> lib -> domain -> styles`
     owner, general manager, arena. `npm run sync:team-info` (ESPN; the arena
     is where most home games are, ESPN's own team record has old ones;
     `teamInfoSync.ts` reads the answers and refuses half ones). The
-    numbers are as old as the last sync until SM-47. Owner and manager:
+    numbers are from the last daily update (SM-47). Owner and manager:
     `data/teamPeople.ts`, by hand, with the date checked; 11 teams have no
     manager there (no such job title, empty, or unclear)
   - `teamLinks.ts` (SM-46) — the links under a team's line: Salary Swish
@@ -154,6 +154,24 @@ Layers: `app -> features -> lib -> domain -> styles`
   ported from.
 
 ## What works now (v0.38.0)
+
+- **The data updates itself, Batch D** (v0.60.0, SM-47): the `daily data`
+  workflow (`.github/workflows/daily-data.yml`, 10:23 UTC) runs
+  `scripts/sync-daily.mjs` (`npm run sync:daily`, about 2 minutes): players,
+  bios, faces, salaries, stints, team info and `data/players.json`. The safety
+  check and its limits are in `domain/syncCheck.ts` (`SYNC_LIMITS`: more than
+  10 players gone, more than 40 with a new team, a field most have lost by more
+  than 5%): then the run is red, GitHub emails the owner, and yesterday's data
+  stays. When the big change is real: GitHub → Actions → daily data → Run
+  workflow, tick "accept". Only dates changed: no commit, no deployment.
+  Otherwise it commits, pushes and runs `scripts/deploy.mjs` itself. These
+  commits do not raise the version. CraftedNBA pages already known are kept,
+  not opened again. When NBA.com's list of moves does not answer, the known
+  "how he got there" stays and a new team shows a dash. By hand still:
+  `sync:bbref`, `sync:places`, `sync:salaryswish`, `data/teamPeople.ts`.
+  So: `git pull` before working, and no test may expect a roster detail that
+  a trade changes. The player's box ends with "Data from 30 Dec"
+  (`syncedDetail`), the day of the last update that changed something.
 
 - **Cursor in the first box on load, Batch A** (v0.50.0, SM-35): `App`
   focuses Player (or Team) once, on a computer only: not the 640px phone
@@ -744,9 +762,8 @@ This is a sample, not proof that every combination works.
 - Re-check the "sentence only" rows with a signed-in StatMuse account (or
   after the free-view limit resets), above all the game log rows: confirm
   each one really lists one row per game
-- Re-run `npm run sync:players`, then `npm run sync:bios`,
-  `npm run sync:faces`, `sync:salaries`, `sync:teams`, `sync:places`, `sync:bbref` and `sync:salaryswish`,
-  after trades/signings (all are snapshots)
+- Re-run `sync:places`, `sync:bbref` and `sync:salaryswish` now and then, for
+  new players (the rest updates itself every day, SM-47)
 - After changing `domain/sites.ts`: `node scripts/check-sites.mjs` (opens
   every kind of link on ESPN, Basketball-Reference and CraftedNBA)
 
@@ -766,8 +783,8 @@ This is a sample, not proof that every combination works.
 - Stacking too many filters can lose StatMuse: team + vs player + without +
   wins got no answer, though each 4-filter subset did. The app now warns.
 - "This season" returns last season's numbers until the new season has games.
-- The player list is a snapshot of 2026-27 rosters (incl. two-way players);
-  later signings get no suggestions until re-synced (typing still works).
+- The player list is ESPN's rosters of the last daily update (incl. two-way
+  players); a signing gets no suggestion until then (typing still works).
 - At 1366x768 the filter rows do not all fit (the 48px+ targets need more
   height than that window has), so the builder column scrolls there; the
   last rows are below its fold until you scroll it.

@@ -1,7 +1,7 @@
 {
   "name": "statmuse-builder",
   "private": true,
-  "version": "0.59.0",
+  "version": "0.60.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "e2e:prod": "node scripts/e2e-prod.mjs",
+    "sync:daily": "node scripts/sync-daily.mjs",
     "sync:players": "node scripts/sync-players.mjs",
     "sync:bios": "node scripts/sync-bios.mjs",
     "sync:faces": "node scripts/sync-faces.mjs",

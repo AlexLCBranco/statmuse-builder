@@ -1,15 +1,10 @@
 // Regenerates src/domain/data/players.ts from ESPN's public NBA roster API.
 // Run: npm run sync:players
 import { writeFileSync } from 'node:fs'
+import { getJson } from './get-json.mjs'
 import { writePlayersFile } from './players-file.mjs'
 
 const API = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba'
-
-async function getJson(url) {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`${res.status} ${url}`)
-  return res.json()
-}
 
 // Accents stripped so names match the ASCII style StatMuse questions use.
 const ascii = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
@@ -27,7 +22,7 @@ for (const team of teams) {
 
 const sorted = [...names].sort((a, b) => {
   const last = (n) => n.split(' ').slice(1).join(' ')
-  return last(a).localeCompare(last(b)) || a.localeCompare(b)
+  return last(a).localeCompare(last(b), 'en') || a.localeCompare(b, 'en')
 })
 const today = new Date().toISOString().slice(0, 10)
 

@@ -15,7 +15,7 @@ const STANDINGS = 'https://site.api.espn.com/apis/v2/sports/basketball/nba/stand
 async function getJson(url, tries = 3) {
   for (let i = 1; ; i++) {
     try {
-      const res = await fetch(url)
+      const res = await fetch(url, { signal: AbortSignal.timeout(30_000) })
       if (!res.ok) throw new Error(`${res.status} ${url}`)
       return await res.json()
     } catch (error) {

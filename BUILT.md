@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- SM-47 — The data updates itself once a day (v0.60.0)
+  Every morning the app reads ESPN again, so a traded player shows his new team by himself; his box says "Data from 30 Dec", and data that looks wrong is never saved.
 - SM-46 — A team's links: payroll and the apron, draft picks, depth chart, trades (v0.59.0)
   Under a team's line, "Payroll & cap" opens its page on Salary Swish (the apron is at the top), "Draft picks" lists its picks with their protections in words, and "Depth chart" and "Trades" open those pages.
 - SM-45 — A team gets its own line: record, place and coach (v0.58.0)

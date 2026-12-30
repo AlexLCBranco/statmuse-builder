@@ -2,6 +2,8 @@
 // spot, US college seasons and birthplace, from ESPN's public API (free, no
 // key), plus where his page is on ESPN (his id) and on CraftedNBA (checked by
 // opening it). Run: npm run sync:bios  (after npm run sync:players).
+// With --keep-crafted (the daily update, SM-47) a CraftedNBA page already in
+// bios.ts is kept, not opened again: only players without one are looked up.
 //
 // Per player: the NBA athlete record (birthplace, draft), the drafting team's
 // name, and, when ESPN links a college record, the seasons he played with the
@@ -15,11 +17,14 @@ const CORE = 'https://sports.core.api.espn.com/v2/sports/basketball/leagues'
 const Q = '?lang=en&region=us'
 const WORKERS = 8
 
+const { BIOS: known } = await import('../src/domain/data/bios.ts')
+const keepCrafted = process.argv.includes('--keep-crafted')
+
 async function getJson(url, tries = 3) {
   const https = url.replace(/^http:/, 'https:')
   for (let i = 1; ; i++) {
     try {
-      const res = await fetch(https)
+      const res = await fetch(https, { signal: AbortSignal.timeout(30_000) })
       if (res.status === 404) return null
       if (!res.ok) throw new Error(`${res.status} ${https}`)
       return await res.json()
@@ -71,7 +76,7 @@ async function craftedSlug(name) {
   for (const slug of new Set([joined, noEnding(joined), apart, noEnding(apart), dotted])) {
     for (let i = 1; i <= 3; i++) {
       try {
-        const res = await fetch(`https://craftednba.com/players/${slug}`, { headers: { 'user-agent': BROWSER } })
+        const res = await fetch(`https://craftednba.com/players/${slug}`, { headers: { 'user-agent': BROWSER }, signal: AbortSignal.timeout(30_000) })
         if (res.status === 404) break
         if (!res.ok) throw new Error(String(res.status))
         const title = (await res.text()).match(/<title>([^<]*)<\/title>/)?.[1] ?? ''
@@ -89,7 +94,7 @@ async function bioOf(id, name, team) {
   const athlete = await getJson(`${CORE}/nba/athletes/${id}${Q}`)
   if (!athlete) return null
   const bio = { espn: String(id), team }
-  const crafted = await craftedSlug(name)
+  const crafted = (keepCrafted && known[name]?.espn === String(id) && known[name].crafted) || (await craftedSlug(name))
   if (crafted) bio.crafted = crafted
 
   const place = athlete.birthPlace
@@ -195,6 +200,8 @@ await Promise.all(
   }),
 )
 
+// The answers come back in any order; the file is always in this one.
+const sorted = Object.fromEntries(names.filter((name) => bios[name]).map((name) => [name, bios[name]]))
 const count = (test) => Object.values(bios).filter(test).length
 const today = new Date().toISOString().slice(0, 10)
 writeFileSync(
@@ -217,7 +224,7 @@ writeFileSync(
  */
 export const BIOS_SYNCED = '${today}'
 
-export const BIOS: Readonly<Record<string, Bio>> = ${JSON.stringify(bios)}
+export const BIOS: Readonly<Record<string, Bio>> = ${JSON.stringify(sorted)}
 `,
 )
 console.log(

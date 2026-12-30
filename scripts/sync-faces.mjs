@@ -4,16 +4,11 @@
 //
 // Nothing is guessed: no number on ESPN, no number; no photo, no photo.
 import { writeFileSync } from 'node:fs'
+import { getJson } from './get-json.mjs'
 import { writePlayersFile } from './players-file.mjs'
 
 const API = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba'
 const PHOTO = (id) => `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`
-
-async function getJson(url) {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`${res.status} ${url}`)
-  return res.json()
-}
 
 // Accents stripped so names match src/domain/data/players.ts.
 const ascii = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim()

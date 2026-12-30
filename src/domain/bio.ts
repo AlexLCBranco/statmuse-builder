@@ -490,6 +490,12 @@ export function bioDetails(bio: Bio, season?: number, today?: string, name?: str
   return details
 }
 
+/** The last row of the details (SM-47): how old the data is ("Data from 29 Dec."), `synced` being the day of the last update that changed something. */
+export function syncedDetail(synced: string): BioDetail {
+  const day = shortDate(synced).replace(/ \d{4}$/, '')
+  return { label: 'Updated', text: `Data from ${day}. The app looks for new data once a day.` }
+}
+
 /** His team now at the start of the line (SM-24): its logo, its code, and the team to pick in Team leaders. */
 export interface BioTeam {
   /** As the NBA writes it: "SAS". */

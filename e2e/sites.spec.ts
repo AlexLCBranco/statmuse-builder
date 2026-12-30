@@ -57,6 +57,14 @@ test.describe('at 1280x800', () => {
   })
 
   test('a roster player CraftedNBA has no page for: the button is shown but goes nowhere', async ({ page }) => {
+    // Made up: who has none changes with the daily update (SM-47).
+    await page.route(/\/assets\/bios-.*\.js$/, async (route) => {
+      const response = await route.fetch()
+      const text = await response.text()
+      const body = text.replace(/,"?crafted"?:["'`]nate-bittle["'`]/, '')
+      expect(body.length).toBeLessThan(text.length)
+      await route.fulfill({ response, body })
+    })
     await playerBox(page).fill('Nate Bittle')
     await expect(site(page, 'espn')).toHaveAttribute('href', /\/nba\/player\/splits\/_\/id\/\d+$/)
     await expect(site(page, 'crafted')).toHaveAttribute('aria-disabled', 'true')

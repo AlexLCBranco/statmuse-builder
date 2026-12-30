@@ -32,8 +32,7 @@ describe('the photo and shirt number (SM-21)', () => {
   })
 
   it('a roster player ESPN has no photo or number for shows nothing', () => {
-    expect(FACES['Rafael Castro']).toEqual({})
-    expect(picture('Rafael Castro')).toBeNull()
+    expect(pictureFor(q({ player: 'x' }), 'A', { A: {} })).toBeNull()
   })
 
   it('a photo with no number, or a number with no photo, shows what there is', () => {

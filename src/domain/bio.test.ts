@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ageOn, bioAgeYear, bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftUrl, longMoney, seasonLabel, shortMoney, withSalaries, yearWord, yearsLabel, yearsLeft, type Bio, type BioFit } from './bio'
+import { ageOn, bioAgeYear, bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftUrl, longMoney, seasonLabel, shortMoney, syncedDetail, withSalaries, yearWord, yearsLabel, yearsLeft, type Bio, type BioFit } from './bio'
 import { logoUrl } from './face'
 import { BIOS } from './data/bios'
 import { PLAYERS } from './data/players'
@@ -126,6 +126,12 @@ describe('the full details', () => {
   })
 })
 
+describe('how old the data is (SM-47)', () => {
+  it('the last row of the box says the day of the last update', () => {
+    expect(syncedDetail('2026-12-29')).toEqual({ label: 'Updated', text: 'Data from 29 Dec. The app looks for new data once a day.' })
+  })
+})
+
 describe('the synced data', () => {
   it('has a record for every roster player, in the shape the app reads', () => {
     for (const name of PLAYERS) expect(BIOS[name], name).toBeDefined()
@@ -226,10 +232,9 @@ describe('his pay this season, on the line (SM-24)', () => {
       expect(salary.pay, name).toBeGreaterThan(500_000)
       if (salary.lastSeason) expect(salary.lastSeason, name).toBeGreaterThanOrEqual(SALARIES_SEASON)
     }
-    // ESPN's numbers the owner approved (2026-12-16); LeBron James has none.
+    // ESPN's numbers the owner approved (2026-12-16).
     expect(SALARIES['Victor Wembanyama']?.pay).toBe(16_868_245)
     expect(SALARIES['Stephen Curry']?.pay).toBe(62_587_158)
-    expect(SALARIES['LeBron James']).toBeUndefined()
   })
 })
 

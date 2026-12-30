@@ -345,6 +345,15 @@ test.describe('SM-41 at 1280x800', () => {
   })
 })
 
+// ---- SM-47: the data updates itself once a day ----
+
+test('SM-47: the box ends with the day the data is from', { tag: '@live' }, async ({ page }) => {
+  await playerBox(page).fill('Stephen Curry')
+  await playerBox(page).blur()
+  await more(page).click()
+  await expect(details(page).locator(':scope > div').last()).toHaveText(/^UpdatedData from \d{1,2} [A-Z][a-z]{2}\. The app looks for new data once a day\.\s*$/)
+})
+
 // ---- SM-31: the TEAMS line in the details ----
 
 test.describe('SM-31 at 1280x800', () => {
