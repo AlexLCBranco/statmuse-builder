@@ -516,6 +516,8 @@ test('SM-14: the bio is one or two lines and the site buttons sit two per row', 
   await playerBox(page).blur()
   const line = page.getByTestId('bio-line')
   await expect(line).toContainText('·')
+  // The stand-in letters shown before the page's own font arrives are wider on some computers (CI): measure the real ones.
+  await page.evaluate(() => document.fonts.ready)
   // At most three lines of finger-sized (44px) parts: two before SM-26 added
   // his age and NBA year; on a phone the line wraps rather than give anything up.
   expect((await line.boundingBox())!.height).toBeLessThanOrEqual(3 * 44 + 1)

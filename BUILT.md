@@ -10,6 +10,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - SM-41 — Birthday, season numbers and shooting on the player's line (v0.55.0)
   After his age the line says when he was born, and under it are his minutes, points, rebounds, assists, shooting and games this season, read from ESPN when you pick him; the ⓘ box says them in whole words.
 
+### Internal
+- Two tests brought in line with the new player line: one waits for the page's own font (it failed on GitHub only), one expects the birthday on the live site
+
 ## 2026-12-24
 - SM-39 — "Other sites": a PropsMadness button for the player (v0.54.0)
   With a player picked, "PropsMadness · Props research" opens his page there; for a team, the league, or a name with an accent, apostrophe, dot or Jr./III it opens tonight's board.
