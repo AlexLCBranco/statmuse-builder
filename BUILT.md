@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- Other sites: the ESPN button no longer grows while a player loads (v0.57.1)
+  It says "Home, away, wins" from the start, so the Trades button does not jump to the next line.
 - SM-44 — A "Trades" button in Other sites (v0.57.0)
   A player gets "Basketball-Reference · Trades", which opens every trade and signing of his; a team does not have it.
 - SM-43 — Salary: years left on the line, and a click to the whole contract (v0.56.0)
