@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-29
+- SM-42 — One file of the players for the owner's other apps (v0.55.1)
+  Nothing changes on screen: every player's face, number, team and background is now also in `data/players.json`, for BetTracker to read.
 - SM-41 — Birthday, season numbers and shooting on the player's line (v0.55.0)
   After his age the line says when he was born, and under it are his minutes, points, rebounds, assists, shooting and games this season, read from ESPN when you pick him; the ⓘ box says them in whole words.
 

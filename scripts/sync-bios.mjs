@@ -8,6 +8,7 @@
 // team and per-game numbers of each. Nothing is guessed: a field ESPN does
 // not have is left out.
 import { writeFileSync } from 'node:fs'
+import { writePlayersFile } from './players-file.mjs'
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba'
 const CORE = 'https://sports.core.api.espn.com/v2/sports/basketball/leagues'
@@ -225,3 +226,6 @@ console.log(
     `CraftedNBA page ${count((b) => b.crafted)}, ` +
     `birth date ${count((b) => b.born)}, NBA year ${count((b) => b.experience !== undefined)}`,
 )
+
+// SM-42: the same data in one file for the other apps.
+await writePlayersFile()

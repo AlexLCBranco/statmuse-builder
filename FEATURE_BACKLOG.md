@@ -7,16 +7,6 @@ Dropped, never built, IDs not to be reused: SM-40 (2026-12-25, no safe link to H
 
 ## Ready
 
-From the owner's batch of 2026-12-28 (Claude chat).
-
-### SM-42 — One file of the players for the owner's other apps
-**In short:** Nothing changes on screen: the players' faces and background are also written to one file that BetTracker reads.
-**Batch:** A
-**Why (owner, 2026-12-28):** BetTracker's player pages need "all this information" of the line (bettracker BT-318).
-**What:** The sync scripts also write `data/players.json` at the repo's root (not in `public/`, so it is no request to the site): per player his name as searched, ESPN id, face address, number, team, birth date, first NBA season, draft (year, pick), colleges and home town, exactly what `faces.ts`, `bios.ts` and `players.ts` hold, plus `updated`. One test keeps it in step with those files. No salary in it.
-**Tests:** unit: the file matches the data files for three fixture players; a player with no college has none.
-**Estimate:** build ~25 min · suite ~8 min
-
 From the owner's batch of 2026-12-29 (Claude chat, 27 numbered notes with pictures; the StatMuse builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo.
 
 The header's three levels (owner, 2026-12-29): "i need the essentials on that statmuse builder header the still very important stuff but still less important on hover either because of size or whetever and everything lese i could want on links to other pages nthat have whatever information in depth". So, for a player and for a team: the line itself holds the essentials, a hover holds what matters but is too long for the line, and a link goes to a page with the depth. The items below follow it, and so does anything added to that header later.

@@ -1,6 +1,7 @@
 // Regenerates src/domain/data/players.ts from ESPN's public NBA roster API.
 // Run: npm run sync:players
 import { writeFileSync } from 'node:fs'
+import { writePlayersFile } from './players-file.mjs'
 
 const API = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba'
 
@@ -48,3 +49,6 @@ ${sorted.map((n) => `  ${JSON.stringify(n)},`).join('\n')}
 `,
 )
 console.log(`${season}: ${sorted.length} players from ${teams.length} teams`)
+
+// SM-42: the same data in one file for the other apps.
+await writePlayersFile()

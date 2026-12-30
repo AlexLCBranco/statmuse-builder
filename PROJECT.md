@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-29, v0.55.0_
+_Last updated: 2026-12-29, v0.55.1_
 
 ## What it is
 
@@ -321,6 +321,12 @@ Layers: `app -> features -> lib -> domain -> styles`
   1280), a long line wraps to two lines, which moves the page down once
   when it lands. Phones wrap as before with nothing given up (LeBron now
   takes three rows, was two). SM-41 changed the fitting, see the next one
+- **One file for the other apps** (v0.55.1, SM-42): `data/players.json` at the
+  repo's root (not in `public/`): each roster player's face, number, team,
+  birth date, first season, draft, colleges and home town, no salary.
+  `scripts/players-file.mjs` writes it; sync:players, sync:bios and
+  sync:faces call it at their end, and a unit test fails when it is not in
+  step. BetTracker (BT-318) reads it from GitHub's `main`
 - **Birthday and this season** (v0.55.0, SM-41): "22 · born 4 Jan 2004 · 4th
   year" (", birthday today" on the day), and a second line "31.2 MIN · 18.4
   PTS · 4.1 REB · 6.3 AST   FG 44.1% · 3P 36.8% · FT 81.0%   42 games". The

@@ -4,6 +4,7 @@
 //
 // Nothing is guessed: no number on ESPN, no number; no photo, no photo.
 import { writeFileSync } from 'node:fs'
+import { writePlayersFile } from './players-file.mjs'
 
 const API = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba'
 const PHOTO = (id) => `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`
@@ -61,3 +62,6 @@ export const FACES: Readonly<Record<string, Face>> = ${JSON.stringify(sorted)}
 )
 console.log(`${season}: ${names.length} players; number ${count((f) => f.number)}, photo ${count((f) => f.photo)}`)
 if (odd.length) console.log(`Photo at an unexpected address (left out):\n${odd.join('\n')}`)
+
+// SM-42: the same data in one file for the other apps.
+await writePlayersFile()
