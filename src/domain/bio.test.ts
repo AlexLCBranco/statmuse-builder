@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ageOn, bioAgeYear, bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftUrl, longMoney, seasonLabel, shortMoney, withSalaries, yearWord, yearsLabel, type Bio, type BioFit } from './bio'
+import { ageOn, bioAgeYear, bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftUrl, longMoney, seasonLabel, shortMoney, withSalaries, yearWord, yearsLabel, yearsLeft, type Bio, type BioFit } from './bio'
 import { logoUrl } from './face'
 import { BIOS } from './data/bios'
 import { PLAYERS } from './data/players'
@@ -179,9 +179,21 @@ describe('his pay this season, on the line (SM-24)', () => {
     expect(bioTeam(bio)).toMatchObject({ code: 'SAS' })
     expect(bioSalary(bio, 2027)).toEqual({
       text: '$16.9M',
-      title: 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season.',
+      years: 'last year',
+      title: 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season (per ESPN).',
     })
-    expect(bioDetails(bio, 2027).at(-1)).toEqual({ label: 'Pay', text: 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season.' })
+    expect(bioDetails(bio, 2027).at(-1)).toEqual({ label: 'Pay', text: 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season (per ESPN).' })
+  })
+
+  it('SM-43: the years left after this season, in words; nothing when the last season is not known', () => {
+    expect(yearsLeft(2027, 2027)).toBe('last year')
+    expect(yearsLeft(2028, 2027)).toBe('1 more yr')
+    expect(yearsLeft(2030, 2027)).toBe('3 more yrs')
+    expect(yearsLeft(undefined, 2027)).toBeUndefined()
+    // Old data: a deal that is already over says nothing.
+    expect(yearsLeft(2026, 2027)).toBeUndefined()
+    expect(bioSalary({ salary: { pay: 2_000_000, lastSeason: 2030 } }, 2027)).toMatchObject({ text: '$2M', years: '3 more yrs' })
+    expect(bioSalary({ salary: { pay: 2_000_000 } }, 2027)).not.toHaveProperty('years')
   })
 
   it('no end season known: the hover only gives the pay', () => {

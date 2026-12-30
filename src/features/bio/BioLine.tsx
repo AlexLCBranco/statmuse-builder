@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { bioAgeYear, bioDetails, bioParts, bioSalary, bioTeam, BIO_LAYOUTS } from '../../domain/bio'
+import { contractUrl } from '../../domain/salaryswish'
 import { NO_GAMES, seasonGroups, seasonText } from '../../domain/season'
 import { useDismiss } from '../../lib/useDismiss'
 import styles from './BioLine.module.css'
@@ -41,6 +42,7 @@ export function BioLine({ name, onPickTeam }: Props) {
   const season = salarySeason()
   const team = bio && bioTeam(bio)
   const pay = bio && bioSalary(bio, season)
+  const contract = contractUrl(name)
   const ageYear = bio && bioAgeYear(bio, today(), season)
   const stats = useSeasonStats(bio?.espn, season)
   const [hover, setHover] = useState(false)
@@ -116,16 +118,23 @@ export function BioLine({ name, onPickTeam }: Props) {
         </span>
       ),
     })
-  if (pay)
+  if (pay) {
+    // SM-24: his pay this season, short; the hover says it in full. SM-43:
+    // with the years left, and a click opens his whole contract.
+    const text = pay.years && fit < 4 ? `${pay.text} · ${pay.years}` : pay.text
     items.push({
       key: 'pay',
-      // SM-24: his pay this season, short; the hover says it in full.
-      node: (
+      node: contract ? (
+        <a className={styles.link} href={contract} target="_blank" rel="noopener noreferrer" title={`${pay.title} Click to see his whole contract on Salary Swish.`} data-testid="bio-pay">
+          {text} <span aria-hidden="true">↗</span>
+        </a>
+      ) : (
         <span className={styles.pay} title={pay.title} data-testid="bio-pay">
-          {pay.text}
+          {text}
         </span>
       ),
     })
+  }
   for (const part of bio ? bioParts(bio, fit) : [])
     items.push({
       key: part.key,

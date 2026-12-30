@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-29, v0.55.1_
+_Last updated: 2026-12-30, v0.56.0_
 
 ## What it is
 
@@ -321,6 +321,18 @@ Layers: `app -> features -> lib -> domain -> styles`
   1280), a long line wraps to two lines, which moves the page down once
   when it lands. Phones wrap as before with nothing given up (LeBron now
   takes three rows, was two). SM-41 changed the fitting, see the next one
+- **Years left and his whole contract** (v0.56.0, SM-43): "$40.8M · 4 more
+  yrs ↗" on the line (`yearsLeft` in `bio.ts`, from `salaries.ts`), a link to
+  his Salary Swish page (`contractUrl` in `salaryswish.ts`): each season,
+  options, trade kicker, player trade consent. In a tight window the years go
+  last (`fit` 4), the pay never. The hover says "per ESPN": ESPN counts an
+  option year for some (Brunson, Randle) and not for others (Beal, Sharpe),
+  and misses some new deals (Wembanyama, Amen Thompson read "last year" but
+  have signed again). Not Spotrac: on 2026-12-30 it answered this repo's
+  browser with 403, so its player numbers could not be read.
+  `npm run sync:salaryswish` reads the site's 30 team pages for the 40
+  players whose address breaks the usual rule (`data/salaryswish.ts`); all
+  531 roster players have a page.
 - **One file for the other apps** (v0.55.1, SM-42): `data/players.json` at the
   repo's root (not in `public/`): each roster player's face, number, team,
   birth date, first season, draft, colleges and home town, no salary.
@@ -715,7 +727,7 @@ This is a sample, not proof that every combination works.
   after the free-view limit resets), above all the game log rows: confirm
   each one really lists one row per game
 - Re-run `npm run sync:players`, then `npm run sync:bios`,
-  `npm run sync:faces`, `sync:salaries`, `sync:teams`, `sync:places` and `sync:bbref`,
+  `npm run sync:faces`, `sync:salaries`, `sync:teams`, `sync:places`, `sync:bbref` and `sync:salaryswish`,
   after trades/signings (all are snapshots)
 - After changing `domain/sites.ts`: `node scripts/check-sites.mjs` (opens
   every kind of link on ESPN, Basketball-Reference and CraftedNBA)

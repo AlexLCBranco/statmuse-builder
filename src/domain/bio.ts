@@ -143,20 +143,40 @@ export function longMoney(dollars: number): string {
 export interface BioSalary {
   /** "$16.9M" */
   text: string
-  /** "He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season." */
+  /** SM-43: the years left after this season: "2 more yrs", "1 more yr", "last year"; missing: not known. */
+  years?: string
+  /** "He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season (per ESPN)." */
   title: string
+}
+
+/**
+ * The years left on his deal after this season (SM-43), or undefined when
+ * its last season is not known (or is already over).
+ */
+export function yearsLeft(lastSeason: number | undefined, season: number): string | undefined {
+  if (!lastSeason || lastSeason < season) return undefined
+  const left = lastSeason - season
+  if (left === 0) return 'last year'
+  return left === 1 ? '1 more yr' : `${left} more yrs`
 }
 
 /**
  * His pay for the line, or null when the source has none (no "$0", no
  * "unknown"). `season` is the year this season ends (2027 is 2026-27).
+ *
+ * "per ESPN" (SM-43): ESPN counts an option year for some players (Jalen
+ * Brunson, Julius Randle) and not for others (Bradley Beal, Day'Ron Sharpe),
+ * and misses some new deals (Victor Wembanyama), so the hover can't say
+ * which. Checked against Salary Swish, 2026-12-30.
  */
 export function bioSalary(bio: Bio, season: number): BioSalary | null {
   const salary = bio.salary
   if (!salary || !(salary.pay > 0)) return null
-  const ends = salary.lastSeason ? ` His deal ends after the ${seasonLabel(salary.lastSeason)} season.` : ''
+  const ends = salary.lastSeason ? ` His deal ends after the ${seasonLabel(salary.lastSeason)} season (per ESPN).` : ''
+  const years = yearsLeft(salary.lastSeason, season)
   return {
     text: shortMoney(salary.pay),
+    ...(years && { years }),
     title: `He is paid ${longMoney(salary.pay)} this season (${seasonLabel(season)}).${ends}`,
   }
 }
@@ -262,10 +282,11 @@ function homePart(bio: Bio): BioPart | null {
 /**
  * How much the line gave up to fit on a computer (SM-26):
  * 0 everything; 1 the drafting team, when it is his team now; 2 also
- * "No US college"; 3 also his college (it stays in the details). Nothing is
- * ever cut short with "…".
+ * "No US college"; 3 also his college (it stays in the details); 4 also the
+ * years left on his deal (SM-43), never his pay. Nothing is ever cut short
+ * with "…".
  */
-export type BioFit = 0 | 1 | 2 | 3
+export type BioFit = 0 | 1 | 2 | 3 | 4
 
 /** One way to lay the line out: what it gives up, on one row or on two. */
 export interface BioLayout {
@@ -286,6 +307,7 @@ export const BIO_LAYOUTS: readonly BioLayout[] = [
   { fit: 1, wrap: true },
   { fit: 2, wrap: true },
   { fit: 3, wrap: true },
+  { fit: 4, wrap: true },
 ]
 
 /**

@@ -442,13 +442,13 @@ test('the background line fits and works by tap', async ({ page }, testInfo) => 
   await playerBox(page).blur()
   const line = page.getByTestId('bio-line')
   // SM-14: parts side by side, split by dots, wrapping whole when they must.
-  // His draft part alone is most of a line, so he needs three rows (LeBron
-  // fits in two, see the SM-14 test).
+  // His draft part alone is most of a line, and his pay is a link too (SM-43):
+  // four rows with something to tap or his hometown.
   // SM-26: on a phone nothing is given up; the parts wrap instead.
-  await expect(line).toHaveText('NYK·30·born 31 Aug 1996·9th year·$37.7M·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
+  await expect(line).toHaveText('NYK·30·born 31 Aug 1996·9th year·$37.7M · 2 more yrs ↗·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
   await expect(line.getByText('·').first()).toBeVisible()
   const tops = await line.locator('a, [data-testid="bio-home"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
-  expect(new Set(tops).size).toBeLessThanOrEqual(3)
+  expect(new Set(tops).size).toBeLessThanOrEqual(4)
   await line.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'background-line')
   // Both links are finger-sized.
@@ -873,7 +873,7 @@ test('SM-26: the longest line wraps in the same order, the page never scrolls si
   await playerBox(page).fill('Max Christie')
   await playerBox(page).blur()
   const line = page.getByTestId('bio-line')
-  await expect(line).toHaveText('DAL·23·born 10 Feb 2003·5th year·$8.3M·Draft 2022, round 2, pick 35 (LAL) ↗·Michigan State 2021-22 ↗·Arlington Heights, IL')
+  await expect(line).toHaveText('DAL·23·born 10 Feb 2003·5th year·$8.3M · 1 more yr ↗·Draft 2022, round 2, pick 35 (LAL) ↗·Michigan State 2021-22 ↗·Arlington Heights, IL')
   await expect(line).toHaveAttribute('data-fit', '0')
   // SM-41: his age and birthday stay together; his year may start the next row.
   const [age, born] = await Promise.all([page.getByTestId('bio-age').boundingBox(), page.getByTestId('bio-born').boundingBox()])
@@ -918,8 +918,13 @@ test('SM-24: the team and his pay start the background line, the page never scro
   expect((await team.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   // His pay sits next to it, never cut.
   const pay = page.getByTestId('bio-pay')
-  await expect(pay).toHaveText('$16.9M')
-  expect(await pay.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await expect(pay).toHaveText('$16.9M · last year ↗')
+  // SM-43: one piece with the years left, and as easy to tap as the team.
+  await expect(pay).toHaveAttribute('href', 'https://www.salaryswish.com/players/victor-wembanyama')
+  const payBox = (await pay.boundingBox())!
+  expect(payBox.height).toBeGreaterThanOrEqual(44)
+  expect(payBox.height).toBeLessThan(80)
+  expect(payBox.x + payBox.width).toBeLessThanOrEqual(390)
   await team.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'bio-team')
   await team.tap()
