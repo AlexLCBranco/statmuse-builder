@@ -3,6 +3,7 @@ import type { Bio } from './bio'
 import { TEAMS } from './options'
 import { effectivePeriod, effectiveStat, joinNames, playerBoxTeam, subject, type QueryState } from './query'
 import { possessive, TEAM_TRICODES } from './rotations'
+import { movesLink } from './transactions'
 
 /**
  * Links to other stats sites for the current selection (SM-5). Each site is
@@ -18,6 +19,8 @@ import { possessive, TEAM_TRICODES } from './rotations'
  *   20 of the league in every number at once.
  * - CraftedNBA: the shot chart and skill ratings (how well he shoots,
  *   passes, defends, compared with the league). StatMuse has neither.
+ * - Basketball-Reference's Transactions (SM-44): every trade and signing of
+ *   a player, the page the details box also links to (`movesLink`).
  * - NBA.com (SM-8): potential assists, from its passing table. StatMuse
  *   does not know this number.
  *
@@ -26,7 +29,7 @@ import { possessive, TEAM_TRICODES } from './rotations'
  * (scripts/check-sites.mjs, and e2e/sites.spec.ts in live runs).
  */
 
-export type Site = 'rotations' | 'espn' | 'bbref' | 'crafted' | 'nba' | 'hoopsjunkie' | 'salaryswish' | 'radarnba' | 'propsmadness'
+export type Site = 'rotations' | 'espn' | 'bbref' | 'trades' | 'crafted' | 'nba' | 'hoopsjunkie' | 'salaryswish' | 'radarnba' | 'propsmadness'
 
 export interface SiteLink {
   site: Site
@@ -292,6 +295,9 @@ export function siteLinks(
         `Find ${name} on the list.`,
       ),
     )
+    // SM-44: every trade and signing of his. Not Spotrac: it turns this repo's browser away (SM-43).
+    const moves = movesLink(name, player.bio?.bbref)
+    links.push({ site: 'trades', name: 'Basketball-Reference', what: 'Trades', href: moves.href, tip: moves.title })
   }
   return links
 }

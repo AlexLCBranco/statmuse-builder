@@ -25,7 +25,7 @@ interface Props {
  * second: there it keeps the row at two lines on a laptop (last, it made a
  * third line at 1280 px once his ESPN page loaded). Then come
  * PropsMadness (SM-39) and Radar NBA (SM-38), a live stat tracker. Salary
- * Swish (SM-29), a player's pay over his whole career, comes last.
+ * Swish (SM-29), after his trades (SM-44), a player's pay over his whole career, comes last.
  */
 export function SiteLinks({ query }: Props) {
   const name = bioPlayer(query, PLAYERS)
@@ -63,7 +63,7 @@ export function SiteLinks({ query }: Props) {
           data-testid={`site-${link.site}`}
         >
           <span className={link.site === 'rotations' ? `${styles.name} ${styles.highlight}` : styles.name}>{link.name}</span>
-          <span className={styles.what}>{link.what}</span>
+          <span className={link.site === 'trades' ? `${styles.what} ${styles.always}` : styles.what}>{link.what}</span>
           <span aria-hidden="true">↗</span>
         </a>
       ))}

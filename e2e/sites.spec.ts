@@ -25,7 +25,7 @@ test.describe('at 1280x800', () => {
     await expect(sites(page)).toHaveCount(0)
 
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'PropsMadnessProps research↗', 'Radar NBALive stat tracker↗', 'Basketball-ReferenceWhole career↗', 'ESPNHome, away, wins↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗', 'Salary SwishPay↗'])
+    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'PropsMadnessProps research↗', 'Radar NBALive stat tracker↗', 'Basketball-ReferenceWhole career↗', 'ESPNHome, away, wins↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗', 'Basketball-ReferenceTrades↗', 'Salary SwishPay↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/splits/_/id/5104157')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Victor+Wembanyama')
     await expect(site(page, 'crafted')).toHaveAttribute('href', 'https://craftednba.com/players/victor-wembanyama')
@@ -147,10 +147,11 @@ test.describe('SM-28 at 1366x768', () => {
     // Salary Swish fits there only with its short "Pay" ("Career pay" made a
     // third line). SM-38 and SM-39 add two more: three lines at both widths
     // (at 1280 only with Basketball-Reference before ESPN), which
-    // the owner is fine with (2026-12-24); what must fit is his own screen
+    // the owner is fine with (2026-12-24). SM-44's Trades makes a fourth at
+    // 1280 only; what must fit is his own screen
     // (the 1900x870 test below).
     await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
-    for (const [width, lines] of [[1366, 3], [1280, 3]] as const) {
+    for (const [width, lines] of [[1366, 3], [1280, 4]] as const) {
       await page.setViewportSize({ width, height: 768 })
       const rows = await sites(page).getByRole('link').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)
       expect(rows, `${width} px`).toBe(lines)
@@ -180,6 +181,30 @@ test.describe('SM-29 at 1280x800', () => {
     await page.goto('/?mode=leaders&team=Spurs')
     await expect(sites(page)).toBeVisible()
     await expect(pay).toHaveCount(0)
+  })
+})
+
+test.describe('SM-44 at 1280x800', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('Trades opens every trade and signing of his, only for a player', { tag: '@live' }, async ({ page, context }) => {
+    await context.route('https://www.basketball-reference.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }))
+    const trades = page.getByTestId('site-trades')
+    await playerBox(page).fill('James Harden')
+    await expect(trades).toHaveText('Basketball-ReferenceTrades↗')
+    await expect(trades).toHaveAttribute('href', 'https://www.basketball-reference.com/players/h/hardeja01.html#all_transactions')
+    await expect(trades).toHaveAttribute('title', /every trade, signing and waiver of James Harden/)
+    const popup = page.waitForEvent('popup')
+    await trades.click()
+    expect((await popup).url()).toBe('https://www.basketball-reference.com/players/h/hardeja01.html#all_transactions')
+
+    // A team, in either place: no button.
+    await playerBox(page).fill('warriors')
+    await expect(site(page, 'espn')).toHaveText('ESPNWhole team↗')
+    await expect(trades).toHaveCount(0)
+    await page.goto('/?mode=leaders&team=Spurs')
+    await expect(sites(page)).toBeVisible()
+    await expect(trades).toHaveCount(0)
   })
 })
 

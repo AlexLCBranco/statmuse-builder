@@ -11,14 +11,6 @@ From the owner's batch of 2026-12-29 (Claude chat, 27 numbered notes with pictur
 
 The header's three levels (owner, 2026-12-29): "i need the essentials on that statmuse builder header the still very important stuff but still less important on hover either because of size or whetever and everything lese i could want on links to other pages nthat have whatever information in depth". So, for a player and for a team: the line itself holds the essentials, a hover holds what matters but is too long for the line, and a link goes to a page with the depth. The items below follow it, and so does anything added to that header later.
 
-### SM-44 — A "Trades" button in Other sites
-**In short:** A player gets a "Trades" button in Other sites that opens every trade and signing of his, on Spotrac when it can.
-**Batch:** B
-**Why (owner, 2026-12-29, note 19):** "imma need trades that involved this player somewhere on statmuse builder gimme some ideas". Found in Claude chat: the hover box already lists his teams with how he got to each (SM-31) and has a link to every trade and signing (SM-32), and he asked without knowing they were there. So the one new thing is making it easy to find.
-**What:** A button in the Other sites row, for a player only, with the small text "Trades". First choice: his Transactions tab on Spotrac, when SM-43 has his Spotrac number (owner, 2026-12-29, on that page: "this transactions section is really cool and it already got the new wizards information"); the button then reads "Spotrac · Trades". Without a number, or if SM-43 ended without Spotrac: the same page as the hover box's moves link (`movesLink`), reading "Basketball-Reference · Trades". The hover box keeps its link. Phone: it wraps with the other buttons.
-**Tests:** unit: the button's address is the moves link's. e2e desktop and phone: the button is there for a player and not for a team.
-**Estimate:** build ~15 min · suite ~8 min
-
 ### SM-45 — A team gets its own line: record, place and coach
 **In short:** Picking a team shows a line under the buttons with its record, its place in the conference and its head coach, and more on hover.
 **Batch:** C

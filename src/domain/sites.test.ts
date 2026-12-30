@@ -5,6 +5,7 @@ import { BIOS } from './data/bios'
 import { STAT_OPTIONS, TEAMS } from './options'
 import { DEFAULT_QUERY, type QueryState } from './query'
 import { TEAM_TRICODES } from './rotations'
+import { movesLink } from './transactions'
 import {
   bbrefTeamCode,
   espnLeagueUrl,
@@ -37,7 +38,21 @@ describe('siteLinks', () => {
       'ESPN · Home, away, wins -> https://www.espn.com/nba/player/splits/_/id/1966',
       'CraftedNBA · Shot chart -> https://craftednba.com/players/lebron-james',
       'NBA.com · Potential assists -> https://www.nba.com/stats/players/passing?TeamID=1610612747&Outcome=W',
+      'Basketball-Reference · Trades -> https://www.basketball-reference.com/search/search.fcgi?search=LeBron+James',
     ])
+  })
+
+  it('SM-44: Trades opens the same page as the link in the details; only for a roster player', () => {
+    const trades = (query: QueryState, player: SitePlayer = NOBODY) => siteLinks(query, player, SEASON).find((l) => l.site === 'trades')
+    const harden = trades(q({ player: 'James Harden' }), { name: 'James Harden', bio: { bbref: 'hardeja01' } })!
+    expect(harden.href).toBe('https://www.basketball-reference.com/players/h/hardeja01.html#all_transactions')
+    expect(harden.href).toBe(movesLink('James Harden', 'hardeja01').href)
+    // No page of his known: the search, as in the details.
+    expect(trades(q({ player: 'Michael Ajayi' }), { name: 'Michael Ajayi', bio: {} })!.href).toBe(movesLink('Michael Ajayi', undefined).href)
+    expect(trades(q({ player: 'warriors' }))).toBeUndefined()
+    expect(trades(q({ mode: 'leaders', team: 'Nets' }))).toBeUndefined()
+    expect(trades(q({ mode: 'leaders', team: 'NBA' }))).toBeUndefined()
+    expect(trades(q({ player: 'Michael Jordan' }))).toBeUndefined()
   })
 
   it('Game by game: ESPN opens his game log instead', () => {
@@ -48,7 +63,7 @@ describe('siteLinks', () => {
 
   it('while his record loads: the same three buttons, ESPN as a search, CraftedNBA not yet a link', () => {
     const links = siteLinks(q({ player: 'LeBron James' }), { name: 'LeBron James', bio: null }, SEASON)
-    expect(links.map((l) => l.site)).toEqual(['bbref', 'espn', 'crafted', 'nba'])
+    expect(links.map((l) => l.site)).toEqual(['bbref', 'espn', 'crafted', 'nba', 'trades'])
     expect(links[1]!.href).toBe('https://www.espn.com/search/_/q/LeBron%20James')
     expect(links[2]!.href).toBeNull()
     expect(links[3]!.href).toBeNull()
@@ -164,7 +179,7 @@ describe('NBA.com potential assists (SM-8)', () => {
   it('leaves out what NBA.com cannot pick, and says so in the hover', () => {
     const query = { quarter: 'in the 4th quarter', rest: 'on the second night of a back to back', withPlayer: ['DeMar DeRozan'], without: ['Zach LaVine'], vsPlayer: 'LeBron James', period: 'career' }
     expect(url(query)).toBe('?TeamID=1610612758')
-    const link = siteLinks(q({ player: 'Domantas Sabonis', ...query }), { name: 'Domantas Sabonis', bio: { espn: '1', team: 'SAC' } }, SEASON, TODAY).at(-1)!
+    const link = siteLinks(q({ player: 'Domantas Sabonis', ...query }), { name: 'Domantas Sabonis', bio: { espn: '1', team: 'SAC' } }, SEASON, TODAY).find((l) => l.site === 'nba')!
     expect(link.tip).toBe(
       'NBA.com: how the Kings players pass, with potential assists. A potential assist is a pass to a teammate who shoots right away, made or missed. ' +
         "Find Domantas Sabonis on the list. NBA.com can't pick the 4th quarter, games against LeBron James, games with DeMar DeRozan, games without Zach LaVine, back-to-backs, a whole career, so it shows all games for that.",
@@ -202,7 +217,7 @@ describe('the synced data', () => {
 describe('SM-23: several names in a box', () => {
   const TODAY = '2026-12-01'
   const sabonis = { name: 'Domantas Sabonis', bio: { espn: '1', team: 'SAC' } } as SitePlayer
-  const nba = (changes: Partial<QueryState>) => siteLinks(q({ player: 'Domantas Sabonis', ...changes }), sabonis, SEASON, TODAY).at(-1)!
+  const nba = (changes: Partial<QueryState>) => siteLinks(q({ player: 'Domantas Sabonis', ...changes }), sabonis, SEASON, TODAY).find((l) => l.site === 'nba')!
 
   it('NBA.com takes the first opponent, and its tooltip says so', () => {
     const link = nba({ opponent: ['Lakers', 'Celtics'] })

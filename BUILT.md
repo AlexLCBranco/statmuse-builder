@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- SM-44 — A "Trades" button in Other sites (v0.57.0)
+  A player gets "Basketball-Reference · Trades", which opens every trade and signing of his; a team does not have it.
 - SM-43 — Salary: years left on the line, and a click to the whole contract (v0.56.0)
   The player's line says "$40.8M · 4 more yrs", and a click on it opens his whole contract on Salary Swish (Spotrac turns our browser away); the Salary Swish button now finds the 40 players it missed, like Shai Gilgeous-Alexander.
 

@@ -77,6 +77,11 @@
     display: none;
   }
 
+  /* SM-44: a second Basketball-Reference button, so it says which one it is. */
+  .what.always {
+    display: inline;
+  }
+
   .link {
     justify-content: space-between;
   }

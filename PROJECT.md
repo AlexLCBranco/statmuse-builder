@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-30, v0.56.0_
+_Last updated: 2026-12-30, v0.57.0_
 
 ## What it is
 
@@ -69,7 +69,7 @@ Layers: `app -> features -> lib -> domain -> styles`
     plain name (486 of 531). Its board linked no name with an accent,
     apostrophe, dot or suffix on 2026-12-24, so those players, teams, the
     league and off-roster names open the board (/nba/props). Nine buttons
-    take three lines at 1280 and 1366 px, which the owner is fine with (at
+    took three lines at 1280 and 1366 px (ten since SM-44), which the owner is fine with (at
     1280 only with Basketball-Reference before ESPN); at his own screen (1900x870) the whole page must fit with nothing
     to scroll (`e2e/sites.spec.ts`)
   - `rotations.ts` — the Hoop Rotations button (first in Other sites):
@@ -321,6 +321,11 @@ Layers: `app -> features -> lib -> domain -> styles`
   1280), a long line wraps to two lines, which moves the page down once
   when it lands. Phones wrap as before with nothing given up (LeBron now
   takes three rows, was two). SM-41 changed the fitting, see the next one
+- **Trades button** (v0.57.0, SM-44): "Basketball-Reference · Trades" in Other
+  sites, before Salary Swish, for a roster player only; the same address as
+  the details' moves link (`movesLink`). On a phone it is the one button that
+  keeps its small word, next to the other Basketball-Reference one. Ten
+  buttons: four lines at 1280, three at 1366, two at the owner's 1900x870.
 - **Years left and his whole contract** (v0.56.0, SM-43): "$40.8M · 4 more
   yrs ↗" on the line (`yearsLeft` in `bio.ts`, from `salaries.ts`), a link to
   his Salary Swish page (`contractUrl` in `salaryswish.ts`): each season,
