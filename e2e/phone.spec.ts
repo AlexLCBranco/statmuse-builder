@@ -511,16 +511,15 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
 
 // ---- SM-14: bio and Other sites take less room ----
 
-test('SM-14: the bio is one or two lines and the site buttons sit two per row', { tag: '@live' }, async ({ page, browser }, testInfo) => {
+test('SM-14: the bio is four lines at most and the site buttons sit two per row', { tag: '@live' }, async ({ page, browser }, testInfo) => {
   await playerBox(page).fill('LeBron James')
   await playerBox(page).blur()
   const line = page.getByTestId('bio-line')
   await expect(line).toContainText('·')
-  // The stand-in letters shown before the page's own font arrives are wider on some computers (CI): measure the real ones.
-  await page.evaluate(() => document.fonts.ready)
-  // At most three lines of finger-sized (44px) parts: two before SM-26 added
-  // his age and NBA year; on a phone the line wraps rather than give anything up.
-  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(3 * 44 + 1)
+  // At most four lines of finger-sized (44px) parts: on a phone the line wraps
+  // rather than give anything up. With his birthday (SM-41) he takes three on
+  // Windows with 8px to spare, and four on GitHub's Linux.
+  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(4 * 44 + 1)
   for (const part of ['bio-draft', 'bio-home']) {
     const box = (await page.getByTestId(part).boundingBox())!
     expect(box.height, part).toBeGreaterThanOrEqual(44)
