@@ -7,11 +7,13 @@ import { PLAYERS } from '../../domain/data/players'
 import { buildQuestion, isReady, questionParts, tooManyFilters, type QueryState, type SwapKind } from '../../domain/query'
 import { shareContent } from '../../domain/share'
 import { statmuseUrl } from '../../domain/slug'
+import { lineTeam } from '../../domain/teamInfo'
 import { WHITEBOARD_COPIED, WHITEBOARD_OFF, whiteboardPaste } from '../../domain/whiteboard'
 import { copyText, selectContents } from '../../lib/clipboard'
 import { canShare, share } from '../../lib/share'
 import { PHONE_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { BioLine } from '../bio/BioLine'
+import { TeamLine } from '../bio/TeamLine'
 import { useBio } from '../bio/useBio'
 import { SiteLinks } from '../sites/SiteLinks'
 import styles from './QuestionCard.module.css'
@@ -45,6 +47,8 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
   const url = statmuseUrl(question)
   // The roster player whose draft, college and hometown show after the buttons.
   const bioName = bioPlayer(query, PLAYERS)
+  // SM-45: or the team whose record and coach stand there.
+  const team = lineTeam(query)
   const urlElement = useRef<HTMLDivElement>(null)
   const [toast, setToast] = useState('')
   // SM-12: the text the whiteboard reads; null when its card can't draw this question.
@@ -190,6 +194,7 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
         </button>
         {/* key: a new player starts with the details closed. */}
         {bioName && <BioLine key={bioName} name={bioName} onPickTeam={onPickTeam} />}
+        {team && <TeamLine key={team} team={team} />}
       </div>
       <p className={styles.note} role="status" data-testid="whiteboard-note">
         {note}

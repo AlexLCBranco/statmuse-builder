@@ -11,20 +11,6 @@ From the owner's batch of 2026-12-29 (Claude chat, 27 numbered notes with pictur
 
 The header's three levels (owner, 2026-12-29): "i need the essentials on that statmuse builder header the still very important stuff but still less important on hover either because of size or whetever and everything lese i could want on links to other pages nthat have whatever information in depth". So, for a player and for a team: the line itself holds the essentials, a hover holds what matters but is too long for the line, and a link goes to a page with the depth. The items below follow it, and so does anything added to that header later.
 
-### SM-45 — A team gets its own line: record, place and coach
-**In short:** Picking a team shows a line under the buttons with its record, its place in the conference and its head coach, and more on hover.
-**Batch:** C
-**Why (owner, 2026-12-29, note 21, picture of "Warriors game log last 5 games" with the buttons and Other sites but no line under them):** "with teams i should get other stuff in here like full team salaries team owner gm whatever else u could think of nthat could be relevant im all ears". Of what Claude chat listed he cut the next game and injuries, and agreed to the split into three levels: "sure it works ill see what it looks like once it gets built".
-**What:**
-1. Where a player's line stands, when a team is picked (in Team leaders, and a team typed in the Player box).
-2. On the line: the record and place ("18-13 · 6th West") and the head coach.
-3. On hover (and the "i" button on a phone): of the record, home and away records, the last 10 and the streak; of the coach, the owner and the general manager, with "checked 29 Dec 2026"; of the team, its arena and city.
-4. Sources: record, place, coach and arena from ESPN's free team record (the source the player's line uses), synced with the other data (and by SM-47's daily job once that ships); the line says nothing it does not have. Owner and general manager from one small file kept by hand for the 30 teams, with the date it was checked: fill it from each team's official site, list all 30 in the report for the owner to look over, and leave a team out when it is not sure. Never guessed.
-5. The slot keeps its place while the data loads, as the player's line does. Phone: it wraps.
-**Chosen in Claude chat, not yet confirmed by the owner:** owner and general manager are on hover, not on the line (he was asked and said the split works).
-**Tests:** unit: the line and each hover from fixtures; a team with no coach known. e2e desktop and phone: a team's line and its hover; one `@live`.
-**Estimate:** build ~90 min · suite ~8 min
-
 ### SM-46 — A team's links: payroll and the apron, draft picks, depth chart, moves
 **In short:** A team gets links to its payroll and cap page (which says whether it is over the apron), its draft picks with their protections, its depth chart and its trades.
 **Batch:** C

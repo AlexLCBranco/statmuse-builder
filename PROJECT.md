@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-30, v0.57.1_
+_Last updated: 2026-12-30, v0.58.0_
 
 ## What it is
 
@@ -88,6 +88,14 @@ Layers: `app -> features -> lib -> domain -> styles`
     age today and NBA year ("22 · 4th year") from `born` / `experience` /
     `debut` in the bios; `BIO_LAYOUTS` is what the line gives up, on one row
     or two, to fit on a computer (BioLine measures it)
+  - `teamInfo.ts` + `data/teamInfo.ts` (SM-45) — a team's line (`bio/TeamLine`):
+    record, place, coach, and in the box home / away / last 10 / streak,
+    owner, general manager, arena. `npm run sync:team-info` (ESPN; the arena
+    is where most home games are, ESPN's own team record has old ones;
+    `teamInfoSync.ts` reads the answers and refuses half ones). The
+    numbers are as old as the last sync until SM-47. Owner and manager:
+    `data/teamPeople.ts`, by hand, with the date checked; 11 teams have no
+    manager there (no such job title, empty, or unclear)
   - `season.ts` (SM-41) — his numbers this season: ESPN's address for them,
     reading its answer, the short line and the whole words. The browser
     asks ESPN when a player is picked (`bio/useSeasonStats.ts`)

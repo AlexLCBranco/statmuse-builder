@@ -1,7 +1,7 @@
 {
   "name": "statmuse-builder",
   "private": true,
-  "version": "0.57.1",
+  "version": "0.58.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "sync:faces": "node scripts/sync-faces.mjs",
     "sync:salaries": "node scripts/sync-salaries.mjs",
     "sync:teams": "node scripts/sync-teams.mjs",
+    "sync:team-info": "node scripts/sync-team-info.mjs",
     "sync:places": "node scripts/sync-places.mjs",
     "sync:salaryswish": "node scripts/sync-salaryswish.mjs",
     "sync:bbref": "node scripts/sync-bbref.mjs",

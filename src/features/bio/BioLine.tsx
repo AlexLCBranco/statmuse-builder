@@ -5,6 +5,7 @@ import { contractUrl } from '../../domain/salaryswish'
 import { NO_GAMES, seasonGroups, seasonText } from '../../domain/season'
 import { useDismiss } from '../../lib/useDismiss'
 import styles from './BioLine.module.css'
+import { MoreButton } from './MoreButton'
 import { salarySeason, useBio } from './useBio'
 import { useSeasonStats } from './useSeasonStats'
 
@@ -168,20 +169,7 @@ export function BioLine({ name, onPickTeam }: Props) {
               </Fragment>
             ))}
           </span>
-          <button
-            type="button"
-            className={styles.more}
-            aria-label={`More about where ${name} comes from`}
-            title="Show the full details"
-            aria-expanded={open}
-            onClick={() => setPinned((wasPinned) => !wasPinned)}
-          >
-            <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true">
-              <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
-              <path d="M8 7.2v4.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              <circle cx="8" cy="4.8" r="1" fill="currentColor" />
-            </svg>
-          </button>
+          <MoreButton label={`More about where ${name} comes from`} open={open} onClick={() => setPinned((wasPinned) => !wasPinned)} />
           {open && (
             <div className={styles.details} role="group" aria-label={`About ${name}`} data-testid="bio-details">
               <div className={styles.name}>{name}</div>

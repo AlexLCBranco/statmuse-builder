@@ -1004,3 +1004,19 @@ test('SM-35: on a phone nothing has the cursor when the site opens', async ({ pa
   await page.waitForTimeout(200)
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY')
 })
+
+// ---- SM-45: a team's own line ----
+
+test('SM-45: a team has its line on the phone too: it wraps, and "i" opens the rest', { tag: '@live' }, async ({ page }, testInfo) => {
+  await page.goto('/?mode=leaders&team=Timberwolves')
+  const line = page.getByTestId('team-line-text')
+  await expect(line).toHaveText(/^MIN·\d+-\d+ · \d+(st|nd|rd|th) West·Coach [A-Z]/)
+  const details = page.getByTestId('team-details')
+  await expect(details).toHaveCount(0)
+  await page.getByRole('button', { name: 'More about the Timberwolves' }).tap()
+  await expect(details).toContainText('Marc Lore and Alex Rodriguez')
+  await expect(details).toContainText('Target Center')
+  await expectFits(page, testInfo, 'sm45-team-line')
+  await page.getByTestId('question').tap()
+  await expect(details).toHaveCount(0)
+})
