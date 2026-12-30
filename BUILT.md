@@ -16,6 +16,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - SM-43 — Salary: years left on the line, and a click to the whole contract (v0.56.0)
   The player's line says "$40.8M · 4 more yrs", and a click on it opens his whole contract on Salary Swish (Spotrac turns our browser away); the Salary Swish button now finds the 40 players it missed, like Shai Gilgeous-Alexander.
 
+### Internal
+- Live tests: a file still loading when a test ends no longer stops the run
+
 ## 2026-12-29
 - SM-42 — One file of the players for the owner's other apps (v0.55.1)
   Nothing changes on screen: every player's face, number, team and background is now also in `data/players.json`, for BetTracker to read.

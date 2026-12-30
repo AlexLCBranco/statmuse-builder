@@ -83,6 +83,8 @@ export const test = base.extend({
     if (!process.env.BASE_URL) await context.route(SEASON_URL, (route) => route.fulfill({ json: SEASON, headers: { 'access-control-allow-origin': '*' } }))
     const missing = watchAssets(context)
     await provide(context)
+    // A file still on its way when a test ends (live runs fetch them here) is not a fault.
+    await context.unrouteAll({ behavior: 'ignoreErrors' })
     if (missing.length > 0) {
       throw new Error(`The site did not serve a file the page needs, so this test's result means nothing: ${missing.join(', ')}. If it is HTTP 403, wait until the site answers 200 and run again.`)
     }
