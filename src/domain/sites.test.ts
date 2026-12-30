@@ -65,6 +65,9 @@ describe('siteLinks', () => {
     const links = siteLinks(q({ player: 'LeBron James' }), { name: 'LeBron James', bio: null }, SEASON)
     expect(links.map((l) => l.site)).toEqual(['bbref', 'espn', 'crafted', 'nba', 'trades'])
     expect(links[1]!.href).toBe('https://www.espn.com/search/_/q/LeBron%20James')
+    // Its final words already, so nothing moves when the record lands (SM-44).
+    expect(links[1]!.what).toBe('Home, away, wins')
+    expect(siteLinks(q({ player: 'LeBron James', view: 'gamelog' }), { name: 'LeBron James', bio: null }, SEASON)[1]!.what).toBe('Every game')
     expect(links[2]!.href).toBeNull()
     expect(links[3]!.href).toBeNull()
     expect(links[3]!.tip).toContain("LeBron James' team's")

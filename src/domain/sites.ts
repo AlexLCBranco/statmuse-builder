@@ -236,11 +236,14 @@ export function siteLinks(
   const name = player.name ?? who
   const espnId = player.bio?.espn
   const gameLog = isGameLog(query)
+  // While a roster player's record loads the button already has its final words:
+  // growing from "Search" pushed the Trades button to the next line (SM-44).
+  const loading = player.name !== null && !player.bio
   const espn: SiteLink = !espnId
     ? {
         site: 'espn',
         name: 'ESPN',
-        what: 'Search',
+        what: !loading ? 'Search' : gameLog ? 'Every game' : 'Home, away, wins',
         href: `${ESPN}/search/_/q/${encodeURIComponent(name)}`,
         tip: `ESPN: search for ${name}.`,
       }
