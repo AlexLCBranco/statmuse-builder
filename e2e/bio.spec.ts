@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test.js'
+import { expect, SEASON_URL, test, type Page } from './test.js'
 
 /**
  * SM-4: the player's draft spot, college and hometown after the action
@@ -25,19 +25,22 @@ const more = (page: Page) => page.getByRole('button', { name: /^More about where
 test.describe('SM-26 at 1366x768', () => {
   test.use({ viewport: { width: 1366, height: 768 } })
 
-  const oneLine = async (page: Page) => {
+  const whole = async (page: Page, height: number) => {
     const box = (await line(page).boundingBox())!
-    expect(box.height).toBeLessThanOrEqual(45)
+    expect(box.height).toBeLessThanOrEqual(height)
     // Nothing runs past the line's end, and no part is cut short.
     expect(await line(page).evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
     const cut = await line(page).evaluate((el) => [...el.querySelectorAll('*')].filter((c) => c.scrollWidth > c.clientWidth + 1 || getComputedStyle(c).textOverflow === 'ellipsis').length)
     expect(cut).toBe(0)
   }
+  const oneLine = (page: Page) => whole(page, 45)
+  // SM-41: with the birthday, the longest ones take two rows.
+  const twoRows = (page: Page) => whole(page, 49)
 
   test('Wembanyama: team, age, NBA year and pay, then where he came from, on one line', { tag: '@live' }, async ({ page }) => {
     await playerBox(page).fill('Victor Wembanyama')
     await playerBox(page).blur()
-    await expect(line(page)).toHaveText('SAS·22·4th year·$16.9M·Draft 2023, pick 1 (SAS) ↗·No US college·France')
+    await expect(line(page)).toHaveText('SAS·22·born 4 Jan 2004·4th year·$16.9M·Draft 2023, pick 1 (SAS) ↗·No US college·France')
     await oneLine(page)
     // Age and year are one pair, with one hover for both.
     const pair = page.getByTestId('bio-age-year')
@@ -48,12 +51,13 @@ test.describe('SM-26 at 1366x768', () => {
     await expect(details(page)).toContainText('This is his 4th NBA season; his first was 2023-24.')
   })
 
-  test('the longest line in the data (Max Christie) fits on one line, nothing cut, the details keep it all', async ({ page }) => {
+  test('the longest line in the data (Max Christie) fits on two rows, nothing cut or left out', async ({ page }) => {
     await playerBox(page).fill('Max Christie')
     await playerBox(page).blur()
     await expect(page.getByTestId('bio-home')).toHaveText('Arlington Heights, IL')
-    await expect(page.getByTestId('bio-age-year')).toHaveText('23·5th year')
-    await oneLine(page)
+    await expect(page.getByTestId('bio-age-year')).toHaveText('23·born 10 Feb 2003·5th year')
+    await twoRows(page)
+    await expect(page.getByTestId('bio-college')).toHaveText('Michigan State 2021-22 ↗')
     // His drafting team is not his team now, so it stays.
     await expect(page.getByTestId('bio-draft')).toHaveText('Draft 2022, round 2, pick 35 (LAL) ↗')
     await line(page).hover()
@@ -77,9 +81,9 @@ test.describe('at 1280x800', () => {
     await playerBox(page).click()
     await playerBox(page).pressSequentially('jalen bru')
     await page.getByRole('listbox', { name: 'Players and teams', exact: true }).getByRole('option', { name: 'Jalen Brunson' }).click()
-    // SM-26: at 1280 his whole line is too long, so his college moves into
-    // the details (and the line wraps; one line is promised from 1366).
-    await expect(line(page)).toHaveText('NYK·30·9th year·$37.7M·Draft 2018, round 2, pick 33 (DAL) ↗·New Brunswick, NJ')
+    // SM-26: at 1280 his whole line is too long even for two rows, so his
+    // college moves into the details.
+    await expect(line(page)).toHaveText('NYK·30·born 31 Aug 1996·9th year·$37.7M·Draft 2018, round 2, pick 33 (DAL) ↗·New Brunswick, NJ')
 
     const draft = page.getByTestId('bio-draft')
     await expect(draft).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2018.html')
@@ -116,9 +120,9 @@ test.describe('at 1280x800', () => {
     await expect(team).toHaveText('SAS')
     await expect(team).toHaveAttribute('title', 'Show the Spurs team leaders')
     await expect(team.locator('img')).toHaveAttribute('src', /teamlogos\/nba\/500\/sa\.png/)
-    // Still one line on desktop.
+    // Two rows at most on desktop (SM-41).
     const box = (await line(page).boundingBox())!
-    expect(box.height).toBeLessThanOrEqual(45)
+    expect(box.height).toBeLessThanOrEqual(49)
     await team.click()
     await expect(page).toHaveURL(/mode=leaders/)
     await expect(page.getByRole('combobox', { name: 'Team', exact: true })).toHaveValue('Spurs')
@@ -131,8 +135,8 @@ test.describe('at 1280x800', () => {
     const pay = page.getByTestId('bio-pay')
     await expect(pay).toHaveText('$16.9M')
     await expect(pay).toHaveAttribute('title', 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season.')
-    // Still one line on desktop.
-    expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(45)
+    // Two rows at most on desktop (SM-41).
+    expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(49)
     await more(page).click()
     await expect(details(page)).toContainText('He is paid $16,868,245 this season (2026-27).')
 
@@ -145,18 +149,18 @@ test.describe('at 1280x800', () => {
 
   test('drafted first, no US college, from abroad; undrafted with two colleges', async ({ page }) => {
     await playerBox(page).fill('Victor Wembanyama')
-    // SM-26: at 1280 his line gives up "(SAS)" (his team now) and "No US college" to stay on one line.
-    await expect(line(page)).toHaveText('SAS·22·4th year·$16.9M·Draft 2023, pick 1 ↗·France')
-    expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(45)
+    // SM-41: at 1280 his line takes two rows, with all of it.
+    await expect(line(page)).toHaveText('SAS·22·born 4 Jan 2004·4th year·$16.9M·Draft 2023, pick 1 (SAS) ↗·No US college·France')
+    expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(49)
     await expect(page.getByTestId('bio-draft')).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2023.html')
-    // Wider, it has room for all of it. No college: plain text, not a link.
+    // Wider, the same. No college: plain text, not a link.
     await page.setViewportSize({ width: 1440, height: 800 })
-    await expect(line(page)).toHaveText('SAS·22·4th year·$16.9M·Draft 2023, pick 1 (SAS) ↗·No US college·France')
+    await expect(line(page)).toHaveText('SAS·22·born 4 Jan 2004·4th year·$16.9M·Draft 2023, pick 1 (SAS) ↗·No US college·France')
     expect(await page.getByTestId('bio-college').evaluate((el) => el.tagName)).toBe('SPAN')
     await page.setViewportSize({ width: 1280, height: 800 })
 
     await playerBox(page).fill('austin reaves')
-    await expect(line(page)).toHaveText('LAL·28·6th year·Not drafted·Oklahoma 2019-21 ↗·Newark, AR')
+    await expect(line(page)).toHaveText('LAL·28·born 29 May 1998·6th year·Not drafted·Oklahoma 2019-21 ↗·Newark, AR')
     expect(await page.getByTestId('bio-draft').evaluate((el) => el.tagName)).toBe('SPAN')
     await expect(page.getByTestId('bio-college')).toHaveAttribute('href', 'https://www.espn.com/mens-college-basketball/team/stats/_/id/201/season/2021')
   })
@@ -208,18 +212,17 @@ test.describe('at 1280x800', () => {
       await expect(bio(page), typed).toHaveCount(0)
     }
     await playerBox(page).fill('LeBron James')
-    await expect(line(page)).toHaveText('PHI·41·24th year·Draft 2003, pick 1 (CLE) ↗·Akron, OH')
+    await expect(line(page)).toHaveText('PHI·41·born 30 Dec 1984·24th year·Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH')
     // Game by game: the same player, the same line.
     await page.getByRole('group', { name: 'How', exact: true }).getByRole('button', { name: 'Game by game' }).click()
-    await expect(line(page)).toHaveText('PHI·41·24th year·Draft 2003, pick 1 (CLE) ↗·Akron, OH')
+    await expect(line(page)).toHaveText('PHI·41·born 30 Dec 1984·24th year·Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH')
     // Team leaders: no player, no line.
     await page.getByTestId('where-leaders').click()
     await expect(bio(page)).toHaveCount(0)
   })
 
   test('the data loads only after a player is picked, and nothing jumps when it lands', async ({ page }) => {
-    // SM-26: from 1366 the line is always one line; narrower, a long line
-    // wraps to two (nothing is cut), which moves the page once.
+    // SM-41: the slot keeps room for two rows and his season from the start.
     await page.setViewportSize({ width: 1366, height: 800 })
     const requested: string[] = []
     page.on('request', (request) => {
@@ -250,6 +253,68 @@ test.describe('at 1280x800', () => {
       await page.waitForTimeout(300)
       expect(await page.evaluate(() => (window as { __cls?: number }).__cls ?? 0), url).toBeLessThan(0.02)
     }
+  })
+})
+
+// ---- SM-41: his birthday, and his numbers this season ----
+
+test.describe('SM-41 at 1280x800', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  const season = (page: Page) => page.getByTestId('bio-season')
+
+  test('his birthday follows his age, his season comes under the line, the details say it in whole words', { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill('Victor Wembanyama')
+    await playerBox(page).blur()
+    await expect(page.getByTestId('bio-born')).toHaveText('born 4 Jan 2004')
+    // Live, the numbers are ESPN's own of today; here they are the fixture's.
+    await expect(season(page)).toHaveText(
+      process.env.BASE_URL
+        ? /^[\d.]+ MIN·[\d.]+ PTS·[\d.]+ REB·[\d.]+ ASTFG [\d.]+%·3P [\d.]+%·FT [\d.]+%\d+ games?$/
+        : '31.2 MIN·18.4 PTS·10.1 REB·6.3 ASTFG 44.1%·3P 36.8%·FT 81.0%42 games',
+    )
+    // One row, under the line.
+    const [first, second] = [(await line(page).boundingBox())!, (await season(page).boundingBox())!]
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
+    expect(second.height).toBeLessThanOrEqual(25)
+    await more(page).click()
+    await expect(page.getByTestId('bio-season-text')).toContainText(/Each game: [\d.]+ minutes, [\d.]+ points, [\d.]+ rebounds and [\d.]+ assists\. He makes [\d.]+% of all his shots \(FG\)/)
+  })
+
+  test('on his birthday the line says so', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-04T12:00:00'))
+    await playerBox(page).fill('Victor Wembanyama')
+    await expect(page.getByTestId('bio-age-year')).toHaveText('23·born 4 Jan 2004, birthday today·4th year')
+  })
+
+  test('no games yet: it says so; ESPN not answering: only the first line, nothing moves', async ({ page, context }) => {
+    const headers = { 'access-control-allow-origin': '*' }
+    await context.route(SEASON_URL, (route) => route.fulfill({ status: 404, json: { error: { code: 404 } }, headers }))
+    await playerBox(page).fill('Victor Wembanyama')
+    await expect(season(page)).toHaveText('No games yet this season')
+    const height = (await bio(page).boundingBox())!.height
+
+    await context.route(SEASON_URL, (route) => route.abort())
+    await page.reload()
+    await expect(line(page)).toBeVisible()
+    await page.waitForTimeout(300)
+    await expect(season(page)).toHaveText('')
+    expect((await bio(page).boundingBox())!.height).toBe(height)
+  })
+
+  test('ESPN is asked only once a player is picked, and once per player', async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('sports.core.api.espn.com')) asked.push(request.url())
+    })
+    await playerBox(page).fill('Victor Wemb')
+    await page.waitForTimeout(300)
+    expect(asked).toEqual([])
+    for (const name of ['Victor Wembanyama', 'LeBron James', 'Victor Wembanyama']) {
+      await playerBox(page).fill(name)
+      await expect(season(page)).toContainText('42 games')
+    }
+    expect(asked.map((url) => url.match(/seasons\/(\d+)\/types\/2\/athletes\/(\d+)/)?.slice(1))).toEqual([['2027', '5104157'], ['2027', '1966']])
   })
 })
 

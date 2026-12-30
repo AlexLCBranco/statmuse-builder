@@ -52,6 +52,8 @@
 
 .actions {
   display: flex;
+  /* The background line may be taller than a button; the buttons keep their height. */
+  align-items: flex-start;
   gap: var(--chip-gap);
   flex-wrap: wrap;
   margin-top: var(--space-1);

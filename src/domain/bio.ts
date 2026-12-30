@@ -260,13 +260,33 @@ function homePart(bio: Bio): BioPart | null {
 }
 
 /**
- * How much the line gave up to fit on one line on a computer (SM-26):
+ * How much the line gave up to fit on a computer (SM-26):
  * 0 everything; 1 the drafting team, when it is his team now; 2 also
  * "No US college"; 3 also his college (it stays in the details). Nothing is
  * ever cut short with "…".
  */
 export type BioFit = 0 | 1 | 2 | 3
-export const MOST_FIT: BioFit = 3
+
+/** One way to lay the line out: what it gives up, on one row or on two. */
+export interface BioLayout {
+  fit: BioFit
+  wrap: boolean
+}
+
+/**
+ * The layouts a computer tries, in order, until one fits (SM-41). The
+ * birthday made the line longer, so it goes on two rows before it gives up
+ * his college; the last one is used whether it fits or not.
+ */
+export const BIO_LAYOUTS: readonly BioLayout[] = [
+  { fit: 0, wrap: false },
+  { fit: 1, wrap: false },
+  { fit: 2, wrap: false },
+  { fit: 0, wrap: true },
+  { fit: 1, wrap: true },
+  { fit: 2, wrap: true },
+  { fit: 3, wrap: true },
+]
 
 /**
  * Where he came from, the end of the line: "Draft 2023, pick 1 (SAS) · No US
@@ -308,10 +328,18 @@ export function longDate(date: string): string {
   return `${MONTHS[m - 1]} ${d}, ${y}`
 }
 
+/** "12 Mar 2006": short, for the line (SM-41). */
+export function shortDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  return `${d} ${MONTHS[m - 1]!.slice(0, 3)} ${y}`
+}
+
 /** His age and NBA year, read as one pair ("22 · 4th year"), with one hover for both (SM-26). */
 export interface BioAgeYear {
   /** "22"; missing: no birth date in the data. */
   age?: string
+  /** SM-41: "born 4 Jan 2004", and on the day itself "born 4 Jan 2004, birthday today"; missing with the age. */
+  born?: string
   /** "4th year", "Rookie"; missing: ESPN has no count for him. */
   year?: string
   /** "Born January 4, 2004: he is 22." */
@@ -331,6 +359,8 @@ export function bioAgeYear(bio: Bio, today: string, season: number): BioAgeYear 
   const year = yearWord(bio.experience)
   if (age === null && year === null) return null
   const ageText = age === null ? undefined : `Born ${longDate(bio.born!)}: he is ${age}.`
+  // SM-41: the same day and month as today.
+  const birthday = age !== null && bio.born!.slice(5) === today.slice(5)
   let yearText: string | undefined
   if (year !== null) {
     const exp = bio.experience!
@@ -342,7 +372,7 @@ export function bioAgeYear(bio: Bio, today: string, season: number): BioAgeYear 
         : `This is his ${ordinal(exp + 1)} NBA season; his first was ${seasonLabel(first)}.`
   }
   return {
-    ...(age !== null && { age: String(age), ageText }),
+    ...(age !== null && { age: String(age), born: `born ${shortDate(bio.born!)}${birthday ? ', birthday today' : ''}`, ageText }),
     ...(year !== null && { year, yearText }),
     title: [ageText, yearText].filter(Boolean).join(' '),
   }

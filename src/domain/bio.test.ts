@@ -244,6 +244,7 @@ describe('age and NBA year (SM-26)', () => {
     const wemby: Bio = { ...WEMBANYAMA, born: '2004-01-04', experience: 3 }
     expect(bioAgeYear(wemby, '2026-12-17', 2027)).toEqual({
       age: '22',
+      born: 'born 4 Jan 2004',
       year: '4th year',
       ageText: 'Born January 4, 2004: he is 22.',
       yearText: 'This is his 4th NBA season; his first was 2023-24.',
@@ -314,5 +315,19 @@ describe('the synced age and NBA year (SM-26)', () => {
     expect(yearWord(BIOS['AJ Dybantsa']!.experience)).toBe('Rookie')
     expect(yearWord(BIOS['Cooper Flagg']!.experience)).toBe('2nd year')
     expect(yearWord(BIOS['LeBron James']!.experience)).toBe('24th year')
+  })
+})
+
+describe('the birthday on the line (SM-41)', () => {
+  const born = (date?: string, today = '2026-12-28') => bioAgeYear({ ...(date && { born: date }), experience: 0 }, today, 2027)
+
+  it('is short, and says so on the day', () => {
+    expect(born('2006-03-12')).toMatchObject({ age: '20', born: 'born 12 Mar 2006' })
+    expect(born('2006-03-12', '2027-03-12')).toMatchObject({ age: '21', born: 'born 12 Mar 2006, birthday today' })
+    expect(born('2006-03-12', '2027-03-13')?.born).toBe('born 12 Mar 2006')
+  })
+
+  it('is left out with no birth date', () => {
+    expect(born()).toEqual({ year: 'Rookie', yearText: 'This is his first NBA season (2026-27).', title: 'This is his first NBA season (2026-27).' })
   })
 })

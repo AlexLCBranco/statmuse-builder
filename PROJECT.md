@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-25, v0.54.0_
+_Last updated: 2026-12-29, v0.55.0_
 
 ## What it is
 
@@ -86,8 +86,11 @@ Layers: `app -> features -> lib -> domain -> styles`
     `data/salaries.ts` (`npm run sync:salaries`, ESPN; loaded with the bios
     by `useBio`, merged with `withSalaries`); `bioAgeYear` (SM-26) is his
     age today and NBA year ("22 · 4th year") from `born` / `experience` /
-    `debut` in the bios; `BioFit` is what the line gives up to stay on one
-    line on a computer (BioLine measures it; past the last step it wraps)
+    `debut` in the bios; `BIO_LAYOUTS` is what the line gives up, on one row
+    or two, to fit on a computer (BioLine measures it)
+  - `season.ts` (SM-41) — his numbers this season: ESPN's address for them,
+    reading its answer, the short line and the whole words. The browser
+    asks ESPN when a player is picked (`bio/useSeasonStats.ts`)
   - `teams.ts` + `data/stints.ts` (SM-31) — the TEAMS line in the ⓘ box:
     each team he played for (ESPN's season log) and how he got there
     (his draft spot, or NBA.com's movement list: trades, first signings,
@@ -317,7 +320,18 @@ Layers: `app -> features -> lib -> domain -> styles`
   on one line (longest: Max Christie). Narrower (the slot is 589 px at
   1280), a long line wraps to two lines, which moves the page down once
   when it lands. Phones wrap as before with nothing given up (LeBron now
-  takes three rows, was two)
+  takes three rows, was two). SM-41 changed the fitting, see the next one
+- **Birthday and this season** (v0.55.0, SM-41): "22 · born 4 Jan 2004 · 4th
+  year" (", birthday today" on the day), and a second line "31.2 MIN · 18.4
+  PTS · 4.1 REB · 6.3 AST   FG 44.1% · 3P 36.8% · FT 81.0%   42 games". The
+  numbers are live: the browser asks ESPN's core API (it lets any page read
+  it), for the season in `SALARIES_SEASON`, once per player per visit. 404
+  is ESPN's "no games this season": "No games yet this season". No answer:
+  the row stays empty. A shot he never tried is left out (ESPN says 0%).
+  The ⓘ box has it in whole words. On a computer the line now takes two rows
+  before it gives up his college (the slot always keeps room for both and
+  the season row, so nothing jumps); at 1900x870 the page still fits.
+  Local e2e runs answer with a fixture (`e2e/test.ts`), live runs with ESPN
 - **Filter rows line up** (v0.42.1, SM-27): the label column (`--label-col`)
   is 120 px, wide enough for "OPPONENT ?" (112 px) with room to spare; at
   104 px the "?" stuck out and touched the Opponent box. In the rows of text

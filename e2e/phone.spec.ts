@@ -445,7 +445,7 @@ test('the background line fits and works by tap', async ({ page }, testInfo) => 
   // His draft part alone is most of a line, so he needs three rows (LeBron
   // fits in two, see the SM-14 test).
   // SM-26: on a phone nothing is given up; the parts wrap instead.
-  await expect(line).toHaveText('NYK·30·9th year·$37.7M·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
+  await expect(line).toHaveText('NYK·30·born 31 Aug 1996·9th year·$37.7M·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ')
   await expect(line.getByText('·').first()).toBeVisible()
   const tops = await line.locator('a, [data-testid="bio-home"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
   expect(new Set(tops).size).toBeLessThanOrEqual(3)
@@ -872,16 +872,39 @@ test('SM-26: the longest line wraps in the same order, the page never scrolls si
   await playerBox(page).fill('Max Christie')
   await playerBox(page).blur()
   const line = page.getByTestId('bio-line')
-  await expect(line).toHaveText('DAL·23·5th year·$8.3M·Draft 2022, round 2, pick 35 (LAL) ↗·Michigan State 2021-22 ↗·Arlington Heights, IL')
+  await expect(line).toHaveText('DAL·23·born 10 Feb 2003·5th year·$8.3M·Draft 2022, round 2, pick 35 (LAL) ↗·Michigan State 2021-22 ↗·Arlington Heights, IL')
   await expect(line).toHaveAttribute('data-fit', '0')
-  // Age and year stay together as one pair.
-  const pair = page.getByTestId('bio-age-year')
-  const [age, year] = await Promise.all([page.getByTestId('bio-age').boundingBox(), page.getByTestId('bio-year').boundingBox()])
-  expect(Math.abs(age!.y - year!.y)).toBeLessThanOrEqual(2)
-  expect((await pair.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  // SM-41: his age and birthday stay together; his year may start the next row.
+  const [age, born] = await Promise.all([page.getByTestId('bio-age').boundingBox(), page.getByTestId('bio-born').boundingBox()])
+  expect(Math.abs(age!.y - born!.y)).toBeLessThanOrEqual(2)
+  expect(born!.height).toBeGreaterThanOrEqual(44)
+  // Five rows at most.
+  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(5 * 44 + 1)
   await line.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'sm26-longest-line')
   expect(await line.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+})
+
+// ---- SM-41: his birthday, and his numbers this season, on a phone ----
+
+test('SM-41: his season wraps under the line in two rows, nothing cut, and the "i" says it in whole words', { tag: '@live' }, async ({ page }, testInfo) => {
+  await playerBox(page).fill('Victor Wembanyama')
+  await playerBox(page).blur()
+  await expect(page.getByTestId('bio-born')).toHaveText('born 4 Jan 2004')
+  const season = page.getByTestId('bio-season')
+  await expect(season).toContainText(/[\d.]+ MIN·[\d.]+ PTS·[\d.]+ REB·[\d.]+ AST.*FG [\d.]+%.*\d+ games?$/)
+  const [first, second] = [(await page.getByTestId('bio-line').boundingBox())!, (await season.boundingBox())!]
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
+  expect(second.height).toBeLessThanOrEqual(49)
+  // Every number is inside the card's width.
+  for (const part of await season.locator('span').all()) {
+    const box = (await part.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(second.x + second.width + 1)
+  }
+  await season.scrollIntoViewIfNeeded()
+  await expectFits(page, testInfo, 'sm41-season')
+  await page.getByRole('button', { name: 'More about where Victor Wembanyama comes from' }).tap()
+  await expect(page.getByTestId('bio-season-text')).toContainText('of his 3-pointers (3P)')
 })
 
 // ---- SM-24: his team in the background line ----

@@ -6,16 +6,46 @@
   position: relative;
   flex: 1 1 var(--bio-w);
   min-width: 0;
-  min-height: var(--input-h);
+  min-height: var(--bio-h);
   display: flex;
-  align-items: center;
-  gap: var(--space-1);
+  flex-direction: column;
   font-size: var(--text-base);
   color: var(--color-muted);
 }
 
-/* One line. When it is too long, BioLine drops parts (SM-26) instead of
-   cutting them with "…"; the details always have everything. */
+/* The first line and its "i" button. */
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* SM-41: his numbers this season, under the line; a wider gap between the
+   groups (main numbers, shooting, games) than inside one. */
+.season {
+  margin: 0;
+  font-size: var(--text-sm);
+  min-height: var(--bio-row);
+  line-height: var(--bio-row);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+}
+
+.group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.group:first-child {
+  color: var(--color-ink);
+}
+
+/* One row. When it is too long, BioLine drops parts (SM-26) or takes two rows
+   (SM-41) instead of cutting them with "…"; the details have everything. */
 .line {
   flex: 0 1 auto;
   min-width: 0;
@@ -26,12 +56,19 @@
   overflow: hidden;
 }
 
-/* Even with every part it may give up, it does not fit: it wraps instead. */
+/* It does not fit on one row: two, closer together than a row of its own. */
 .line.wrap {
   flex-wrap: wrap;
   row-gap: 0;
   white-space: normal;
   overflow: visible;
+  line-height: var(--bio-row);
+}
+
+.wrap .team,
+.wrap .link {
+  min-height: var(--bio-row);
+  line-height: var(--bio-row);
 }
 
 .dot {
@@ -177,7 +214,15 @@
 @media (max-width: 640px) {
   .slot {
     flex-basis: 100%;
+  }
+
+  .top {
     align-items: flex-start;
+  }
+
+  /* Two rows on a phone: his main numbers, then the rest. */
+  .season {
+    min-height: calc(2 * var(--bio-row));
   }
 
   .line {
@@ -193,6 +238,16 @@
   .pay,
   .pair {
     line-height: var(--hit);
+  }
+
+  /* With the birthday (SM-41) the pair is most of a row: its words flow with the rest. */
+  .pair {
+    display: contents;
+  }
+
+  .pair > * {
+    line-height: var(--hit);
+    white-space: nowrap;
   }
 
   .details {

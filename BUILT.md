@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-29
+- SM-41 — Birthday, season numbers and shooting on the player's line (v0.55.0)
+  After his age the line says when he was born, and under it are his minutes, points, rebounds, assists, shooting and games this season, read from ESPN when you pick him; the ⓘ box says them in whole words.
+
 ## 2026-12-24
 - SM-39 — "Other sites": a PropsMadness button for the player (v0.54.0)
   With a player picked, "PropsMadness · Props research" opens his page there; for a team, the league, or a name with an accent, apostrophe, dot or Jr./III it opens tonight's board.

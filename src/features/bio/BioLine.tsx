@@ -1,9 +1,11 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
-import { bioAgeYear, bioDetails, bioParts, bioSalary, bioTeam, MOST_FIT, type BioFit } from '../../domain/bio'
+import { bioAgeYear, bioDetails, bioParts, bioSalary, bioTeam, BIO_LAYOUTS } from '../../domain/bio'
+import { NO_GAMES, seasonGroups, seasonText } from '../../domain/season'
 import { useDismiss } from '../../lib/useDismiss'
 import styles from './BioLine.module.css'
 import { salarySeason, useBio } from './useBio'
+import { useSeasonStats } from './useSeasonStats'
 
 interface Props {
   /** A roster player, spelled as the roster spells him. */
@@ -27,10 +29,12 @@ function today(): string {
  * (phones have no hover). The slot keeps its place while the data loads, so
  * nothing jumps.
  *
- * On a computer the line stays on one line: when it does not fit, it gives
- * up parts in the order of `BioFit` (measured before the screen is drawn, so
- * nothing flickers), and only wraps if even that is not enough. Nothing is
- * cut short with "…". On a phone it wraps, as before (SM-18).
+ * Under it, his numbers this season (SM-41), asked from ESPN when he is picked.
+ *
+ * On a computer the line takes one row when it fits and two when it does not,
+ * giving up parts in the order of `BIO_LAYOUTS` (measured before the screen
+ * is drawn, so nothing flickers). Nothing is cut short with "…". On a phone
+ * it wraps, as before (SM-18).
  */
 export function BioLine({ name, onPickTeam }: Props) {
   const bio = useBio(name)
@@ -38,6 +42,7 @@ export function BioLine({ name, onPickTeam }: Props) {
   const team = bio && bioTeam(bio)
   const pay = bio && bioSalary(bio, season)
   const ageYear = bio && bioAgeYear(bio, today(), season)
+  const stats = useSeasonStats(bio?.espn, season)
   const [hover, setHover] = useState(false)
   const [pinned, setPinned] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -46,15 +51,18 @@ export function BioLine({ name, onPickTeam }: Props) {
   useDismiss(pinned, box, unpin)
   const open = hover || pinned
 
-  // How much the line gave up to fit; past MOST_FIT it wraps instead.
-  const [fit, setFit] = useState<BioFit | 'wrap'>(0)
+  // Which of BIO_LAYOUTS the line is on.
+  const [step, setStep] = useState(0)
+  const { fit, wrap } = BIO_LAYOUTS[step]!
   // Bumped on every new width, so the line is measured again even when it was already whole.
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {
     const line = lineRef.current
-    if (!line || fit === 'wrap') return
-    if (line.scrollWidth > line.clientWidth + 1) setFit(fit === MOST_FIT ? 'wrap' : ((fit + 1) as BioFit))
-  }, [fit, bio, width])
+    if (!line || step === BIO_LAYOUTS.length - 1) return
+    // On two rows it is too long when it is taller than two of its parts.
+    const tooLong = wrap ? line.offsetHeight > 2.5 * (line.firstElementChild as HTMLElement).offsetHeight : line.scrollWidth > line.clientWidth + 1
+    if (tooLong) setStep(step + 1)
+  }, [step, wrap, bio, width])
   // A new width: start again from the whole line.
   useLayoutEffect(() => {
     const slot = box.current
@@ -63,7 +71,7 @@ export function BioLine({ name, onPickTeam }: Props) {
     const observer = new ResizeObserver(() => {
       if (slot.clientWidth === last) return
       last = slot.clientWidth
-      setFit(0)
+      setStep(0)
       setWidth(last)
     })
     observer.observe(slot)
@@ -101,6 +109,8 @@ export function BioLine({ name, onPickTeam }: Props) {
       node: (
         <span className={styles.pair} title={ageYear.title} data-testid="bio-age-year">
           {ageYear.age && <span data-testid="bio-age">{ageYear.age}</span>}
+          {ageYear.born && dot}
+          {ageYear.born && <span data-testid="bio-born">{ageYear.born}</span>}
           {ageYear.age && ageYear.year && dot}
           {ageYear.year && <span data-testid="bio-year">{ageYear.year}</span>}
         </span>
@@ -116,7 +126,7 @@ export function BioLine({ name, onPickTeam }: Props) {
         </span>
       ),
     })
-  for (const part of bio ? bioParts(bio, fit === 'wrap' ? MOST_FIT : fit) : [])
+  for (const part of bio ? bioParts(bio, fit) : [])
     items.push({
       key: part.key,
       node: part.href ? (
@@ -140,8 +150,8 @@ export function BioLine({ name, onPickTeam }: Props) {
       onPointerLeave={() => setHover(false)}
     >
       {bio && (
-        <>
-          <span ref={lineRef} className={fit === 'wrap' ? `${styles.line} ${styles.wrap}` : styles.line} data-testid="bio-line" data-fit={fit}>
+        <div className={styles.top}>
+          <span ref={lineRef} className={wrap ? `${styles.line} ${styles.wrap}` : styles.line} data-testid="bio-line" data-fit={fit} data-wrap={wrap}>
             {items.map((item, i) => (
               <Fragment key={item.key}>
                 {i > 0 && dot}
@@ -166,6 +176,13 @@ export function BioLine({ name, onPickTeam }: Props) {
           {open && (
             <div className={styles.details} role="group" aria-label={`About ${name}`} data-testid="bio-details">
               <div className={styles.name}>{name}</div>
+              {/* SM-41: the short forms on the second line, in whole words. */}
+              {stats && (
+                <div className={styles.detail} data-testid="bio-season-text">
+                  <span className={styles.label}>Season</span>
+                  <span>{stats === 'none' ? `${NO_GAMES}.` : seasonText(stats)}</span>
+                </div>
+              )}
               {bioDetails(bio, season, today(), name).map((detail, i) => (
                 <div key={i} className={styles.detail} title={detail.title} data-testid={detail.kind && `bio-${detail.kind}`}>
                   <span className={styles.label}>{detail.label}</span>
@@ -189,8 +206,24 @@ export function BioLine({ name, onPickTeam }: Props) {
               ))}
             </div>
           )}
-        </>
+        </div>
       )}
+      {/* Always there, so his numbers landing moves nothing. */}
+      <p className={styles.season} title={stats && stats !== 'none' ? seasonText(stats) : undefined} data-testid="bio-season">
+        {stats === 'none' && NO_GAMES}
+        {stats &&
+          stats !== 'none' &&
+          seasonGroups(stats).map((group) => (
+            <span key={group[0]} className={styles.group}>
+              {group.map((part, i) => (
+                <Fragment key={part}>
+                  {i > 0 && dot}
+                  <span>{part}</span>
+                </Fragment>
+              ))}
+            </span>
+          ))}
+      </p>
     </div>
   )
 }

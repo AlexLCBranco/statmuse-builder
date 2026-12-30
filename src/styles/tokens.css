@@ -96,6 +96,9 @@
 
   /* ---- The background line after the action buttons (SM-4) ---- */
   --bio-w: 480px;
+  /* SM-41: one row of its text, and the room kept for it: the line on two rows and his season. */
+  --bio-row: 24px;
+  --bio-h: calc(3 * var(--bio-row));
   --bio-details-w: 460px;
   --bio-label-w: 64px;
 

@@ -49,10 +49,38 @@ export function watchAssets(context: BrowserContext): string[] {
   return missing
 }
 
+/** SM-41: ESPN's answer for one player's season, cut down to what the page reads. */
+export const SEASON = {
+  splits: {
+    categories: [
+      {
+        stats: Object.entries({
+          gamesPlayed: '42',
+          avgMinutes: '31.2',
+          avgPoints: '18.4',
+          avgRebounds: '10.1',
+          avgAssists: '6.3',
+          fieldGoalPct: '44.1',
+          fieldGoalsAttempted: '600',
+          threePointPct: '36.8',
+          threePointFieldGoalsAttempted: '200',
+          freeThrowPct: '81.0',
+          freeThrowsAttempted: '150',
+        }).map(([name, displayValue]) => ({ name, value: Number(displayValue), displayValue })),
+      },
+    ],
+  },
+}
+
+/** Where the page asks for it. */
+export const SEASON_URL = 'https://sports.core.api.espn.com/**/statistics?*'
+
 export const test = base.extend({
   // Playwright calls the second argument `use`; renamed so the React hooks lint leaves it alone.
   context: async ({ context }, provide) => {
     await cacheAssets(context)
+    // Local runs never depend on ESPN; the live run asks the real one.
+    if (!process.env.BASE_URL) await context.route(SEASON_URL, (route) => route.fulfill({ json: SEASON, headers: { 'access-control-allow-origin': '*' } }))
     const missing = watchAssets(context)
     await provide(context)
     if (missing.length > 0) {
