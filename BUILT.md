@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-31
+- SM-49 — Draft link: ESPN's page of that draft (v0.62.0)
+  The draft part of a player's line opens ESPN's list of that year's picks; his box adds a smaller link, "career stats of this class", to Basketball-Reference.
 - SM-48 — Player header: does he have kids (v0.61.0)
   A player's box (hover his line, or press ⓘ) has a Kids row: click "yes", "no" or "?" once and it stays; "search" looks it up on Google.
 

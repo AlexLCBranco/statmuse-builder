@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ageOn, bioAgeYear, bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftUrl, longMoney, seasonLabel, shortMoney, syncedDetail, withSalaries, yearWord, yearsLabel, yearsLeft, type Bio, type BioFit } from './bio'
+import { ageOn, bioAgeYear, bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftStatsUrl, draftUrl, longMoney, seasonLabel, shortMoney, syncedDetail, withSalaries, yearWord, yearsLabel, yearsLeft, type Bio, type BioFit } from './bio'
 import { logoUrl } from './face'
 import { BIOS } from './data/bios'
 import { PLAYERS } from './data/players'
@@ -62,7 +62,8 @@ describe('season and years labels', () => {
 
 describe('links', () => {
   it('opens the whole draft of the year, and the college team of the season', () => {
-    expect(draftUrl(2023)).toBe('https://www.basketball-reference.com/draft/NBA_2023.html')
+    expect(draftUrl(2023)).toBe('https://www.espn.com/nba/draft/rounds/_/season/2023')
+    expect(draftStatsUrl(2023)).toBe('https://www.basketball-reference.com/draft/NBA_2023.html')
     expect(collegeUrl('96', 2017)).toBe('https://www.espn.com/mens-college-basketball/team/stats/_/id/96/season/2017')
   })
 
@@ -75,7 +76,7 @@ describe('the short line', () => {
   it('drafted, foreign, no US college', () => {
     expect(line(WEMBANYAMA)).toBe('Draft 2023, pick 1 (SAS) · No US college · France')
     const [draft, college, home] = bioParts(WEMBANYAMA)
-    expect(draft).toMatchObject({ href: draftUrl(2023), linkLabel: 'See every pick of the 2023 draft' })
+    expect(draft).toMatchObject({ href: draftUrl(2023), linkLabel: 'See every pick of the 2023 draft on ESPN' })
     expect(college!.href).toBeUndefined()
     expect(home!.href).toBeUndefined()
   })
@@ -105,7 +106,13 @@ describe('the short line', () => {
 describe('the full details', () => {
   it('spells out the draft, with the team by name', () => {
     expect(bioDetails(WEMBANYAMA)).toEqual([
-      { label: 'Draft', text: '2023: round 1, pick 1, by the San Antonio Spurs.', href: draftUrl(2023), linkText: 'Every pick of the 2023 draft' },
+      {
+        label: 'Draft',
+        text: '2023: round 1, pick 1, by the San Antonio Spurs.',
+        href: draftUrl(2023),
+        linkText: 'Every pick of the 2023 draft',
+        small: { href: draftStatsUrl(2023), text: 'career stats of this class', title: 'Basketball-Reference: every player picked in 2023, with his numbers over his whole NBA career.' },
+      },
       { label: 'College', text: 'He did not play for a US college.' },
       { label: 'From', text: 'Paris, France.' },
     ])

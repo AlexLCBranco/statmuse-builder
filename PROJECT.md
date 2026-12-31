@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-31, v0.61.0_
+_Last updated: 2026-12-31, v0.62.0_
 
 ## What it is
 
@@ -328,7 +328,9 @@ Layers: `app -> features -> lib -> domain -> styles`
 - **Draft, college and hometown** (v0.20.0, SM-4): with a roster player in
   the Player box (Player place, both views), a line right of the last action
   button: "Draft 2023, pick 1 (SAS) · No US college · France". The draft
-  part opens that year's whole draft on Basketball-Reference; the college
+  part opens that year's whole draft on ESPN (SM-49; every year from 2003
+  to 2026 has a page), and the box adds a smaller link to
+  Basketball-Reference's page of it, with career numbers; the college
   part opens that college team's season on ESPN (every teammate with his
   numbers). Hover the line, or press its ⓘ (phones), for the full details:
   the drafting team by name, each college season with points / rebounds /

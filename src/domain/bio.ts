@@ -212,8 +212,16 @@ export function yearsLabel(seasons: readonly BioSeason[]): string {
   return `${years[0]! - 1}-${String(years.at(-1)! % 100).padStart(2, '0')}`
 }
 
-/** The whole draft of one year, pick by pick, on Basketball-Reference. */
+/**
+ * The whole draft of one year, pick by pick, on ESPN (SM-49). Every year in
+ * the data, 2003 to 2026, was opened on 2026-12-31: all have a page.
+ */
 export function draftUrl(year: number): string {
+  return `https://www.espn.com/nba/draft/rounds/_/season/${year}`
+}
+
+/** The same draft on Basketball-Reference, with each pick's NBA career numbers (SM-49). */
+export function draftStatsUrl(year: number): string {
   return `https://www.basketball-reference.com/draft/NBA_${year}.html`
 }
 
@@ -251,7 +259,7 @@ function draftPart(bio: Bio, fit: BioFit): BioPart {
     key: 'draft',
     text: `Draft ${draft.year}, ${round}pick ${draft.pick}${team}`,
     href: draftUrl(draft.year),
-    linkLabel: `See every pick of the ${draft.year} draft`,
+    linkLabel: `See every pick of the ${draft.year} draft on ESPN`,
   }
 }
 
@@ -412,6 +420,8 @@ export interface BioDetail {
   kind?: 'stint' | 'moves'
   /** SM-33: more links after the text (the FROM line's "His stats vs the Rockets"). */
   links?: HomeLink[]
+  /** SM-49: a second, smaller link after the first (the DRAFT line's career stats). */
+  small?: { href: string; text: string; title: string }
 }
 
 const perGame = (season: BioSeason): string => {
@@ -443,6 +453,11 @@ export function bioDetails(bio: Bio, season?: number, today?: string, name?: str
       text: `${draft.year}: round ${draft.round}, pick ${draft.pick}${by}.`,
       href: draftUrl(draft.year),
       linkText: `Every pick of the ${draft.year} draft`,
+      small: {
+        href: draftStatsUrl(draft.year),
+        text: 'career stats of this class',
+        title: `Basketball-Reference: every player picked in ${draft.year}, with his numbers over his whole NBA career.`,
+      },
     })
   } else {
     details.push({ label: 'Draft', text: 'No team picked him in the draft. He signed with a team afterwards.' })

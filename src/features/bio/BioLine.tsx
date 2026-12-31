@@ -35,6 +35,14 @@ function DetailRow({ detail }: { detail: BioDetail }) {
             {detail.linkText} <span aria-hidden="true">↗</span>
           </a>
         )}
+        {detail.small && (
+          <>
+            {' '}
+            <a className={`${styles.detailLink} ${styles.smallLink}`} href={detail.small.href} target="_blank" rel="noopener noreferrer" title={detail.small.title}>
+              {detail.small.text} <span aria-hidden="true">↗</span>
+            </a>
+          </>
+        )}
         {detail.links?.map((link) => (
           <Fragment key={link.href}>
             {' '}

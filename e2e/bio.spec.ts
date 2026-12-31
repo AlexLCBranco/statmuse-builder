@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test'
+
 import { expect, SEASON_URL, test, type Page } from './test.js'
 
 /**
@@ -87,9 +89,9 @@ test.describe('at 1280x800', () => {
     await expect(line(page)).toHaveText('NYK·30·born 31 Aug 1996·9th year·$37.7M · 2 more yrs ↗·Draft 2018, round 2, pick 33 (DAL) ↗·New Brunswick, NJ')
 
     const draft = page.getByTestId('bio-draft')
-    await expect(draft).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2018.html')
+    await expect(draft).toHaveAttribute('href', 'https://www.espn.com/nba/draft/rounds/_/season/2018')
     await expect(draft).toHaveAttribute('target', '_blank')
-    await expect(draft).toHaveAttribute('title', 'See every pick of the 2018 draft')
+    await expect(draft).toHaveAttribute('title', 'See every pick of the 2018 draft on ESPN')
     await page.setViewportSize({ width: 1440, height: 800 })
     const college = page.getByTestId('bio-college')
     await expect(college).toHaveAttribute('href', 'https://www.espn.com/mens-college-basketball/team/stats/_/id/222/season/2018')
@@ -179,7 +181,7 @@ test.describe('at 1280x800', () => {
     // SM-41: at 1280 his line takes two rows, with all of it.
     await expect(line(page)).toHaveText('SAS·22·born 4 Jan 2004·4th year·$16.9M · last year ↗·Draft 2023, pick 1 (SAS) ↗·No US college·France')
     expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(49)
-    await expect(page.getByTestId('bio-draft')).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2023.html')
+    await expect(page.getByTestId('bio-draft')).toHaveAttribute('href', 'https://www.espn.com/nba/draft/rounds/_/season/2023')
     // Wider, the same. No college: plain text, not a link.
     await page.setViewportSize({ width: 1440, height: 800 })
     await expect(line(page)).toHaveText('SAS·22·born 4 Jan 2004·4th year·$16.9M · last year ↗·Draft 2023, pick 1 (SAS) ↗·No US college·France')
@@ -205,7 +207,13 @@ test.describe('at 1280x800', () => {
     await expect(details(page)).toContainText('2009: round 1, pick 7, by the Golden State Warriors.')
     await expect(details(page)).toContainText('Davidson, 2007-08: 25.9 points, 4.6 rebounds, 2.9 assists a game.')
     await expect(details(page)).toContainText('Akron, OH.')
-    await expect(details(page).getByRole('link', { name: /Every pick of the 2009 draft/ })).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2009.html')
+    await expect(details(page).getByRole('link', { name: /Every pick of the 2009 draft/ })).toHaveAttribute('href', 'https://www.espn.com/nba/draft/rounds/_/season/2009')
+    // SM-49: Basketball-Reference stays as a second, smaller link.
+    const careers = details(page).getByRole('link', { name: /career stats of this class/ })
+    await expect(careers).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2009.html')
+    await expect(careers).toHaveAttribute('target', '_blank')
+    const size = (link: Locator) => link.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    expect(await size(careers)).toBeLessThan(await size(details(page).getByRole('link', { name: /Every pick of the 2009 draft/ })))
     // One link per college season: three Davidson teams.
     await expect(details(page).getByRole('link', { name: /His teammates that season/ })).toHaveCount(3)
     await details(page).getByRole('link', { name: /His teammates that season/ }).last().hover()

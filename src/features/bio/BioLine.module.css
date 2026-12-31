@@ -219,6 +219,11 @@
   white-space: nowrap;
 }
 
+/* SM-49: the second link of a row, less important than the first. */
+.smallLink {
+  font-size: var(--text-sm);
+}
+
 /* SM-48: the Kids row, three small choices joined into one switch, and the search link. */
 .kids {
   align-items: center;

@@ -13,18 +13,6 @@ The header's three levels (owner, 2026-12-29): "i need the essentials on that st
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the StatMuse builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### SM-49 — Draft link: ESPN's page of that draft
-**In short:** The header's draft link opens ESPN's list of that year's draft; Basketball-Reference stays as a smaller link in the hover.
-**Batch:** A
-**Why (owner, 2026-12-31, note 14, "theres gotta be a better view draft websiteto put here than basketball reference"; shown ESPN, NBA.com, Tankathon and RealGM as links, he said "espn i guess"):** the picture showed a player's header with "Draft 2026, pick 7 (SAC) ↗"; the link is `draftUrl` in `src/domain/bio.ts`, Basketball-Reference's page of the year.
-**What:**
-1. `draftUrl(year)` becomes `https://www.espn.com/nba/draft/rounds/_/season/<year>`. Before shipping, open it for 2026 and for an old year (2003): if ESPN has no page for old years, those years keep Basketball-Reference and the report says from which year.
-2. In the hover's Draft row, a second, smaller link "career stats of this class ↗" to Basketball-Reference's page of that year (today's address), which shows each pick's NBA career numbers.
-3. The link texts follow: "Every pick of the 2023 draft" (ESPN).
-**Chosen in Claude chat, not yet confirmed by the owner:** keeping Basketball-Reference as the second link (said in the chat, he did not answer it).
-**Tests:** unit: `draftUrl(2023)` and the second link's address (`bio.test.ts` changes with it).
-**Estimate:** build ~15 min · suite as the repo's full check
-
 ### SM-50 — Narrow windows and split screen
 **In short:** The builder stays usable in a half-screen window.
 **Batch:** B
