@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-31
+- SM-48 — Player header: does he have kids (v0.61.0)
+  A player's box (hover his line, or press ⓘ) has a Kids row: click "yes", "no" or "?" once and it stays; "search" looks it up on Google.
+
 ## 2026-12-30
 - SM-47 — The data updates itself once a day (v0.60.0)
   Every morning the app reads ESPN again, so a traded player shows his new team by himself; his box says "Data from 30 Dec", and data that looks wrong is never saved.

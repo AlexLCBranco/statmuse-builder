@@ -1,10 +1,11 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
-import { bioAgeYear, bioDetails, bioParts, bioSalary, bioTeam, BIO_LAYOUTS, syncedDetail } from '../../domain/bio'
+import { bioAgeYear, bioDetails, bioParts, bioSalary, bioTeam, BIO_LAYOUTS, syncedDetail, type BioDetail } from '../../domain/bio'
 import { contractUrl } from '../../domain/salaryswish'
 import { NO_GAMES, seasonGroups, seasonText } from '../../domain/season'
 import { useDismiss } from '../../lib/useDismiss'
 import styles from './BioLine.module.css'
+import { KidsRow } from './KidsRow'
 import { MoreButton } from './MoreButton'
 import { bioSynced, salarySeason, useBio } from './useBio'
 import { useSeasonStats } from './useSeasonStats'
@@ -20,6 +21,31 @@ interface Props {
 function today(): string {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+/** One row of the box: its label, its sentence and the pages it can open. */
+function DetailRow({ detail }: { detail: BioDetail }) {
+  return (
+    <div className={styles.detail} title={detail.title} data-testid={detail.kind && `bio-${detail.kind}`}>
+      <span className={styles.label}>{detail.label}</span>
+      <span>
+        {detail.text}{' '}
+        {detail.href && (
+          <a className={styles.detailLink} href={detail.href} target="_blank" rel="noopener noreferrer">
+            {detail.linkText} <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {detail.links?.map((link) => (
+          <Fragment key={link.href}>
+            {' '}
+            <a className={styles.detailLink} href={link.href} target="_blank" rel="noopener noreferrer" title={link.title} data-testid="bio-home-link">
+              {link.text} <span aria-hidden="true">↗</span>
+            </a>
+          </Fragment>
+        ))}
+      </span>
+    </div>
+  )
 }
 
 /**
@@ -180,27 +206,14 @@ export function BioLine({ name, onPickTeam }: Props) {
                   <span>{stats === 'none' ? `${NO_GAMES}.` : seasonText(stats)}</span>
                 </div>
               )}
-              {[...bioDetails(bio, season, today(), name), syncedDetail(bioSynced())].map((detail, i) => (
-                <div key={i} className={styles.detail} title={detail.title} data-testid={detail.kind && `bio-${detail.kind}`}>
-                  <span className={styles.label}>{detail.label}</span>
-                  <span>
-                    {detail.text}{' '}
-                    {detail.href && (
-                      <a className={styles.detailLink} href={detail.href} target="_blank" rel="noopener noreferrer">
-                        {detail.linkText} <span aria-hidden="true">↗</span>
-                      </a>
-                    )}
-                    {detail.links?.map((link) => (
-                      <Fragment key={link.href}>
-                        {' '}
-                        <a className={styles.detailLink} href={link.href} target="_blank" rel="noopener noreferrer" title={link.title} data-testid="bio-home-link">
-                          {link.text} <span aria-hidden="true">↗</span>
-                        </a>
-                      </Fragment>
-                    ))}
-                  </span>
-                </div>
+              {bioDetails(bio, season, today(), name).map((detail, i) => (
+                <Fragment key={i}>
+                  {/* SM-48: with his age, above the draft, so it is on the screen without scrolling. */}
+                  {detail.label === 'Draft' && <KidsRow name={name} />}
+                  <DetailRow detail={detail} />
+                </Fragment>
               ))}
+              <DetailRow detail={syncedDetail(bioSynced())} />
             </div>
           )}
         </div>

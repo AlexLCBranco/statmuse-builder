@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-30, v0.60.0_
+_Last updated: 2026-12-31, v0.61.0_
 
 ## What it is
 
@@ -101,6 +101,11 @@ Layers: `app -> features -> lib -> domain -> styles`
     (draft picks with protections in words), ESPN (depth chart). All opened
     for the 30 teams on 2026-12-30. Spotrac, RealGM and Fanspo turn our
     browser away, so there is no Apron link of its own
+  - `kids.ts` (SM-48) — the Kids row in the player's box (`bio/KidsRow`):
+    yes / no / "?", marked by hand because no free feed says it, saved in
+    the browser as `smb.kids` by his roster name ("?" is not saved), and a
+    Google search for "<name> children". It sits above DRAFT, so a long box
+    never pushes it off the screen. The app has no export, so it is in none
   - `season.ts` (SM-41) — his numbers this season: ESPN's address for them,
     reading its answer, the short line and the whole words. The browser
     asks ESPN when a player is picked (`bio/useSeasonStats.ts`)

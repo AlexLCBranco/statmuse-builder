@@ -13,18 +13,6 @@ The header's three levels (owner, 2026-12-29): "i need the essentials on that st
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the StatMuse builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### SM-48 — Player header: does he have kids
-**In short:** A player's header hover gets "Kids: yes / no / ?" that the owner sets once, and a link that searches it.
-**Batch:** A
-**Why (owner, 2026-12-31, note 7, "INFORMATION IF A PLAYER HAS A KID OR NOT", then "statmuse builder somewhere"; "sure" to the mark and the link together):** no free feed says it, so the builder cannot fill it in the way it fills age, draft and college.
-**What:**
-1. Where: the second level of the header (the hover), by the header's three-levels rule: not on the line itself.
-2. A row "Kids" with three small choices: "yes", "no", "?" (the start value). One click saves it for that player, in the browser with the builder's other saved things, and it is part of the builder's export if there is one.
-3. Beside it a link "search ↗" that opens a Google search for "<player's full name> children" in a new tab. It is always there, also after an answer.
-4. Nothing is fetched and nothing is guessed: a player never marked shows "?".
-**Tests:** e2e: mark a player "yes", reload, the hover shows "Kids: yes"; the link holds the player's name.
-**Estimate:** build ~25 min · suite as the repo's full check
-
 ### SM-49 — Draft link: ESPN's page of that draft
 **In short:** The header's draft link opens ESPN's list of that year's draft; Basketball-Reference stays as a smaller link in the hover.
 **Batch:** A

@@ -354,6 +354,55 @@ test('SM-47: the box ends with the day the data is from', { tag: '@live' }, asyn
   await expect(details(page).locator(':scope > div').last()).toHaveText(/^UpdatedData from \d{1,2} [A-Z][a-z]{2}\. The app looks for new data once a day\.\s*$/)
 })
 
+// ---- SM-48: does he have kids ----
+
+test('SM-48: Kids starts at "?", one click saves it for that player, and a link searches it', { tag: '@live' }, async ({ page, context }) => {
+  await context.route('https://www.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }))
+  const kids = page.getByTestId('bio-kids')
+  const picked = kids.getByRole('button', { pressed: true })
+  const show = async (name: string) => {
+    await playerBox(page).fill(name)
+    await playerBox(page).blur()
+    // Off the old player's box first: it went away under the mouse.
+    await page.mouse.move(1, 1)
+    await line(page).hover()
+    await expect(details(page)).toContainText(name)
+  }
+  await show('Stephen Curry')
+  await expect(kids.getByRole('button')).toHaveText(['yes', 'no', '?'])
+  await expect(picked).toHaveText('?')
+  // Near the top, so a long box never pushes it off the screen.
+  const labels = await details(page).locator('[class*="label"]').allTextContents()
+  expect(labels.slice(labels.indexOf('Age'), labels.indexOf('Draft') + 1)).toEqual(['Age', 'NBA', 'Kids', 'Draft'])
+  const link = kids.getByRole('link', { name: 'search' })
+  await expect(link).toHaveAttribute('href', 'https://www.google.com/search?q=Stephen+Curry+children')
+
+  await kids.getByRole('button', { name: 'yes' }).click()
+  await expect(picked).toHaveText('yes')
+  // Saved for him, not for the next player.
+  await show('LeBron James')
+  await expect(picked).toHaveText('?')
+  await kids.getByRole('button', { name: 'no', exact: true }).click()
+
+  await page.reload()
+  await show('Stephen Curry')
+  await expect(picked).toHaveText('yes')
+  await show('LeBron James')
+  await expect(picked).toHaveText('no')
+
+  // The link stays after an answer, and opens in a new tab.
+  const popup = page.waitForEvent('popup')
+  await link.click()
+  expect((await popup).url()).toBe('https://www.google.com/search?q=LeBron+James+children')
+
+  // Back to "?": forgotten.
+  await line(page).hover()
+  await kids.getByRole('button', { name: '?' }).click()
+  await page.reload()
+  await show('LeBron James')
+  await expect(picked).toHaveText('?')
+})
+
 // ---- SM-31: the TEAMS line in the details ----
 
 test.describe('SM-31 at 1280x800', () => {

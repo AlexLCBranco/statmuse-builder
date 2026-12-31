@@ -422,6 +422,27 @@ test('SM-33: the hometown links are finger-sized and inside the screen', async (
   await expectFits(page, testInfo, 'background-hometown')
 })
 
+// ---- SM-48: does he have kids, on a phone ----
+
+test('SM-48: the Kids choices and the search are finger-sized, and a tap saves', async ({ page }, testInfo) => {
+  await playerBox(page).fill('Jalen Brunson')
+  await playerBox(page).blur()
+  const more = page.getByRole('button', { name: 'More about where Jalen Brunson comes from' })
+  await more.tap()
+  const kids = page.getByTestId('bio-kids')
+  await kids.getByRole('button', { name: 'yes' }).tap()
+  for (const target of [...(await kids.getByRole('button').all()), kids.getByRole('link')]) {
+    const box = (await target.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.width).toBeGreaterThanOrEqual(44)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+  }
+  await expectFits(page, testInfo, 'background-kids')
+  await page.reload()
+  await more.tap()
+  await expect(kids.getByRole('button', { pressed: true })).toHaveText('yes')
+})
+
 // ---- SM-32: every trade and signing, on a phone ----
 
 test('SM-32: the trades and signings link is finger-sized and inside the screen', async ({ page }, testInfo) => {
