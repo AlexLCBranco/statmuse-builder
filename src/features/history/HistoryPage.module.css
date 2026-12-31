@@ -4,9 +4,11 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  /* Room for focus rings, which the scroll box would otherwise cut off. */
+  /* Room for focus rings, which the scroll box would otherwise cut off. None
+     under it: the version label is there (SM-50). */
   padding: var(--space-1);
   margin: calc(-1 * var(--space-1));
+  margin-bottom: 0;
 }
 
 .column {

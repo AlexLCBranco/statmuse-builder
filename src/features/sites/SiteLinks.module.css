@@ -92,3 +92,20 @@
     min-width: 0;
   }
 }
+
+/* SM-50, half a screen: only the names (the hover says what opens), as many
+   on a line as fit. */
+@media (min-width: 560px) and (max-width: 1099.98px) and (pointer: fine) {
+  .row {
+    display: flex;
+    align-items: center;
+  }
+
+  .what:not(.always) {
+    display: none;
+  }
+
+  .name {
+    white-space: nowrap;
+  }
+}

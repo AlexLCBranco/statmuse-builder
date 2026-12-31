@@ -114,7 +114,13 @@
 /* One column (see App.module.css): the whole layout scrolls, so the lists
    are as long as their content. */
 @media (max-width: 1099.98px) {
+  /* SM-50: never shorter than its lists, or Pinned's rows lie over Recent. */
+  .recent {
+    min-height: auto;
+  }
+
   .recent > section:not(:last-child) {
+    flex: none;
     max-height: none;
   }
 

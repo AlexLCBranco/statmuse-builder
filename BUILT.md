@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-31
+- SM-50 — Narrow windows and split screen (v0.63.0)
+  In half a window the filters sit closer to the question and nothing is cut or on top of anything; the Pinned list no longer lies over Recent there.
 - SM-49 — Draft link: ESPN's page of that draft (v0.62.0)
   The draft part of a player's line opens ESPN's list of that year's picks; his box adds a smaller link, "career stats of this class", to Basketball-Reference.
 - SM-48 — Player header: does he have kids (v0.61.0)
