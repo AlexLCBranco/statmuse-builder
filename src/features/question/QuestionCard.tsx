@@ -130,7 +130,7 @@ export function QuestionCard({ query, askRef, onAsk, onMissingSubject, onClear, 
           </span>
         ))}
       </p>
-      <div ref={urlElement} className={styles.url} data-testid="question-url">
+      <div ref={urlElement} className={styles.url} title={ready ? url : undefined} data-testid="question-url">
         {ready ? url : 'statmuse.com/nba/ask/…'}
       </div>
       {tooManyFilters(query) && (

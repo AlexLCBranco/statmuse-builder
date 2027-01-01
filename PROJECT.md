@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2026-12-31, v0.62.0_
+_Last updated: 2027-01-01, v0.63.0_
 
 ## What it is
 
@@ -159,6 +159,22 @@ Layers: `app -> features -> lib -> domain -> styles`
   ported from.
 
 ## What works now (v0.38.0)
+
+- **Narrow windows, Batch B** (v0.63.0, SM-50): CalendarKit's
+  `docs/NARROW.md` (its CK-201) has the rules and the window sizes; this is
+  the same pass here. All of it is CSS, in "SM-50" `@media` blocks, for a
+  mouse only (`pointer: fine`): phones and tablets keep the finger sizes.
+  What each window gives up, on both tabs:
+
+  | Window | Player and Team leaders | History |
+  |---|---|---|
+  | 1280 and wider | nothing (Vs player has smaller edges under 1366) | nothing |
+  | 960 (560 to 1099) | empty space in buttons and chips; the small words on the "Other sites" buttons (hover has them); a long address is cut with "…" (hover, Copy link) | nothing |
+  | 640 (560 to 640) | also the address and the picture's size, as on a phone; the short filters stay side by side | nothing |
+
+  `e2e/narrow.spec.ts` opens every screen at every size, scrolls it to its
+  end and lists what does not fit (`e2e/fit.ts`). A new screen or box that
+  opens goes on its list.
 
 - **The data updates itself, Batch D** (v0.60.0, SM-47): the `daily data`
   workflow (`.github/workflows/daily-data.yml`, 10:23 UTC) runs

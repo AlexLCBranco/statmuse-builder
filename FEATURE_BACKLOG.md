@@ -12,15 +12,3 @@ From the owner's batch of 2026-12-29 (Claude chat, 27 numbered notes with pictur
 The header's three levels (owner, 2026-12-29): "i need the essentials on that statmuse builder header the still very important stuff but still less important on hover either because of size or whetever and everything lese i could want on links to other pages nthat have whatever information in depth". So, for a player and for a team: the line itself holds the essentials, a hover holds what matters but is too long for the line, and a link goes to a page with the depth. The items below follow it, and so does anything added to that header later.
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the StatMuse builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
-
-### SM-50 — Narrow windows and split screen
-**In short:** The builder stays usable in a half-screen window.
-**Batch:** B
-**Why (owner, 2026-12-31, notes 21 and 22, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "focus on calendarkit for those"):** CalendarKit goes first (CK-201) and writes the rules down; this item is the same pass here.
-**What:**
-1. Blocked until CalendarKit's CK-201 is built: read its `docs/NARROW.md` on that repo's `main` and follow the same rules and sizes (this site is private: the owner's screens only, by his standing rule written in that file).
-2. Every tab: no sideways scroll, no text over other text, every control reachable; the header keeps its three levels.
-3. A Playwright walk at those widths fails on sideways overflow or overlapping boxes, in the full check.
-4. The report lists what each tab drops at each width.
-**Tests:** e2e: the overflow walk.
-**Estimate:** build ~60 min · suite as the repo's full check

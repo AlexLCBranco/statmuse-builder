@@ -337,3 +337,33 @@
     line-height: var(--hit);
   }
 }
+
+/* SM-50, half of a small screen, with a mouse: the same line as on a phone,
+   without the finger-high rows. */
+@media (min-width: 560px) and (max-width: 640px) and (pointer: fine) {
+  .line,
+  .links .link,
+  .link,
+  .team,
+  .text,
+  .pay,
+  .pair,
+  .pair > * {
+    min-height: var(--bio-row);
+    line-height: var(--bio-row);
+  }
+
+  .teamTop {
+    min-height: var(--hit);
+  }
+
+  .season {
+    min-height: var(--bio-row);
+  }
+
+  .choice,
+  .detailLink {
+    min-height: 0;
+    line-height: var(--bio-row);
+  }
+}

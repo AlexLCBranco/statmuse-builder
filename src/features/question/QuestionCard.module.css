@@ -231,3 +231,13 @@
     color: var(--color-ink);
   }
 }
+
+/* SM-50, half a screen: the address on one line, cut with "…"; the hover has
+   it whole, and "Copy link" copies it. */
+@media (min-width: 560px) and (max-width: 1099.98px) and (pointer: fine) {
+  .url {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

@@ -491,3 +491,67 @@
     min-width: 0;
   }
 }
+
+/* SM-50, half of a small screen, with a mouse: the short filters go side by
+   side again, and How takes one line. */
+@media (min-width: 560px) and (max-width: 640px) and (pointer: fine) {
+  .row {
+    flex-flow: row wrap;
+  }
+
+  .field,
+  .row > .field + .field {
+    flex: 1 1 calc(50% - var(--space-5));
+    /* Beside a taller filter, its box stays under its label. */
+    align-content: start;
+  }
+
+  .row > .field.how {
+    flex-basis: 100%;
+  }
+
+  .how .switch {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* SM-50, half a screen: the ✕ is as tall as its row. */
+@media (min-width: 560px) and (max-width: 1099.98px) and (pointer: fine) {
+  .reset {
+    height: var(--row-h);
+  }
+}
+
+/* SM-50, half of a big screen: Court, Result and Back-to-back take a second
+   line when three do not fit on one, instead of stacking their choices, and
+   every label has the same column. Two text boxes too narrow for a name go
+   one under the other. */
+@media (min-width: 640.02px) and (max-width: 1099.98px) and (pointer: fine) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .boxPair > .field {
+    flex-basis: var(--pair-min);
+  }
+
+  .row:not(.boxPair, .pageRows) > .field {
+    flex: 1 1 max-content;
+    grid-template-columns: var(--label-col) minmax(0, 1fr) var(--hit);
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1099.98px) and (pointer: fine) {
+  .row > .field.how {
+    grid-template-columns: var(--label-col) auto;
+  }
+}
+
+/* SM-50, the whole small monitor: the Vs player box is at its narrowest, so a
+   long name (Giannis Antetokounmpo) takes the room of the box's edges. */
+@media (min-width: 1100px) and (max-width: 1365.98px) {
+  .boxPair > .field > .control > .player .playerInput {
+    font-size: var(--text-control);
+    padding: 0 var(--space-2);
+  }
+}

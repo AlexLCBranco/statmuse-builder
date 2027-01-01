@@ -72,6 +72,8 @@
   --label-col: 120px;
   /* The player / team row keeps at least this width before How wraps under it. */
   --subject-min: 480px;
+  /* SM-50: a filter of two text boxes keeps at least this width before the second one goes under the first. */
+  --pair-min: 400px;
   --space-row: 10px;
 
   /* ---- Click targets: big enough to hit without aiming ---- */
@@ -129,3 +131,20 @@
   --face-number-phone: 12px;
 }
 
+/* SM-50: half a screen (a window beside another one), used with a mouse: the
+   empty space goes first, so the filters stay near the question. Phones and
+   tablets keep the finger sizes above. Every rule of this pass has the same
+   `@media` line; see "Narrow windows" in PROJECT.md. */
+@media (min-width: 560px) and (max-width: 1099.98px) and (pointer: fine) {
+  :root {
+    --control-h: 38px;
+    --input-h: 44px;
+    --control-pad: 14px;
+    --chip-gap: 8px;
+    --space-row: 8px;
+    --text-control: 16px;
+    --text-input: 17px;
+    --text-hero: 30px;
+    --name-chip-h: 34px;
+  }
+}
