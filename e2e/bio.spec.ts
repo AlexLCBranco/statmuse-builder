@@ -542,5 +542,5 @@ test('the synced record matches ESPN for Victor Wembanyama (live site only)', { 
   // The page says the same.
   await page.setViewportSize({ width: 1366, height: 768 })
   await playerBox(page).fill('Victor Wembanyama')
-  await expect(line(page)).toHaveText(`SAS·22·born 4 Jan 2004·${athlete.experience!.years}th year·$16.9M · last year ↗·Draft ${athlete.draft!.year}, pick ${athlete.draft!.selection} ↗·No US college·${athlete.birthPlace!.country}`)
+  await expect(line(page)).toHaveText(`SAS·22·born 4 Jan 2004·${athlete.experience!.years}th year${payPart('Victor Wembanyama')}·Draft ${athlete.draft!.year}, pick ${athlete.draft!.selection} ↗·No US college·${athlete.birthPlace!.country}`)
 })
