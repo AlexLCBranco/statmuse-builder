@@ -12,3 +12,50 @@ From the owner's batch of 2026-12-29 (Claude chat, 27 numbered notes with pictur
 The header's three levels (owner, 2026-12-29): "i need the essentials on that statmuse builder header the still very important stuff but still less important on hover either because of size or whetever and everything lese i could want on links to other pages nthat have whatever information in depth". So, for a player and for a team: the line itself holds the essentials, a hover holds what matters but is too long for the line, and a link goes to a page with the depth. The items below follow it, and so does anything added to that header later.
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the StatMuse builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures of his live apps; the statmuse-builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### SM-51 — The header in two zones
+**In short:** The top of the page is the question and its buttons on the left and the player's card on the right, with the other sites in one row of names.
+**Batch:** A
+**Why (owner, 2027-01-01, note 18, "this cant be the best design for the stamuse builder header gimme some other options"; of three drawn layouts he chose A, the two zones):** the picture showed the header on "Luka Doncic game log last 5 games": the question, its address, five buttons, then the player's details squeezed into what was left of the buttons' line, "#77" and his photo alone at the far right, and ten "Other sites" chips with a description each, on two lines.
+**What:**
+1. Left zone: "Your question", the question, its address, then Ask StatMuse, Copy question, Copy link, Put on whiteboard, Clear all.
+2. Right zone, a card about 230 px wide: photo, "#77 · LAL · 27", "9th year · $49.5M, 2 more yrs", and four small tiles, min, pts, reb, ast. What does not fit the card (born, draft, college, country, the shooting line) is in the player's box (SM-52), opened by the card's ⓘ or by hovering it, as today.
+3. Under the left zone, "Other sites" in one row: the site's name alone on each chip, its words ("When he plays", "On/off, news") in the hover text. Chips that do not fit wait behind "+4".
+4. A question with no player has no card, and the left zone takes the width.
+5. Phone width: the card goes under the question, full width; the buttons wrap.
+**Chosen in Claude chat, not yet confirmed by the owner:** the sites' descriptions move to the hover text (he was told; he did not object).
+**Tests:** e2e, desktop and phone: the card is right of the question at 1900 wide and under it at 390; no chip wraps to a second line at 1900.
+**Estimate:** build ~60 min · suite ~5 min
+
+### SM-52 — The player's box in short lines
+**In short:** Every row of the player's box is one short line of facts, not a sentence.
+**Batch:** A
+**Why (owner, 2027-01-01, note 19, "same for this section"; of three drawn versions he chose B, the same rows cut to one line each):** the picture showed the box for Luka Doncic: rows Season, Age, NBA, Kids, Draft, Teams, College, From, Pay, Updated, each a full sentence ("He played 27 games this season. Each game: 35.9 minutes…").
+**What:**
+1. Same rows, same order, same links. Each is one line:
+   - Shooting: "46.0 FG · 36.2 3P · 84.0 FT"
+   - Age: "27 · born 28 Feb 1999"
+   - NBA: "9th season · since 2018-19"
+   - Kids: "yes · no · ?" and "search ↗", as today (SM-48)
+   - Draft: "2018 · round 1, pick 3 · ATL" and "every pick ↗"
+   - Teams: "DAL 2018-24 → LAL 2025- (traded Feb 2025)" and "↗" (SM-31, SM-32)
+   - From: "Ljubljana, Slovenia · no US college" (the College row joins it)
+   - Pay: "$49.5M this season · deal ends 2028-29"
+   - last line, grey: "Data from 1 Jan"
+2. The Season row goes: its averages are on the header's card (SM-51). Its shooting numbers stay, as the Shooting row.
+3. A player with many teams: the Teams row may run to two lines; nothing else wraps at the box's width.
+**Chosen in Claude chat, not yet confirmed by the owner:** dropping the Season row (he was told with the options; he chose B without objecting).
+**Tests:** unit: each row's text for a drafted player, an undrafted one and one with seven teams. e2e: the box is at most half as tall as before for the player of the picture.
+**Estimate:** build ~40 min · suite ~5 min
+
+### SM-53 — databallr in "Other sites"
+**In short:** "Other sites" gains databallr: the player's dashboard and his last games against his season.
+**Batch:** A
+**Why (owner, 2027-01-01, note 11, "incorporate databallr to everything thats relevant lets talk about it really cool website"; in the chat he said "im fine with ur suggestions": links first, its data later as an idea):** databallr (https://databallr.com, free) has tools the owner wants one click away. Read on 2027-01-01: its home page and llms.txt list only tool addresses (`/wowy`, `/StatLineShift`, `/last-games`, `/matchups`, `/dashboard`, `/live`), no address that opens a tool on one player, pair or game. So step 1 of this item is to find out, in a browser, whether a tool's address changes when a player (or pair, or game) is picked. Where it does, the link opens the tool already on him; where it does not, the link opens the tool and its hover text says "pick the player there". Never guess an address pattern.
+**What:**
+1. Two chips in "Other sites": "databallr" (the player's Dashboard; hover: "Percentiles against his peers") and "databallr · last games" (Last X Games; hover: "Last 10 against his season").
+2. They follow SM-51's row: names on the chips, words in the hover.
+**Tests:** unit: the two links of a player.
+**Estimate:** build ~20 min · suite ~5 min
