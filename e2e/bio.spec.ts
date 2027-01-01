@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test'
 
+import { payHover, payPart, payText, withoutPay } from './pay.js'
 import { expect, SEASON_URL, test, type Page } from './test.js'
 
 /**
@@ -42,7 +43,7 @@ test.describe('SM-26 at 1366x768', () => {
   test('Wembanyama: team, age, NBA year and pay, then where he came from, on one line', { tag: '@live' }, async ({ page }) => {
     await playerBox(page).fill('Victor Wembanyama')
     await playerBox(page).blur()
-    await expect(line(page)).toHaveText('SAS·22·born 4 Jan 2004·4th year·$16.9M · last year ↗·Draft 2023, pick 1 ↗·No US college·France')
+    await expect(line(page)).toHaveText(`SAS·22·born 4 Jan 2004·4th year${payPart('Victor Wembanyama')}·Draft 2023, pick 1 ↗·No US college·France`)
     // SM-43: with the years left, "(SAS)" goes to keep one line: it is his team now.
     await oneLine(page)
     // Age and year are one pair, with one hover for both.
@@ -73,7 +74,8 @@ test.describe('SM-26 at 1366x768', () => {
     await playerBox(page).blur()
     await expect(page.getByTestId('bio-year')).toHaveText('Rookie')
     await expect(line(page)).not.toHaveText(/··/)
-    await oneLine(page)
+    // With his pay (in the data since 1 Jan 2027) the line takes its second row (SM-41).
+    await twoRows(page)
   })
 })
 
@@ -86,7 +88,7 @@ test.describe('at 1280x800', () => {
     await page.getByRole('listbox', { name: 'Players and teams', exact: true }).getByRole('option', { name: 'Jalen Brunson' }).click()
     // SM-26: at 1280 his whole line is too long even for two rows, so his
     // college moves into the details.
-    await expect(line(page)).toHaveText('NYK·30·born 31 Aug 1996·9th year·$37.7M · 2 more yrs ↗·Draft 2018, round 2, pick 33 (DAL) ↗·New Brunswick, NJ')
+    await expect(line(page)).toHaveText(`NYK·30·born 31 Aug 1996·9th year${payPart('Jalen Brunson')}·Draft 2018, round 2, pick 33 (DAL) ↗·New Brunswick, NJ`)
 
     const draft = page.getByTestId('bio-draft')
     await expect(draft).toHaveAttribute('href', 'https://www.espn.com/nba/draft/rounds/_/season/2018')
@@ -136,16 +138,16 @@ test.describe('at 1280x800', () => {
     await playerBox(page).fill('Victor Wembanyama')
     await playerBox(page).blur()
     const pay = page.getByTestId('bio-pay')
-    await expect(pay).toHaveText('$16.9M · last year ↗')
-    await expect(pay).toHaveAttribute('title', 'He is paid $16,868,245 this season (2026-27). His deal ends after the 2026-27 season (per ESPN). Click to see his whole contract on Salary Swish.')
+    await expect(pay).toHaveText(payText('Victor Wembanyama'))
+    await expect(pay).toHaveAttribute('title', `${payHover('Victor Wembanyama')} Click to see his whole contract on Salary Swish.`)
     // Two rows at most on desktop (SM-41).
     expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(49)
     await more(page).click()
-    await expect(details(page)).toContainText('He is paid $16,868,245 this season (2026-27).')
+    await expect(details(page)).toContainText(payHover('Victor Wembanyama').split(' His deal')[0]!)
 
     // No salary in the data: no pay at all, not "$0".
-    await playerBox(page).fill('austin reaves')
-    await expect(page.getByTestId('bio-team')).toHaveText('LAL')
+    await playerBox(page).fill(withoutPay(['Jalen Duren', 'Cam Thomas', 'Gabe Vincent', 'Nick Richards', 'Pat Spencer', 'Tacko Fall']))
+    await expect(page.getByTestId('bio-team')).toBeVisible()
     await expect(page.getByTestId('bio-pay')).toHaveCount(0)
     await expect(line(page)).not.toContainText('$')
   })
@@ -155,8 +157,8 @@ test.describe('at 1280x800', () => {
     const pay = page.getByTestId('bio-pay')
     await playerBox(page).fill('Shai Gilgeous-Alexander')
     await playerBox(page).blur()
-    await expect(pay).toHaveText(/^\$[\d.]+M · 4 more yrs ↗$/)
-    await expect(pay).toHaveAttribute('title', /^He is paid \$[\d,]+ this season \(2026-27\)\. His deal ends after the 2030-31 season \(per ESPN\)\. Click to see his whole contract on Salary Swish\.$/)
+    await expect(pay).toHaveText(payText('Shai Gilgeous-Alexander'))
+    await expect(pay).toHaveAttribute('title', `${payHover('Shai Gilgeous-Alexander')} Click to see his whole contract on Salary Swish.`)
     // Never on more than two rows.
     expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(49)
     const popup = page.waitForEvent('popup')
@@ -171,25 +173,25 @@ test.describe('at 1280x800', () => {
     await playerBox(page).fill('Jalen Brunson')
     await playerBox(page).blur()
     await expect(line(page)).toHaveAttribute('data-fit', '4')
-    await expect(page.getByTestId('bio-pay')).toHaveText('$37.7M ↗')
+    await expect(page.getByTestId('bio-pay')).toHaveText(payText('Jalen Brunson').replace(/ · .* ↗/, ' ↗'))
     await page.setViewportSize({ width: 1280, height: 800 })
-    await expect(page.getByTestId('bio-pay')).toHaveText('$37.7M · 2 more yrs ↗')
+    await expect(page.getByTestId('bio-pay')).toHaveText(payText('Jalen Brunson'))
   })
 
   test('drafted first, no US college, from abroad; undrafted with two colleges', async ({ page }) => {
     await playerBox(page).fill('Victor Wembanyama')
     // SM-41: at 1280 his line takes two rows, with all of it.
-    await expect(line(page)).toHaveText('SAS·22·born 4 Jan 2004·4th year·$16.9M · last year ↗·Draft 2023, pick 1 (SAS) ↗·No US college·France')
+    await expect(line(page)).toHaveText(`SAS·22·born 4 Jan 2004·4th year${payPart('Victor Wembanyama')}·Draft 2023, pick 1 (SAS) ↗·No US college·France`)
     expect((await line(page).boundingBox())!.height).toBeLessThanOrEqual(49)
     await expect(page.getByTestId('bio-draft')).toHaveAttribute('href', 'https://www.espn.com/nba/draft/rounds/_/season/2023')
     // Wider, the same. No college: plain text, not a link.
     await page.setViewportSize({ width: 1440, height: 800 })
-    await expect(line(page)).toHaveText('SAS·22·born 4 Jan 2004·4th year·$16.9M · last year ↗·Draft 2023, pick 1 (SAS) ↗·No US college·France')
+    await expect(line(page)).toHaveText(`SAS·22·born 4 Jan 2004·4th year${payPart('Victor Wembanyama')}·Draft 2023, pick 1 (SAS) ↗·No US college·France`)
     expect(await page.getByTestId('bio-college').evaluate((el) => el.tagName)).toBe('SPAN')
     await page.setViewportSize({ width: 1280, height: 800 })
 
     await playerBox(page).fill('austin reaves')
-    await expect(line(page)).toHaveText('LAL·28·born 29 May 1998·6th year·Not drafted·Oklahoma 2019-21 ↗·Newark, AR')
+    await expect(line(page)).toHaveText(`LAL·28·born 29 May 1998·6th year${payPart('Austin Reaves')}·Not drafted·Oklahoma 2019-21 ↗·Newark, AR`)
     expect(await page.getByTestId('bio-draft').evaluate((el) => el.tagName)).toBe('SPAN')
     await expect(page.getByTestId('bio-college')).toHaveAttribute('href', 'https://www.espn.com/mens-college-basketball/team/stats/_/id/201/season/2021')
   })
@@ -247,10 +249,10 @@ test.describe('at 1280x800', () => {
       await expect(bio(page), typed).toHaveCount(0)
     }
     await playerBox(page).fill('LeBron James')
-    await expect(line(page)).toHaveText('PHI·41·born 30 Dec 1984·24th year·Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH')
+    await expect(line(page)).toHaveText(`PHI·41·born 30 Dec 1984·24th year${payPart('LeBron James')}·Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH`)
     // Game by game: the same player, the same line.
     await page.getByRole('group', { name: 'How', exact: true }).getByRole('button', { name: 'Game by game' }).click()
-    await expect(line(page)).toHaveText('PHI·41·born 30 Dec 1984·24th year·Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH')
+    await expect(line(page)).toHaveText(`PHI·41·born 30 Dec 1984·24th year${payPart('LeBron James')}·Draft 2003, pick 1 (CLE) ↗·No US college·Akron, OH`)
     // Team leaders: no player, no line.
     await page.getByTestId('where-leaders').click()
     await expect(bio(page)).toHaveCount(0)

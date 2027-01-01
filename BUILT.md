@@ -8,6 +8,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - SM-50 — Narrow windows and split screen (v0.63.0)
   In half a window the filters sit closer to the question and nothing is cut or on top of anything; the Pinned list no longer lies over Recent there.
 
+### Internal
+- Tests read a player's pay from the synced data, so a new contract in the daily update no longer fails them
+
 ## 2026-12-31
 - SM-49 — Draft link: ESPN's page of that draft (v0.62.0)
   The draft part of a player's line opens ESPN's list of that year's picks; his box adds a smaller link, "career stats of this class", to Basketball-Reference.
