@@ -130,3 +130,18 @@ From Claude chat, 2027-01-02 (a deep dive on DARKO, darko.app, read in a browser
 **If the app has no NBA player ids when this is built:** do not make a table by hand: write `Blocked: waits for statmuse-builder SM-53` here.
 **Tests:** unit: a player's address (Jokic 203999); a player with no id gets the leaderboard search. One `@live` test: Jokic's address answers with his name in the title.
 **Estimate:** build ~20 min · suite ~5 min
+
+A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures of his live apps; the StatMuse builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### SM-62 — Teams line: a rookie traded on draft night, and what each trade was
+**In short:** A player picked by one team and sent to another on draft night says so ("DAL 2026- · draft-night trade from LAL"), and every trade on the line says or links what the trade was.
+**Batch:** D
+**Why (owner, 2027-01-02, note 13, "rokkie trades like that count idk if its already planned i gotta know cases like this like why what was the trade that sent de larrea to dallas"):** the picture showed Sergio de Larrea's box: DRAFT "2026: round 1, pick 25, by the Los Angeles Lakers", TEAMS "Dallas Mavericks, 2026-27, now: —". Read on 2027-01-02: `src/domain/teams.ts` says a pick traded on draft night is not in its list of moves, so the line has a dash. It was not planned.
+**What:**
+1. First find where a draft-night trade and the content of a trade (who and what went each way) can be read for free: the source SM-31's moves come from, then the league's transactions SM-54 links to. Say in the report what each one gives. Nothing is guessed.
+2. A player drafted by one team whose first NBA team is another: the Teams line says "DAL 2026- (draft-night trade from LAL)".
+3. Every "traded" on the line: its hover says the trade in one sentence when the source has it ("Dallas got de Larrea. The Lakers got …"). When it does not, a small "the trade ↗" opens that player's transactions on the site SM-43 uses for contracts.
+4. Still not known: the dash stays, with the link.
+5. Phone: the sentence is in the row's tap, as the line's long form is today.
+**Tests:** unit: a player drafted by another team with a move on draft night; one with no source. e2e (desktop and phone): de Larrea's line.
+**Estimate:** build ~75 min · suite ~10 min
