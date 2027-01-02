@@ -1,13 +1,15 @@
 /* A line of its own under the action buttons: quieter than them (they are
-   the main thing), but each link is still a finger-sized target. */
+   the main thing), but each link is still a finger-sized target. Never a
+   second line (SM-51): what does not fit is behind "+4". */
 .row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--chip-gap);
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .label {
+  flex: none;
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -15,7 +17,9 @@
   margin-right: var(--space-1);
 }
 
-.link {
+.link,
+.moreButton {
+  flex: none;
   min-height: var(--hit);
   min-width: 0;
   display: inline-flex;
@@ -30,7 +34,9 @@
   transition: border-color var(--duration-nav), color var(--duration-nav);
 }
 
-.link:hover {
+.link:hover,
+.moreButton:hover,
+.moreButton[aria-expanded="true"] {
   border-color: var(--color-ink);
   color: var(--color-ink);
 }
@@ -58,28 +64,56 @@
   color: var(--color-muted);
 }
 
-/* Phones (SM-14): the label on its own line, then the buttons two per row,
-   each showing only the site's name and the arrow (the hover tip still says
-   what opens). */
+/* "+4" and the list it opens, over the page: opening it moves nothing. */
+.more {
+  position: relative;
+  flex: none;
+}
+
+.moreButton {
+  min-width: var(--hit);
+  justify-content: center;
+  font-family: inherit;
+  font-weight: var(--weight-semibold);
+  background: none;
+  cursor: pointer;
+}
+
+.list {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+
+.list[hidden] {
+  display: none;
+}
+
+.list .link {
+  justify-content: space-between;
+}
+
+/* Phones (SM-14): the label on its own line, then the buttons two per row. */
 @media (max-width: 640px) {
   .row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     /* Both buttons of a row equally tall, when one name takes two lines. */
     align-items: stretch;
+    gap: var(--space-2) var(--chip-gap);
   }
 
   .label {
     grid-column: 1 / -1;
-  }
-
-  .what {
-    display: none;
-  }
-
-  /* SM-44: a second Basketball-Reference button, so it says which one it is. */
-  .what.always {
-    display: inline;
   }
 
   .link {
@@ -93,16 +127,12 @@
   }
 }
 
-/* SM-50, half a screen: only the names (the hover says what opens), as many
-   on a line as fit. */
-@media (min-width: 560px) and (max-width: 1099.98px) and (pointer: fine) {
+/* SM-50, half of a small screen, with a mouse: as many on a line as fit. */
+@media (min-width: 560px) and (max-width: 640px) and (pointer: fine) {
   .row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-  }
-
-  .what:not(.always) {
-    display: none;
   }
 
   .name {

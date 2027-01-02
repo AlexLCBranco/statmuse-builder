@@ -16,27 +16,20 @@ const photo = (page: Page) => page.getByTestId('question-photo')
 const number = (page: Page) => page.getByTestId('shirt-number')
 const picture = (page: Page) => page.getByTestId('question-picture')
 
-/** The card's height and how far the page scrolls. */
-const heights = (page: Page) =>
-  page.evaluate(() => ({
-    card: Math.round(document.querySelector('[aria-labelledby="question-label"]')!.getBoundingClientRect().height),
-    scroll: document.documentElement.scrollHeight - innerHeight,
-  }))
-
 test.use({ viewport: { width: 1280, height: 800 } })
 
 test.beforeEach(async ({ context }) => {
   await context.route('https://www.statmuse.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }))
 })
 
-test('pick a player: his photo and shirt number show, and nothing moves', { tag: '@live' }, async ({ page, context }) => {
-  // First without the data (its file answers with an error): the box as it was before SM-21.
+test('pick a player: his photo and shirt number are on his card, and nothing moves', { tag: '@live' }, async ({ page, context }) => {
+  // First without the data (its file answers with an error): the card keeps the photo's room.
   await context.route('**/assets/faces-*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: 'throw new Error("test: no faces")' }))
   // Waits until the page asked for the file, so the check below is not just early.
   await Promise.all([page.waitForResponse('**/assets/faces-*.js'), page.goto('/?player=Franz+Wagner')])
-  await expect(page.getByTestId('bio-line')).toBeVisible()
-  await expect(picture(page)).toHaveCount(0)
-  const before = await heights(page)
+  await expect(page.getByTestId('bio-line')).not.toBeEmpty()
+  await expect(photo(page)).toHaveCount(0)
+  const before = await card(page).boundingBox()
 
   // Then with it, picking him from the list as a person would. The real photo, from ESPN.
   await context.unroute('**/assets/faces-*.js')
@@ -51,21 +44,13 @@ test('pick a player: his photo and shirt number show, and nothing moves', { tag:
   await expect(photo(page)).toHaveAttribute('src', /headshots\/nba\/players\/full\/4566434\.png/)
   await expect.poll(() => photo(page).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
 
-  // Same height, no scroll; the question has room and never runs under the picture.
-  expect(await heights(page)).toEqual(before)
-  expect(before.scroll).toBe(0)
-  const text = (await page.getByTestId('question').boundingBox())!
-  const pic = (await picture(page).boundingBox())!
-  const box = (await card(page).boundingBox())!
-  // One line still, and its words end before the picture.
-  const words = (await page.getByTestId('question').getByText('stats').boundingBox())!
-  expect(words.x + words.width).toBeLessThanOrEqual(pic.x)
-  expect(text.height).toBeLessThan(60)
-  expect(pic.x + pic.width).toBeLessThanOrEqual(box.x + box.width)
-  // About the height of the label and the question's first line.
-  const label = (await page.locator('#question-label').boundingBox())!
-  expect(pic.y).toBeCloseTo(label.y, -1)
-  expect(pic.height).toBeGreaterThan(label.height + 30)
+  // The same size as without it, and the photo is inside his card.
+  expect(await card(page).boundingBox()).toEqual(before)
+  const pic = (await photo(page).boundingBox())!
+  const his = (await page.getByTestId('bio').boundingBox())!
+  expect(pic.x).toBeGreaterThanOrEqual(his.x)
+  expect(pic.x + pic.width).toBeLessThanOrEqual(his.x + his.width)
+  expect(pic.height).toBe(68)
 })
 
 test.describe('with ESPN pictures stubbed', () => {
@@ -83,13 +68,15 @@ test.describe('with ESPN pictures stubbed', () => {
     })
     await page.goto('/?player=Franz+Wagner')
     await expect(page.getByTestId('bio-line')).toBeVisible()
-    await expect(picture(page)).toHaveCount(0)
+    await expect(photo(page)).toHaveCount(0)
+    await expect(number(page)).toHaveCount(0)
   })
 
   test('a retired player (on no roster): no picture, no number', async ({ page }) => {
     await page.goto('/?player=Kobe+Bryant')
     await expect(page.getByTestId('question')).toHaveText('Kobe Bryant stats')
-    await expect(picture(page)).toHaveCount(0)
+    await expect(photo(page)).toHaveCount(0)
+    await expect(number(page)).toHaveCount(0)
     // The same box with a roster player does show one: the check above is not empty.
     await playerBox(page).fill('Franz Wagner')
     await expect(number(page)).toHaveText('#22')
@@ -118,13 +105,17 @@ test.describe('with ESPN pictures stubbed', () => {
     await expect(picture(page)).toHaveCount(0)
   })
 
-  test('the "copied" note sits left of the picture', async ({ page, context }) => {
+  test("the 'copied' note sits left of his card, and of a team's logo", async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/?player=Franz+Wagner')
     await expect(number(page)).toBeVisible()
     await page.getByRole('button', { name: 'Copy question' }).click()
     const toast = (await page.getByText('Question copied').boundingBox())!
-    const pic = (await picture(page).boundingBox())!
-    expect(toast.x + toast.width).toBeLessThanOrEqual(pic.x)
+    const his = (await page.getByTestId('bio').boundingBox())!
+    expect(toast.x + toast.width).toBeLessThanOrEqual(his.x)
+    await page.goto('/?mode=leaders&team=Warriors')
+    await page.getByRole('button', { name: 'Copy question' }).click()
+    const note = (await page.getByText('Question copied').boundingBox())!
+    expect(note.x + note.width).toBeLessThanOrEqual((await picture(page).boundingBox())!.x)
   })
 })

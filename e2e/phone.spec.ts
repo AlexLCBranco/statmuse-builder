@@ -392,7 +392,7 @@ test('build report: a screenshot of each main page (390px)', async ({ page }) =>
 test('SM-31: the TEAMS rows fit inside the screen', async ({ page }, testInfo) => {
   await playerBox(page).fill('Kyle Anderson')
   await playerBox(page).blur()
-  await page.getByRole('button', { name: 'More about where Kyle Anderson comes from' }).tap()
+  await page.getByRole('button', { name: 'More about Kyle Anderson' }).tap()
   const stints = page.getByTestId('bio-details').getByTestId('bio-stint')
   await expect(stints.first()).toContainText('San Antonio Spurs, 2014-15 to 2017-18: drafted (round 1, pick 30).')
   expect(await stints.count()).toBeGreaterThan(3)
@@ -409,7 +409,7 @@ test('SM-31: the TEAMS rows fit inside the screen', async ({ page }, testInfo) =
 test('SM-33: the hometown links are finger-sized and inside the screen', async ({ page }, testInfo) => {
   await playerBox(page).fill('Jalen Brunson')
   await playerBox(page).blur()
-  await page.getByRole('button', { name: 'More about where Jalen Brunson comes from' }).tap()
+  await page.getByRole('button', { name: 'More about Jalen Brunson' }).tap()
   // SM-47: the box says how old the data is, on a phone too.
   await expect(page.getByTestId('bio-details')).toContainText(/Data from \d{1,2} [A-Z][a-z]{2}\./)
   const links = page.getByTestId('bio-details').getByTestId('bio-home-link')
@@ -428,7 +428,7 @@ test('SM-33: the hometown links are finger-sized and inside the screen', async (
 test('SM-48: the Kids choices and the search are finger-sized, and a tap saves', async ({ page }, testInfo) => {
   await playerBox(page).fill('Jalen Brunson')
   await playerBox(page).blur()
-  const more = page.getByRole('button', { name: 'More about where Jalen Brunson comes from' })
+  const more = page.getByRole('button', { name: 'More about Jalen Brunson' })
   await more.tap()
   const kids = page.getByTestId('bio-kids')
   await kids.getByRole('button', { name: 'yes' }).tap()
@@ -449,7 +449,7 @@ test('SM-48: the Kids choices and the search are finger-sized, and a tap saves',
 test('SM-32: the trades and signings link is finger-sized and inside the screen', async ({ page }, testInfo) => {
   await playerBox(page).fill('Fred VanVleet')
   await playerBox(page).blur()
-  await page.getByRole('button', { name: 'More about where Fred VanVleet comes from' }).tap()
+  await page.getByRole('button', { name: 'More about Fred VanVleet' }).tap()
   const link = page.getByTestId('bio-details').getByTestId('bio-moves').getByRole('link')
   await expect(link).toHaveAttribute('href', 'https://www.basketball-reference.com/players/v/vanvlfr01.html#all_transactions')
   const box = (await link.boundingBox())!
@@ -461,29 +461,30 @@ test('SM-32: the trades and signings link is finger-sized and inside the screen'
 
 // ---- SM-4: the draft, college and hometown line on a phone ----
 
-test('the background line fits and works by tap', async ({ page }, testInfo) => {
+test('SM-51: his card goes under the question, full width, and works by tap', { tag: '@live' }, async ({ page }, testInfo) => {
   await playerBox(page).fill('Jalen Brunson')
   await playerBox(page).blur()
   const line = page.getByTestId('bio-line')
-  // SM-14: parts side by side, split by dots, wrapping whole when they must.
-  // His draft part alone is most of a line, and his pay is a link too (SM-43):
-  // four rows with something to tap or his hometown.
-  // SM-26: on a phone nothing is given up; the parts wrap instead.
-  await expect(line).toHaveText(`NYK·30·born 31 Aug 1996·9th year${payPart('Jalen Brunson')}·Draft 2018, round 2, pick 33 (DAL) ↗·Villanova 2015-18 ↗·New Brunswick, NJ`)
-  await expect(line.getByText('·').first()).toBeVisible()
-  const tops = await line.locator('a, [data-testid="bio-home"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
-  expect(new Set(tops).size).toBeLessThanOrEqual(4)
-  await line.scrollIntoViewIfNeeded()
-  await expectFits(page, testInfo, 'background-line')
-  // Both links are finger-sized.
-  for (const part of ['bio-draft', 'bio-college']) {
+  await expect(line).toHaveText(new RegExp(`^#\\d+·NYK·30\\d+(st|nd|rd|th) year${payPart('Jalen Brunson').replace(/[$.]/g, '\\$&')}$`))
+  const his = (await page.getByTestId('bio').boundingBox())!
+  const asked = (await question(page).boundingBox())!
+  const sites = (await page.getByTestId('sites').boundingBox())!
+  expect(his.y).toBeGreaterThanOrEqual(asked.y + asked.height)
+  expect(his.y + his.height).toBeLessThanOrEqual(sites.y)
+  expect(Math.abs(his.width - sites.width)).toBeLessThanOrEqual(1)
+  // Two lines of facts, each finger-high, then his four numbers.
+  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(2 * 44 + 1)
+  for (const part of ['bio-team', 'bio-pay']) {
     const box = (await page.getByTestId(part).boundingBox())!
     expect(box.height, part).toBeGreaterThanOrEqual(44)
     expect(box.width, part).toBeGreaterThanOrEqual(44)
   }
+  await expect(page.getByTestId('bio-season')).toHaveText(/^min[\d.]+pts[\d.]+reb[\d.]+ast[\d.]+$/)
+  await page.getByTestId('bio').scrollIntoViewIfNeeded()
+  await expectFits(page, testInfo, 'sm51-card')
 
   // No hover on a phone: a tap on the button shows the details, inside the screen.
-  const more = page.getByRole('button', { name: 'More about where Jalen Brunson comes from' })
+  const more = page.getByRole('button', { name: 'More about Jalen Brunson' })
   await expect(page.getByTestId('bio-details')).toHaveCount(0)
   await more.tap()
   const details = page.getByTestId('bio-details')
@@ -519,9 +520,6 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
     expect(box.height).toBeGreaterThanOrEqual(44)
     expect(box.width).toBeGreaterThanOrEqual(44)
   }
-  // SM-44: the one button that keeps its small word on a phone, next to the other Basketball-Reference one.
-  await expect(page.getByTestId('site-trades').getByText('Trades')).toBeVisible()
-  await expect(page.getByTestId('site-bbref').getByText('Whole career')).toBeHidden()
   // A tap opens the site in a new tab; this page stays.
   const popup = page.waitForEvent('popup')
   await page.getByTestId('site-espn').tap()
@@ -532,28 +530,15 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   await place(page, 'Team leaders').tap()
   await page.getByRole('button', { name: 'Show the team list' }).tap()
   await page.getByRole('listbox', { name: 'Leader teams' }).getByRole('option', { name: 'Trail Blazers' }).tap()
-  await expect(sites.getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'Hoops JunkieLineups, pay↗', 'PropsMadnessProps research↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
+  await expect(sites.getByRole('link')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗'])
   await expectFits(page, testInfo, 'other-sites-team')
 })
 
 // ---- SM-14: bio and Other sites take less room ----
 
-test('SM-14: the bio is four lines at most and the site buttons sit two per row', { tag: '@live' }, async ({ page, browser }, testInfo) => {
+test('SM-14: the site buttons sit two per row, and go where they go on desktop', { tag: '@live' }, async ({ page, browser }, testInfo) => {
   await playerBox(page).fill('LeBron James')
   await playerBox(page).blur()
-  const line = page.getByTestId('bio-line')
-  await expect(line).toContainText('·')
-  // At most four lines of finger-sized (44px) parts: on a phone the line wraps
-  // rather than give anything up. With his birthday (SM-41) he takes three on
-  // Windows with 8px to spare, and four on GitHub's Linux.
-  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(4 * 44 + 1)
-  for (const part of ['bio-draft', 'bio-home']) {
-    const box = (await page.getByTestId(part).boundingBox())!
-    expect(box.height, part).toBeGreaterThanOrEqual(44)
-  }
-  const more = page.getByRole('button', { name: 'More about where LeBron James comes from' })
-  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-
   // The sites: name and arrow only, two per row, five rows at most
   // (ten buttons since SM-44).
   const sites = page.getByRole('group', { name: 'Other sites', exact: true })
@@ -562,7 +547,6 @@ test('SM-14: the bio is four lines at most and the site buttons sit two per row'
   await sites.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'sm14-bio-and-sites')
   await expect(links.first()).toHaveAccessibleName('Hoop Rotations')
-  await expect(sites.locator('a span:nth-child(2)').first()).toBeHidden()
   const boxes = await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x, y, width, height })))
   expect(new Set(boxes.map((b) => Math.round(b.y))).size).toBeLessThanOrEqual(5)
   expect(Math.round(boxes[0]!.y)).toBe(Math.round(boxes[1]!.y))
@@ -590,7 +574,7 @@ test('SM-14: the bio is four lines at most and the site buttons sit two per row'
   try {
     const desktop = await context.newPage()
     await desktop.goto(new URL('/?player=LeBron+James', page.url()).href)
-    const desktopLinks = desktop.getByRole('group', { name: 'Other sites', exact: true }).getByRole('link')
+    const desktopLinks = desktop.getByRole('group', { name: 'Other sites', exact: true }).locator('a')
     await expect(desktopLinks).toHaveCount(10)
     // Waits for his record: until it loads, ESPN is a search and two links have no address yet.
     await expect.poll(() => desktopLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(phoneHrefs)
@@ -623,7 +607,7 @@ test('SM-15: with a share menu, one Share button sends the question and its link
   await page.getByRole('combobox', { name: 'Vs player' }).blur()
   await expect(page.getByRole('button', { name: 'Copy question' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Copy link' })).toHaveCount(0)
-  await expect(actionNames(page)).toHaveText(['Share', 'Clear all', '⇄ Swap', 'Put on whiteboard'])
+  await expect(actionNames(page)).toHaveText(['Share', 'Put on whiteboard', 'Clear all', '⇄ Swap'])
   // Under Ask, in two rows at most (SM-12 added a fourth button, so they wrap).
   const tops = await actionNames(page).evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
   expect(new Set(tops).size).toBeLessThanOrEqual(2)
@@ -682,7 +666,7 @@ test('SM-15: without a share menu the two copy buttons stay', async ({ page }) =
   await page.reload()
   await playerBox(page).fill('Jayson Tatum')
   await playerBox(page).blur()
-  await expect(actionNames(page)).toHaveText(['Copy question', 'Copy link', 'Clear all', 'Put on whiteboard'])
+  await expect(actionNames(page)).toHaveText(['Copy question', 'Copy link', 'Put on whiteboard', 'Clear all'])
   await expect(page.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0)
 })
 
@@ -827,7 +811,7 @@ test('SM-12: Put on whiteboard on a phone: a tap copies, the line under the butt
   await expectFits(page, testInfo, 'sm12-whiteboard-off')
 })
 
-test('SM-21: on a phone, a small photo right of the question with the number on its corner; the box keeps its height', async ({ page, context }, testInfo) => {
+test('SM-21: on a phone, a small photo on his card, with the number beside it; the box keeps its height', async ({ page, context }, testInfo) => {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
   await context.route('https://a.espncdn.com/**', (route) => route.fulfill({ contentType: 'image/png', body: png }))
   const cardHeight = () => page.getByRole('region', { name: 'Your question' }).evaluate((el) => Math.round(el.getBoundingClientRect().height))
@@ -837,7 +821,7 @@ test('SM-21: on a phone, a small photo right of the question with the number on 
   // Waits until the page asked for the file, so the check below is not just early.
   await Promise.all([page.waitForResponse('**/assets/faces-*.js'), page.goto('/?player=Franz+Wagner&stat=points')])
   await expect(page.getByTestId('bio-line')).toBeVisible()
-  await expect(page.getByTestId('question-picture')).toHaveCount(0)
+  await expect(page.getByTestId('question-photo')).toHaveCount(0)
   const before = await cardHeight()
 
   await context.unroute('**/assets/faces-*.js')
@@ -848,15 +832,10 @@ test('SM-21: on a phone, a small photo right of the question with the number on 
   await expect(photo).toBeVisible()
   expect(await cardHeight()).toBe(before)
 
-  const text = (await page.getByTestId('question').getByText('Franz Wagner').boundingBox())!
   const pic = (await photo.boundingBox())!
   const num = (await number.boundingBox())!
-  expect(pic.x).toBeGreaterThanOrEqual(text.x + text.width)
   expect(pic.height).toBeLessThanOrEqual(50)
-  // The number sits on the photo's corner, not on a line of its own.
-  expect(num.x).toBeGreaterThanOrEqual(pic.x)
-  expect(num.x + num.width).toBeLessThanOrEqual(pic.x + pic.width + 1)
-  expect(num.y + num.height).toBeLessThanOrEqual(pic.y + pic.height + 1)
+  expect(num.x).toBeGreaterThanOrEqual(pic.x + pic.width)
   await expectFits(page, testInfo, 'sm21-photo')
 })
 
@@ -894,66 +873,15 @@ test('SM-23: two players in Without by tap; the chips wrap inside the box, no si
   await expect(question(page)).toHaveText('Anthony Davis stats without Kyrie Irving and Klay Thompson')
 })
 
-// ---- SM-26: age and NBA year on a phone ----
-
-test('SM-26: the longest line wraps in the same order, the page never scrolls sideways', async ({ page }, testInfo) => {
-  await playerBox(page).fill('Max Christie')
-  await playerBox(page).blur()
-  const line = page.getByTestId('bio-line')
-  await expect(line).toHaveText(`DAL·23·born 10 Feb 2003·5th year${payPart('Max Christie')}·Draft 2022, round 2, pick 35 (LAL) ↗·Michigan State 2021-22 ↗·Arlington Heights, IL`)
-  await expect(line).toHaveAttribute('data-fit', '0')
-  // SM-41: his age and birthday stay together; his year may start the next row.
-  const [age, born] = await Promise.all([page.getByTestId('bio-age').boundingBox(), page.getByTestId('bio-born').boundingBox()])
-  expect(Math.abs(age!.y - born!.y)).toBeLessThanOrEqual(2)
-  expect(born!.height).toBeGreaterThanOrEqual(44)
-  // Five rows at most.
-  expect((await line.boundingBox())!.height).toBeLessThanOrEqual(5 * 44 + 1)
-  await line.scrollIntoViewIfNeeded()
-  await expectFits(page, testInfo, 'sm26-longest-line')
-  expect(await line.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
-})
-
-// ---- SM-41: his birthday, and his numbers this season, on a phone ----
-
-test('SM-41: his season wraps under the line in two rows, nothing cut, and the "i" says it in whole words', { tag: '@live' }, async ({ page }, testInfo) => {
-  await playerBox(page).fill('Victor Wembanyama')
-  await playerBox(page).blur()
-  await expect(page.getByTestId('bio-born')).toHaveText('born 4 Jan 2004')
-  const season = page.getByTestId('bio-season')
-  await expect(season).toContainText(/[\d.]+ MIN·[\d.]+ PTS·[\d.]+ REB·[\d.]+ AST.*FG [\d.]+%.*\d+ games?$/)
-  const [first, second] = [(await page.getByTestId('bio-line').boundingBox())!, (await season.boundingBox())!]
-  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
-  expect(second.height).toBeLessThanOrEqual(49)
-  // Every number is inside the card's width.
-  for (const part of await season.locator('span').all()) {
-    const box = (await part.boundingBox())!
-    expect(box.x + box.width).toBeLessThanOrEqual(second.x + second.width + 1)
-  }
-  await season.scrollIntoViewIfNeeded()
-  await expectFits(page, testInfo, 'sm41-season')
-  await page.getByRole('button', { name: 'More about where Victor Wembanyama comes from' }).tap()
-  await expect(page.getByTestId('bio-season-text')).toContainText('of his 3-pointers (3P)')
-})
-
 // ---- SM-24: his team in the background line ----
 
-test('SM-24: the team and his pay start the background line, the page never scrolls sideways', async ({ page }, testInfo) => {
+test('SM-24: a tap on his team shows its leaders; his pay opens his contract', async ({ page }) => {
   await playerBox(page).fill('Victor Wembanyama')
   await playerBox(page).blur()
+  await expect(page.getByTestId('bio-pay')).toHaveText(payText('Victor Wembanyama'))
+  await expect(page.getByTestId('bio-pay')).toHaveAttribute('href', 'https://www.salaryswish.com/players/victor-wembanyama')
   const team = page.getByTestId('bio-team')
   await expect(team).toHaveText('SAS')
-  expect((await team.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-  // His pay sits next to it, never cut.
-  const pay = page.getByTestId('bio-pay')
-  await expect(pay).toHaveText(payText('Victor Wembanyama'))
-  // SM-43: one piece with the years left, and as easy to tap as the team.
-  await expect(pay).toHaveAttribute('href', 'https://www.salaryswish.com/players/victor-wembanyama')
-  const payBox = (await pay.boundingBox())!
-  expect(payBox.height).toBeGreaterThanOrEqual(44)
-  expect(payBox.height).toBeLessThan(80)
-  expect(payBox.x + payBox.width).toBeLessThanOrEqual(390)
-  await team.scrollIntoViewIfNeeded()
-  await expectFits(page, testInfo, 'bio-team')
   await team.tap()
   await expect(page).toHaveURL(/mode=leaders/)
 })

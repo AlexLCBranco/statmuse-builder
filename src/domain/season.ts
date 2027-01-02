@@ -1,5 +1,5 @@
 /**
- * The second line about a player (SM-41): his main numbers this season and
+ * A player's numbers this season (SM-41): his main numbers this season and
  * how he shoots. The page reads them from ESPN when he is picked, so they are
  * today's. This file only says where they are and how they read. A number
  * ESPN does not have is left out, never guessed.
@@ -58,29 +58,25 @@ export function readSeasonStats(answer: unknown): SeasonStats | null {
 /** The parts there are: a number ESPN does not have leaves no gap. */
 const kept = (parts: (string | undefined)[]): string[] => parts.filter((part) => part !== undefined)
 
-/**
- * The line in groups, each split by dots: "31.2 MIN · 18.4 PTS · 4.1 REB ·
- * 6.3 AST", then "FG 44.1% · 3P 36.8% · FT 81.0%", then "42 games".
- */
-export function seasonGroups(stats: SeasonStats): string[][] {
-  const main = [
-    stats.minutes && `${stats.minutes} MIN`,
-    stats.points && `${stats.points} PTS`,
-    stats.rebounds && `${stats.rebounds} REB`,
-    stats.assists && `${stats.assists} AST`,
+/** One small tile on the player's card (SM-51): "pts" over "36.1". */
+export interface SeasonTile {
+  label: 'min' | 'pts' | 'reb' | 'ast'
+  value: string
+}
+
+/** The four tiles: a game's minutes, points, rebounds and assists. A dash for a number we do not have (yet). */
+export function seasonTiles(stats: SeasonStats | null): SeasonTile[] {
+  return [
+    { label: 'min', value: stats?.minutes ?? '–' },
+    { label: 'pts', value: stats?.points ?? '–' },
+    { label: 'reb', value: stats?.rebounds ?? '–' },
+    { label: 'ast', value: stats?.assists ?? '–' },
   ]
-  const shooting = [
-    stats.fieldGoals && `FG ${stats.fieldGoals}%`,
-    stats.threes && `3P ${stats.threes}%`,
-    stats.freeThrows && `FT ${stats.freeThrows}%`,
-  ]
-  const games = [`${stats.games} ${stats.games === 1 ? 'game' : 'games'}`]
-  return [kept(main), kept(shooting), games].filter((group) => group.length > 0)
 }
 
 const list = (parts: string[]): string => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`)
 
-/** The same in whole words, for the details and the line's hover: no short forms to look up. */
+/** The same in whole words, for the details and the card's hover: no short forms to look up. */
 export function seasonText(stats: SeasonStats): string {
   const main = kept([
     stats.minutes && `${stats.minutes} minutes`,

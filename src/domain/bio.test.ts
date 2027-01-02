@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ageOn, bioAgeYear, bioDetails, bioParts, bioPlayer, bioSalary, bioTeam, collegeUrl, draftStatsUrl, draftUrl, longMoney, seasonLabel, shortMoney, syncedDetail, withSalaries, yearWord, yearsLabel, yearsLeft, type Bio, type BioFit } from './bio'
+import { ageOn, bioAgeYear, bioDetails, bioPlayer, bioSalary, bioTeam, collegeUrl, draftStatsUrl, draftUrl, longMoney, seasonLabel, shortMoney, syncedDetail, withSalaries, yearWord, yearsLabel, yearsLeft, type Bio } from './bio'
 import { logoUrl } from './face'
 import { BIOS } from './data/bios'
 import { PLAYERS } from './data/players'
@@ -8,7 +8,6 @@ import { SALARIES, SALARIES_SEASON } from './data/salaries'
 import { DEFAULT_QUERY, type QueryState } from './query'
 
 const q = (changes: Partial<QueryState>): QueryState => ({ ...DEFAULT_QUERY, ...changes })
-const line = (bio: Bio) => bioParts(bio).map((part) => part.text).join(' · ')
 
 // The four kinds the spec names, as ESPN gives them.
 const WEMBANYAMA: Bio = { from: { city: 'Paris', country: 'France' }, draft: { year: 2023, round: 1, pick: 1, team: 'SAS', teamName: 'San Antonio Spurs' } }
@@ -23,11 +22,6 @@ const REAVES: Bio = {
     { id: '2724', name: 'Wichita State', seasons: [{ year: 2017 }, { year: 2018 }] },
     { id: '201', name: 'Oklahoma', seasons: [{ year: 2020 }, { year: 2021, games: 25, points: 18.3, rebounds: 5.5, assists: 4.6 }] },
   ],
-}
-const EMBIID: Bio = {
-  from: { city: 'Yaounde', country: 'Cameroon' },
-  draft: { year: 2014, round: 1, pick: 3, team: 'PHI', teamName: 'Philadelphia 76ers' },
-  colleges: [{ id: '2305', name: 'Kansas', seasons: [{ year: 2014, games: 28, points: 11.2, rebounds: 8.1, assists: 1.4 }] }],
 }
 
 describe('bioPlayer', () => {
@@ -69,37 +63,6 @@ describe('links', () => {
 
   it('has no college link for a season before ESPN has pages', () => {
     expect(collegeUrl('96', 2002)).toBeNull()
-  })
-})
-
-describe('the short line', () => {
-  it('drafted, foreign, no US college', () => {
-    expect(line(WEMBANYAMA)).toBe('Draft 2023, pick 1 (SAS) · No US college · France')
-    const [draft, college, home] = bioParts(WEMBANYAMA)
-    expect(draft).toMatchObject({ href: draftUrl(2023), linkLabel: 'See every pick of the 2023 draft on ESPN' })
-    expect(college!.href).toBeUndefined()
-    expect(home!.href).toBeUndefined()
-  })
-
-  it('second round names the round; US-born shows city and state', () => {
-    expect(line(BRUNSON)).toBe('Draft 2018, round 2, pick 33 (DAL) · Villanova 2015-18 · New Brunswick, NJ')
-    expect(bioParts(BRUNSON)[1]).toMatchObject({ href: collegeUrl('222', 2018), linkLabel: 'See the Villanova team of 2017-18' })
-  })
-
-  it('undrafted, two colleges: the last school on the line', () => {
-    expect(line(REAVES)).toBe('Not drafted · Oklahoma 2019-21 · Newark, AR')
-    expect(bioParts(REAVES)[0]!.href).toBeUndefined()
-  })
-
-  it('foreign with a US college: the country, and the college link', () => {
-    expect(line(EMBIID)).toBe('Draft 2014, pick 3 (PHI) · Kansas 2013-14 · Cameroon')
-  })
-
-  it('leaves out what the source does not have', () => {
-    expect(line({ draft: { year: 2021, round: 1, pick: 6 } })).toBe('Draft 2021, pick 6 · No US college')
-    expect(line({ colleges: [{ id: '1', name: 'Duke', seasons: [] }] })).toBe('Not drafted · Duke')
-    expect(bioParts({ colleges: [{ id: '1', name: 'Duke', seasons: [] }] })[1]!.href).toBeUndefined()
-    expect(line({ from: { state: 'ON', country: 'Canada', city: 'Toronto' } })).toBe('Not drafted · No US college · Canada')
   })
 })
 
@@ -148,13 +111,14 @@ describe('the synced data', () => {
         expect(college.name && college.id, name).toBeTruthy()
         for (const season of college.seasons) expect(season.year, name).toBeGreaterThan(1995)
       }
-      // Every record makes a line without an empty piece.
-      for (const part of bioParts(bio)) expect(part.text.trim(), name).not.toBe('')
+      // Every record makes a box without an empty row.
+      for (const row of bioDetails(bio)) expect(row.text.trim(), name).not.toBe('')
     }
   })
 
   it('knows Victor Wembanyama: first pick of 2023 by the Spurs, no US college, from France', () => {
-    expect(line(BIOS['Victor Wembanyama']!)).toBe('Draft 2023, pick 1 (SAS) · No US college · France')
+    expect(BIOS['Victor Wembanyama']).toMatchObject({ draft: { year: 2023, pick: 1, team: 'SAS' }, from: { country: 'France' } })
+    expect(BIOS['Victor Wembanyama']!.colleges).toBeUndefined()
   })
 })
 
@@ -293,33 +257,6 @@ describe('age and NBA year (SM-26)', () => {
       { label: 'NBA', text: 'This is his 4th NBA season; his first was 2023-24.' },
     ])
     expect(bioDetails(WEMBANYAMA, 2027, '2026-12-17')[0]!.label).toBe('Draft')
-  })
-})
-
-describe('fitting the line on one line (SM-26)', () => {
-  const at = (bio: Bio, fit: BioFit) => bioParts(bio, fit).map((part) => part.text).join(' · ')
-  const wemby: Bio = { ...WEMBANYAMA, team: 'SAS' }
-
-  it('step 1: the drafting team goes only when it is his team now', () => {
-    expect(at(wemby, 0)).toBe('Draft 2023, pick 1 (SAS) · No US college · France')
-    expect(at(wemby, 1)).toBe('Draft 2023, pick 1 · No US college · France')
-    expect(at({ ...BRUNSON, team: 'NYK' }, 1)).toBe('Draft 2018, round 2, pick 33 (DAL) · Villanova 2015-18 · New Brunswick, NJ')
-  })
-
-  it('step 2: "No US college" goes, a real college stays', () => {
-    expect(at(wemby, 2)).toBe('Draft 2023, pick 1 · France')
-    expect(at({ ...BRUNSON, team: 'NYK' }, 2)).toBe('Draft 2018, round 2, pick 33 (DAL) · Villanova 2015-18 · New Brunswick, NJ')
-  })
-
-  it('step 3: the college moves into the details; the details keep it all', () => {
-    expect(at({ ...EMBIID, team: 'PHI' }, 3)).toBe('Draft 2014, pick 3 · Cameroon')
-    expect(bioDetails({ ...EMBIID, team: 'PHI' }).some((d) => d.text.startsWith('Kansas, 2013-14'))).toBe(true)
-  })
-
-  it('a missing field leaves no empty piece, so no double dot', () => {
-    expect(at({ from: { country: 'France' } }, 0)).toBe('Not drafted · No US college · France')
-    expect(at({ from: { country: 'France' } }, 3)).toBe('Not drafted · France')
-    for (const fit of [0, 1, 2, 3] as const) for (const part of bioParts(REAVES, fit)) expect(part.text).not.toBe('')
   })
 })
 

@@ -15,20 +15,6 @@ A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures
 
 A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures of his live apps; the statmuse-builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### SM-51 — The header in two zones
-**In short:** The top of the page is the question and its buttons on the left and the player's card on the right, with the other sites in one row of names.
-**Batch:** A
-**Why (owner, 2027-01-01, note 18, "this cant be the best design for the stamuse builder header gimme some other options"; of three drawn layouts he chose A, the two zones):** the picture showed the header on "Luka Doncic game log last 5 games": the question, its address, five buttons, then the player's details squeezed into what was left of the buttons' line, "#77" and his photo alone at the far right, and ten "Other sites" chips with a description each, on two lines.
-**What:**
-1. Left zone: "Your question", the question, its address, then Ask StatMuse, Copy question, Copy link, Put on whiteboard, Clear all.
-2. Right zone, a card about 230 px wide: photo, "#77 · LAL · 27", "9th year · $49.5M, 2 more yrs", and four small tiles, min, pts, reb, ast. What does not fit the card (born, draft, college, country, the shooting line) is in the player's box (SM-52), opened by the card's ⓘ or by hovering it, as today.
-3. Under the left zone, "Other sites" in one row: the site's name alone on each chip, its words ("When he plays", "On/off, news") in the hover text. Chips that do not fit wait behind "+4".
-4. A question with no player has no card, and the left zone takes the width.
-5. Phone width: the card goes under the question, full width; the buttons wrap.
-**Chosen in Claude chat, not yet confirmed by the owner:** the sites' descriptions move to the hover text (he was told; he did not object).
-**Tests:** e2e, desktop and phone: the card is right of the question at 1900 wide and under it at 390; no chip wraps to a second line at 1900.
-**Estimate:** build ~60 min · suite ~5 min
-
 ### SM-52 — The player's box in short lines
 **In short:** Every row of the player's box is one short line of facts, not a sentence.
 **Batch:** A

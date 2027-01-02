@@ -35,12 +35,17 @@ export interface SiteLink {
   site: Site
   /** The site's name, as the button shows it. */
   name: string
-  /** What the link opens, in a few plain words. */
+  /** What the link opens, in a few plain words: the first line of the hover (SM-51). */
   what: string
   /** Null: shown, but there is nowhere to go (the site has no page for him). */
   href: string | null
   /** The whole story for the hover: what opens, and why it is worth it. */
   tip: string
+}
+
+/** The button's hover (SM-51: the button shows only the name): a few words, then the whole story. */
+export function siteHover(link: SiteLink): string {
+  return `${link.what}\n${link.tip}`
 }
 
 const ESPN = 'https://www.espn.com'
@@ -236,8 +241,7 @@ export function siteLinks(
   const name = player.name ?? who
   const espnId = player.bio?.espn
   const gameLog = isGameLog(query)
-  // While a roster player's record loads the button already has its final words:
-  // growing from "Search" pushed the Trades button to the next line (SM-44).
+  // While a roster player's record loads the hover already has its final words.
   const loading = player.name !== null && !player.bio
   const espn: SiteLink = !espnId
     ? {
@@ -262,8 +266,6 @@ export function siteLinks(
           href: `${ESPN}/nba/player/splits/_/id/${espnId}`,
           tip: `ESPN: ${name}'s numbers at home, away, in wins, in losses, each month and against each team, all in one table.`,
         }
-  // Basketball-Reference before ESPN: in this order the whole row takes three
-  // lines at 1280 px, not four (SM-39; e2e/sites.spec.ts measures it).
   const links: SiteLink[] = [
     {
       site: 'bbref',
@@ -300,7 +302,8 @@ export function siteLinks(
     )
     // SM-44: every trade and signing of his. Not Spotrac: it turns this repo's browser away (SM-43).
     const moves = movesLink(name, player.bio?.bbref)
-    links.push({ site: 'trades', name: 'Basketball-Reference', what: 'Trades', href: moves.href, tip: moves.title })
+    // Named by what it opens: with the names alone (SM-51) there would be two "Basketball-Reference".
+    links.push({ site: 'trades', name: 'Trades', what: 'Every trade and signing', href: moves.href, tip: moves.title })
   }
   return links
 }

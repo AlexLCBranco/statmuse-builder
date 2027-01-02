@@ -15,6 +15,7 @@ import {
   playoffSeason,
   previousSeason,
   seasonEndYear,
+  siteHover,
   siteLinks,
   type SitePlayer,
 } from './sites'
@@ -38,8 +39,13 @@ describe('siteLinks', () => {
       'ESPN · Home, away, wins -> https://www.espn.com/nba/player/splits/_/id/1966',
       'CraftedNBA · Shot chart -> https://craftednba.com/players/lebron-james',
       'NBA.com · Potential assists -> https://www.nba.com/stats/players/passing?TeamID=1610612747&Outcome=W',
-      'Basketball-Reference · Trades -> https://www.basketball-reference.com/search/search.fcgi?search=LeBron+James',
+      'Trades · Every trade and signing -> https://www.basketball-reference.com/search/search.fcgi?search=LeBron+James',
     ])
+  })
+
+  it('SM-51: the hover starts with the few words the button no longer shows', () => {
+    const [career] = siteLinks(q({ player: 'LeBron James' }), { name: 'LeBron James', bio: LEBRON }, SEASON)
+    expect(siteHover(career!)).toBe("Whole career\nBasketball-Reference: LeBron James's whole career on one page: every season, the playoffs, awards and the deeper numbers.")
   })
 
   it('SM-44: Trades opens the same page as the link in the details; only for a roster player', () => {
@@ -117,7 +123,7 @@ describe('siteLinks', () => {
       ...siteLinks(q({ mode: 'leaders', team: 'NBA' }), NOBODY, SEASON),
     ]
     for (const link of all) {
-      expect(link.name && link.what && link.tip.startsWith(link.name)).toBeTruthy()
+      expect(link.name && link.what && link.tip.startsWith(link.site === 'trades' ? 'Basketball-Reference' : link.name)).toBeTruthy()
       expect(link.href).toMatch(/^https:\/\/(www\.espn\.com|www\.basketball-reference\.com|craftednba\.com|www\.nba\.com)\//)
     }
   })

@@ -35,6 +35,12 @@ interface Screen {
 
 const pressMore = (page: Page) => page.getByRole('button', { name: /^More about/ }).click()
 
+/** A phone-wide window shows every site, with nothing to open. */
+const pressSites = async (page: Page) => {
+  const button = page.getByTestId('sites-more')
+  if (await button.isVisible()) await button.click()
+}
+
 /** One Swap button with a menu on a small window; a wide one shows both swaps, with nothing to open. */
 const pressSwap = async (page: Page) => {
   const button = page.getByTestId('swap-menu')
@@ -44,10 +50,11 @@ const pressSwap = async (page: Page) => {
 const SCREENS: Record<string, Screen> = {
   'Player, empty': { at: '/', ready: '[data-testid="question"]' },
   'Player, a star': { at: '/?player=Victor+Wembanyama&stat=points', ready: '[data-testid="bio-line"]' },
-  'Player, the longest line': { at: '/?player=Max+Christie', ready: '[data-testid="bio-line"]' },
+  'Player, a long name': { at: '/?player=Max+Christie', ready: '[data-testid="bio-line"]' },
   'Player, every filter': { at: `/?${FULL}`, ready: '[data-testid="bio-line"]' },
   'Player, a team': { at: '/?player=Timberwolves', ready: '[data-testid="team-line-text"]' },
   'Player, his box': { at: '/?player=Shai+Gilgeous-Alexander', ready: '[data-testid="bio-line"]', press: pressMore, over: '[data-testid="bio-details"]' },
+  'Player, the other sites': { at: '/?player=Shai+Gilgeous-Alexander', ready: '[data-testid="bio-line"]', press: pressSites, over: '[data-testid="sites-list"]' },
   'Player, the swap menu': { at: `/?${FULL}`, ready: '[data-testid="bio-line"]', press: pressSwap, over: '[aria-label="Swap which players"]' },
   'Team leaders, a team': { at: '/?mode=leaders&team=Trail+Blazers&without=Damian+Lillard&with=Scoot+Henderson', ready: '[data-testid="team-line-text"]' },
   'Team leaders, the team box': { at: '/?mode=leaders&team=Timberwolves', ready: '[data-testid="team-line-text"]', press: pressMore, over: '[data-testid="team-details"]' },
@@ -103,19 +110,13 @@ for (const [width, height] of SIZES)
     }
   })
 
-test('SM-50: half a screen drops only the small words, and the hover still says them', { tag: '@live' }, async ({ page }) => {
+test('SM-50: half a screen keeps the filters near the question', { tag: '@live' }, async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 870 })
   await page.goto('/?player=Victor+Wembanyama')
-  const espn = page.getByTestId('sites').getByRole('link', { name: /^ESPN/ })
-  await expect(espn).toBeVisible()
-  await expect(espn.getByText('Home, away, wins')).toBeHidden()
-  await expect(espn).toHaveAttribute('title', /.+/)
+  await expect(page.getByTestId('bio-line')).toBeVisible()
   await expect(page.getByTestId('question-url')).toHaveAttribute('title', 'https://www.statmuse.com/nba/ask/victor-wembanyama-stats')
   // The filters are near the question: Result is on the first screen, its three choices on one line.
   const result = page.getByRole('group', { name: 'Result' })
   await expect(result).toBeInViewport({ ratio: 1 })
   expect((await result.boundingBox())!.height).toBeLessThan(50)
-  // A wide window has the words.
-  await page.setViewportSize({ width: 1280, height: 890 })
-  await expect(espn.getByText('Home, away, wins')).toBeVisible()
 })

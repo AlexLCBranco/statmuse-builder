@@ -9,16 +9,16 @@ const file = readFileSync(new URL('../src/domain/data/salaries.ts', import.meta.
 const SEASON = Number(/SALARIES_SEASON = (\d+)/.exec(file)![1])
 const SALARIES = JSON.parse(/^export const SALARIES: .*? = (\{.*\})/m.exec(file)![1]!) as Record<string, { pay: number; lastSeason?: number }>
 
-/** "$16.9M · 5 more yrs ↗", or '' for a player with no pay in the data. */
+/** "$16.9M, 5 more yrs", or '' for a player with no pay in the data. */
 export function payText(name: string): string {
   const salary = SALARIES[name]
   if (!salary) return ''
   const left = (salary.lastSeason ?? 0) - SEASON
-  const years = left < 0 ? '' : left === 0 ? ' · last year' : left === 1 ? ' · 1 more yr' : ` · ${left} more yrs`
-  return `$${(salary.pay / 1e6).toFixed(1).replace(/\.0$/, '')}M${years} ↗`
+  const years = left < 0 ? '' : left === 0 ? ', last year' : left === 1 ? ', 1 more yr' : `, ${left} more yrs`
+  return `$${(salary.pay / 1e6).toFixed(1).replace(/\.0$/, '')}M${years}`
 }
 
-/** The same as one part of his line, with its dot: "·$16.9M · 5 more yrs ↗", or ''. */
+/** The same as one part of his line, with its dot: "·$16.9M, 5 more yrs", or ''. */
 export const payPart = (name: string) => (payText(name) ? `·${payText(name)}` : '')
 
 /** What the hover on his pay says first. */

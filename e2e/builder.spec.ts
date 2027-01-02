@@ -615,7 +615,7 @@ const actions = (page: Page) => page.getByRole('region', { name: 'Your question'
 
 test('Hoop Rotations (SM-7): first in Other sites, the same player or team on rotationkit', async ({ page }) => {
   // Not among the action buttons any more, and no button with an empty box.
-  await expect(actions(page)).toHaveText(['Ask StatMuse ↗', 'Copy question', 'Copy link', 'Clear all', 'Put on whiteboard'])
+  await expect(actions(page)).toHaveText(['Ask StatMuse ↗', 'Copy question', 'Copy link', 'Put on whiteboard', 'Clear all'])
   await expect(page.getByTestId('rotations')).toHaveCount(0)
   await expect(rotations(page)).toHaveCount(0)
 
@@ -623,11 +623,11 @@ test('Hoop Rotations (SM-7): first in Other sites, the same player or team on ro
   await playerBox(page).fill("De'Aaron Fox")
   await chip(page, 'Court', 'Home').click()
   const sites = page.getByRole('group', { name: 'Other sites', exact: true })
-  await expect(sites.getByRole('link').first()).toHaveText('Hoop RotationsWhen he plays↗')
+  await expect(sites.getByRole('link').first()).toHaveText('Hoop Rotations↗')
   await expect(rotations(page)).toHaveAttribute('href', `${ROTATIONKIT}#/player?name=De'Aaron%20Fox`)
   await expect(rotations(page)).toHaveAttribute('target', '_blank')
-  await expect(rotations(page)).toHaveAttribute('title', "Opens De'Aaron Fox's rotations on Hoop Rotations: who was on the court, minute by minute.")
-  await expect(actions(page)).toHaveText(['Ask StatMuse ↗', 'Copy question', 'Copy link', 'Clear all', 'Put on whiteboard'])
+  await expect(rotations(page)).toHaveAttribute('title', "When he plays\nOpens De'Aaron Fox's rotations on Hoop Rotations: who was on the court, minute by minute.")
+  await expect(actions(page)).toHaveText(['Ask StatMuse ↗', 'Copy question', 'Copy link', 'Put on whiteboard', 'Clear all'])
   // The name is orange, like the player's name in the question; ESPN's is not.
   const color = (testId: string) => page.getByTestId(testId).locator('span').first().evaluate((el) => getComputedStyle(el).color)
   const accent = await page.getByTestId('question').locator('b').first().evaluate((el) => getComputedStyle(el).color)
@@ -643,7 +643,7 @@ test('Hoop Rotations (SM-7): first in Other sites, the same player or team on ro
   await expect(rotations(page)).toHaveCount(0)
   await teamBox(page).fill('orlando')
   await teamBox(page).press('Enter')
-  await expect(rotations(page)).toHaveText('Hoop RotationsWhen they play↗')
+  await expect(rotations(page)).toHaveText('Hoop Rotations↗')
   await expect(rotations(page)).toHaveAttribute('href', `${ROTATIONKIT}#/team/ORL`)
 
   // League: hidden again.
@@ -1147,7 +1147,7 @@ test.describe('layout at 1920x1080', () => {
     await expectCleanLayout(page)
   })
 
-  test('the action row, Swap players included, fits on one line', async ({ page }) => {
+  test('the action buttons fit on one line; the longest swap takes a second one', async ({ page }) => {
     await page.evaluate(() => document.fonts.ready)
     await seedRecent(page, SEEDED)
     // A Vs player shows Swap.
@@ -1159,8 +1159,12 @@ test.describe('layout at 1920x1080', () => {
     const buttons = page.getByRole('region', { name: 'Your question' }).locator(':is(a, button):not([data-testid="bio"] *, [data-testid="sites"] *)')
     const tops = new Set<number>()
     for (const box of await buttons.all()) tops.add(Math.round((await box.boundingBox())!.y))
-    expect(tops.size).toBe(1)
+    // SM-51: the player's card takes the right side, so two long names go under the buttons.
+    expect(tops.size).toBe(2)
     await expectCleanLayout(page)
+    await page.getByRole('combobox', { name: 'Vs player' }).fill('')
+    await expect(page.getByTestId('swap-vs')).toHaveCount(0)
+    expect(await buttons.evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)).toBe(1)
   })
 
   test('click targets are big', async ({ page }) => {
@@ -1781,8 +1785,8 @@ test.describe('SM-30 at 1366x768', () => {
   })
 })
 
-test('SM-30 at 1920x1080: Vs and With both set, both named buttons on one line', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 })
+test('SM-30 on a wide screen: Vs and With both set, both named buttons on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 2300, height: 1200 })
   await page.goto('/?player=Deni+Avdija&with=Ja+Morant&vs=Devin+Booker')
   await expect(page.getByTestId('swap-vs')).toHaveText('⇄ Devin Booker vs Deni Avdija')
   await expect(page.getByTestId('swap-with')).toHaveText('⇄ Ja Morant with Deni Avdija')

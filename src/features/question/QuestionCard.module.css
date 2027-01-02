@@ -4,9 +4,50 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   padding: var(--space-4) var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+}
+
+/* SM-51: two zones. The question and its buttons on the left, the player's
+   card on the right, the other sites in a row under the left one. */
+.withPlayer {
+  grid-template-columns: minmax(0, 1fr) var(--player-card-w);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "zone player" "sites player";
+}
+
+.zone {
+  position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.withPlayer .zone {
+  grid-area: zone;
+}
+
+.sites {
+  min-width: 0;
+}
+
+.withPlayer .sites {
+  grid-area: sites;
+}
+
+.sites:empty {
+  display: none;
+}
+
+/* Phones: the player's card goes under the question, full width. */
+@media (max-width: 640px) {
+  .withPlayer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "zone" "player" "sites";
+  }
 }
 
 .label {
@@ -101,11 +142,11 @@
   cursor: not-allowed;
 }
 
-/* "Question copied": in the card's top-right corner, on the label's line. */
+/* "Question copied": in the left zone's top-right corner, on the label's line. */
 .toast {
   position: absolute;
-  top: var(--space-4);
-  right: var(--space-5);
+  top: 0;
+  right: 0;
   font-size: var(--text-base);
   color: var(--color-muted);
 }
@@ -114,6 +155,11 @@
    the two copy buttons, Put on whiteboard, Clear all, Swap players) share
    the lines under it, as many per line as fit. */
 @media (max-width: 640px) {
+  /* Room to spare for "Share, Put on whiteboard, Clear all" on one line. */
+  .actions {
+    gap: var(--space-2);
+  }
+
   /* SM-16: no address line; the Ask button right under it opens that address. */
   .url {
     display: none;
@@ -146,7 +192,7 @@
   display: none;
 }
 
-/* SM-21: the player's photo and shirt number (or the team's logo) in the
+/* SM-21: the team's logo in the
    top-right corner, beside the label and the question. Out of the layout,
    so nothing moves and the box never gets taller; the question keeps its
    right side free so it never runs under the picture. */
@@ -154,9 +200,6 @@
   position: absolute;
   top: var(--space-4);
   right: var(--space-5);
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-2);
   pointer-events: none;
 }
 
@@ -171,16 +214,7 @@
 
 /* The "copied" note moves left of the picture. */
 .withPicture .toast {
-  right: calc(var(--space-5) + var(--face-room));
-}
-
-.photo {
-  display: block;
-  width: var(--face-w);
-  height: var(--face-h);
-  object-fit: cover;
-  object-position: top;
-  border-radius: var(--radius-sm);
+  right: var(--face-room);
 }
 
 .logo {
@@ -190,45 +224,19 @@
   object-fit: contain;
 }
 
-/* "#22", on the question's line. */
-.number {
-  font-family: var(--font-display);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-hero);
-  line-height: var(--line-tight);
-  color: var(--color-muted);
-}
-
-/* Phones: a small photo right of the question, the number on its corner,
-   so the two never take a line of their own. */
+/* Phones: a smaller logo. */
 @media (max-width: 640px) {
   .pictureRoom {
     width: var(--face-room-phone);
   }
 
   .withPicture .toast {
-    right: calc(var(--space-5) + var(--face-room-phone));
-  }
-
-  .photo {
-    width: var(--face-w-phone);
-    height: var(--face-h-phone);
+    right: var(--face-room-phone);
   }
 
   .logo {
     width: var(--face-h-phone);
     height: var(--face-h-phone);
-  }
-
-  .number {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    font-size: var(--face-number-phone);
-    padding: 0 var(--space-1);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg);
-    color: var(--color-ink);
   }
 }
 

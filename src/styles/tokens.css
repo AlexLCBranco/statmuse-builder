@@ -96,9 +96,12 @@
   --gutter-phone: 16px;
   --duration-fast: 0.2s;
 
-  /* ---- The background line after the action buttons (SM-4) ---- */
+  /* ---- The player's card (SM-51), and a team's line after the action buttons ---- */
+  --player-card-w: 240px;
+  /* One of his numbers on the card: its two lines and edges. */
+  --tile-h: 48px;
   --bio-w: 480px;
-  /* SM-41: one row of its text, and the room kept for it: the line on two rows and his season. */
+  /* One row of its text, and the room kept for a team's line and links. */
   --bio-row: 24px;
   --bio-h: calc(3 * var(--bio-row));
   --bio-details-w: 460px;
@@ -119,16 +122,15 @@
   /* Without the phone's own bottom inset: the bar adds that itself. */
   --ask-bar-h: calc(var(--input-h) + 2 * var(--space-2) + 1px);
 
-  /* ---- The photo and shirt number in the question box (SM-21) ---- */
+  /* ---- The player's photo on his card, and the team's logo in the question box (SM-21) ---- */
   /* About the height of the box's first two lines (the label and the question). */
   --face-h: 68px;
   --face-w: 93px;
-  /* The room kept free for it at the right of the question: photo, number and gaps. */
-  --face-room: 170px;
+  /* The room kept free for the logo at the right of the question. */
+  --face-room: 84px;
   --face-h-phone: 46px;
   --face-w-phone: 63px;
-  --face-room-phone: 72px;
-  --face-number-phone: 12px;
+  --face-room-phone: 58px;
 }
 
 /* SM-50: half a screen (a window beside another one), used with a mouse: the

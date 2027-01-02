@@ -25,19 +25,19 @@ test.describe('at 1280x800', () => {
     await expect(sites(page)).toHaveCount(0)
 
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieOn/off, news↗', 'PropsMadnessProps research↗', 'Radar NBALive stat tracker↗', 'Basketball-ReferenceWhole career↗', 'ESPNHome, away, wins↗', 'CraftedNBAShot chart↗', 'NBA.comPotential assists↗', 'Basketball-ReferenceTrades↗', 'Salary SwishPay↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'Radar NBA↗', 'Basketball-Reference↗', 'ESPN↗', 'CraftedNBA↗', 'NBA.com↗', 'Trades↗', 'Salary Swish↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/splits/_/id/5104157')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Victor+Wembanyama')
     await expect(site(page, 'crafted')).toHaveAttribute('href', 'https://craftednba.com/players/victor-wembanyama')
     for (const name of ['espn', 'bbref', 'crafted', 'nba'] as const) {
       await expect(site(page, name)).toHaveAttribute('target', '_blank')
       await expect(site(page, name)).toHaveAttribute('rel', 'noopener noreferrer')
-      // The hover says what opens and why, starting with the site's name.
-      expect(await site(page, name).getAttribute('title')).toMatch(/^(ESPN|Basketball-Reference|CraftedNBA|NBA.com): .{30,}/)
+      // SM-51: the hover has the few words that were on the button, then the whole story.
+      expect(await site(page, name).getAttribute('title')).toMatch(/^[A-Z][^\n]+\n(ESPN|Basketball-Reference|CraftedNBA|NBA.com): .{30,}/)
     }
 
     await page.getByRole('group', { name: 'How', exact: true }).getByRole('button', { name: 'Game by game' }).click()
-    await expect(site(page, 'espn')).toHaveText('ESPNEvery game↗')
+    await expect(site(page, 'espn')).toHaveAttribute('title', /^Every game\n/)
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/gamelog/_/id/5104157')
 
     // Under the action buttons, inside the card, and the page still does not scroll.
@@ -51,7 +51,7 @@ test.describe('at 1280x800', () => {
 
   test('a name that is not on a roster: both searches, no CraftedNBA', async ({ page }) => {
     await playerBox(page).fill('Michael Jordan')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen he plays↗', 'Hoops JunkieToday\'s games↗', 'PropsMadnessProps research↗', 'Basketball-ReferenceWhole career↗', 'ESPNSearch↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'Basketball-Reference↗', 'ESPN↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/search/_/q/Michael%20Jordan')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Michael+Jordan')
   })
@@ -69,13 +69,13 @@ test.describe('at 1280x800', () => {
     await expect(site(page, 'espn')).toHaveAttribute('href', /\/nba\/player\/splits\/_\/id\/\d+$/)
     await expect(site(page, 'crafted')).toHaveAttribute('aria-disabled', 'true')
     await expect(site(page, 'crafted')).not.toHaveAttribute('href')
-    await expect(site(page, 'crafted')).toHaveAttribute('title', 'CraftedNBA has no page for Nate Bittle yet.')
+    await expect(site(page, 'crafted')).toHaveAttribute('title', 'Shot chart\nCraftedNBA has no page for Nate Bittle yet.')
   })
 
   test('a team and the league: the team pages, and the league table sorted by the chosen stat', async ({ page }) => {
     // A team in the Player box.
     await playerBox(page).fill('warriors')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoop RotationsWhen they play↗', 'Hoops JunkieLineups, pay↗', 'PropsMadnessProps research↗', 'ESPNWhole team↗', 'Basketball-ReferenceTeam season↗', 'NBA.comPotential assists↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/team/stats/_/name/gs')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/teams/GSW/2027.html')
 
@@ -90,7 +90,7 @@ test.describe('at 1280x800', () => {
 
     // The league: sorted by the stat chip.
     await page.goto('/?mode=leaders&team=NBA&stat=blocks')
-    await expect(sites(page).getByRole('link')).toHaveText(['Hoops JunkieToday\'s games↗', 'PropsMadnessProps research↗', 'ESPNWhole league↗', 'Basketball-ReferenceLeague leaders↗', 'NBA.comPotential assists↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/stats/player/_/table/defensive/sort/avgBlocks/dir/desc')
     await page.getByRole('group', { name: 'Stat', exact: true }).getByRole('button', { name: 'Assists', exact: true }).click()
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/stats/player/_/table/offensive/sort/avgAssists/dir/desc')
@@ -100,9 +100,9 @@ test.describe('at 1280x800', () => {
   test('NBA.com potential assists: the team passing table, with the filters NBA.com understands', { tag: '@live' }, async ({ page }) => {
     await playerBox(page).fill('Domantas Sabonis')
     const nba = site(page, 'nba')
-    await expect(nba).toHaveText('NBA.comPotential assists↗')
+    await expect(nba).toHaveAttribute('title', /^Potential assists\n/)
     await expect(nba).toHaveAttribute('href', 'https://www.nba.com/stats/players/passing?TeamID=1610612758')
-    await expect(nba).toHaveAttribute('title', /^NBA.com: how the Kings players pass, with potential assists. A potential assist is a pass to a teammate who shoots right away, made or missed. Find Domantas Sabonis on the list.$/)
+    await expect(nba).toHaveAttribute('title', /^Potential assists\nNBA.com: how the Kings players pass, with potential assists. A potential assist is a pass to a teammate who shoots right away, made or missed. Find Domantas Sabonis on the list.$/)
 
     // Game by game asks for totals; home and wins go along.
     await page.goto('/?player=Domantas+Sabonis&view=gamelog&court=at+home&result=in+wins')
@@ -137,37 +137,22 @@ test.describe('at 1280x800', () => {
 test.describe('SM-28 at 1366x768', () => {
   test.use({ viewport: { width: 1366, height: 768 } })
 
-  test('Hoops Junkie: his page for a player, the team page in Team leaders, and three lines at most', { tag: '@live' }, async ({ page }) => {
+  test('Hoops Junkie: his page for a player, the team page in Team leaders', { tag: '@live' }, async ({ page }) => {
     const hj = page.getByTestId('site-hoopsjunkie')
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(hj).toHaveText('Hoops JunkieOn/off, news↗')
+    await expect(hj).toHaveAttribute('title', /^On\/off, news\n/)
     await expect(hj).toHaveAttribute('href', /^https:\/\/hoopsjunkie\.io\/player\/[a-z0-9-]+$/)
     await expect(hj).toHaveAttribute('href', 'https://hoopsjunkie.io/player/victor-wembanyama')
     await expect(hj).toHaveAttribute('target', '_blank')
     await expect(hj).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(await hj.getAttribute('title')).toMatch(/^Hoops Junkie: Victor Wembanyama's page\./)
+    expect(await hj.getAttribute('title')).toMatch(/\nHoops Junkie: Victor Wembanyama's page\./)
     // Hoop Rotations stays first; Hoops Junkie comes right after it.
-    const ids = await sites(page).getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
+    const ids = await sites(page).locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
     expect(ids.slice(0, 2)).toEqual(['site-rotations', 'site-hoopsjunkie'])
-
-    // The row never fit one line at 1366 (six buttons need ~1240 px of the
-    // card's 872): it stays two lines at 1366, as before SM-28. SM-29's
-    // Salary Swish fits there only with its short "Pay" ("Career pay" made a
-    // third line). SM-38 and SM-39 add two more: three lines at both widths
-    // (at 1280 only with Basketball-Reference before ESPN), which
-    // the owner is fine with (2026-12-24). SM-44's Trades makes a fourth at
-    // 1280 only; what must fit is his own screen
-    // (the 1900x870 test below).
-    await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
-    for (const [width, lines] of [[1366, 3], [1280, 4]] as const) {
-      await page.setViewportSize({ width, height: 768 })
-      const rows = await sites(page).getByRole('link').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)
-      expect(rows, `${width} px`).toBe(lines)
-    }
 
     // Team leaders with one team: that team's page.
     await page.goto('/?mode=leaders&team=Spurs')
-    await expect(hj).toHaveText('Hoops JunkieLineups, pay↗')
+    await expect(hj).toHaveAttribute('title', /^Lineups, pay\n/)
     await expect(hj).toHaveAttribute('href', 'https://hoopsjunkie.io/team/sas')
   })
 })
@@ -178,11 +163,11 @@ test.describe('SM-29 at 1280x800', () => {
   test('Salary Swish: last button, his career pay page, only for a player', { tag: '@live' }, async ({ page }) => {
     const pay = site(page, 'salaryswish')
     await playerBox(page).fill('Jaren Jackson Jr.')
-    await expect(pay).toHaveText('Salary SwishPay↗')
+    await expect(pay).toHaveAttribute('title', /^Pay\n/)
     await expect(pay).toHaveAttribute('href', 'https://www.salaryswish.com/players/jaren-jacksonjr')
     await expect(pay).toHaveAttribute('target', '_blank')
-    expect(await pay.getAttribute('title')).toMatch(/^Salary Swish: what Jaren Jackson Jr\. is paid\./)
-    const ids = await sites(page).getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
+    expect(await pay.getAttribute('title')).toMatch(/\nSalary Swish: what Jaren Jackson Jr\. is paid\./)
+    const ids = await sites(page).locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
     expect(ids.at(-1)).toBe('site-salaryswish')
 
     // A team or the league: no pay button.
@@ -199,16 +184,18 @@ test.describe('SM-44 at 1280x800', () => {
     await context.route('https://www.basketball-reference.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }))
     const trades = page.getByTestId('site-trades')
     await playerBox(page).fill('James Harden')
-    await expect(trades).toHaveText('Basketball-ReferenceTrades↗')
+    await expect(trades).toHaveText('Trades↗')
     await expect(trades).toHaveAttribute('href', 'https://www.basketball-reference.com/players/h/hardeja01.html#all_transactions')
     await expect(trades).toHaveAttribute('title', /every trade, signing and waiver of James Harden/)
     const popup = page.waitForEvent('popup')
+    // It waits behind "+N" at this width (SM-51).
+    await page.getByTestId('sites-more').click()
     await trades.click()
     expect((await popup).url()).toBe('https://www.basketball-reference.com/players/h/hardeja01.html#all_transactions')
 
     // A team, in either place: no button.
     await playerBox(page).fill('warriors')
-    await expect(site(page, 'espn')).toHaveText('ESPNWhole team↗')
+    await expect(site(page, 'espn')).toHaveAttribute('title', /^Whole team\n/)
     await expect(trades).toHaveCount(0)
     await page.goto('/?mode=leaders&team=Spurs')
     await expect(sites(page)).toBeVisible()
@@ -223,8 +210,8 @@ test.describe("the owner's screen, 1900x870", () => {
     await context.route('https://radarnba.vercel.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }))
     const radar = site(page, 'radarnba')
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(radar).toHaveText('Radar NBALive stat tracker↗')
-    await expect(radar).toHaveAttribute('title', 'Opens Radar NBA. Pick the player there.')
+    await expect(radar).toHaveAttribute('title', /^Live stat tracker\n/)
+    await expect(radar).toHaveAttribute('title', 'Live stat tracker\nOpens Radar NBA. Pick the player there.')
     const popup = page.waitForEvent('popup')
     await radar.click()
     expect((await popup).url()).toBe('https://radarnba.vercel.app/')
@@ -244,7 +231,7 @@ test.describe("the owner's screen, 1900x870", () => {
     await props.click()
     expect((await popup).url()).toBe('https://propsmadness.com/nba/players/shai-gilgeous-alexander')
     // Right after Hoops Junkie, then Radar NBA.
-    const ids = await sites(page).getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
+    const ids = await sites(page).locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
     expect(ids.slice(1, 4)).toEqual(['site-hoopsjunkie', 'site-propsmadness', 'site-radarnba'])
 
     // A kind of name not seen on the site, and a team: the board, and the hover says so.
@@ -252,18 +239,16 @@ test.describe("the owner's screen, 1900x870", () => {
     await expect(props).toHaveAttribute('href', 'https://propsmadness.com/nba/props')
     await page.goto('/?mode=leaders&team=Spurs')
     await expect(props).toHaveAttribute('href', 'https://propsmadness.com/nba/props')
-    await expect(props).toHaveAttribute('title', "PropsMadness has no team pages: this opens tonight's board.")
+    await expect(props).toHaveAttribute('title', "Props research\nPropsMadness has no team pages: this opens tonight's board.")
   })
 
-  test('with a player picked the whole page fits: nothing scrolls, small words kept', async ({ page }) => {
-    // Short and long names, and the longest background line (Max Christie, see PROJECT.md).
+  test('with a player picked the whole page fits: nothing scrolls', async ({ page }) => {
+    // Short and long names.
     for (const name of ['Victor Wembanyama', 'Shai Gilgeous-Alexander', 'Max Christie', 'LeBron James']) {
       await page.goto(`/?player=${encodeURIComponent(name)}`)
       await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
       await expect(page.getByTestId('bio-line')).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
-      await expect(site(page, 'propsmadness').getByText('Props research')).toBeVisible()
-      await expect(site(page, 'radarnba').getByText('Live stat tracker')).toBeVisible()
       const hidden = await page.evaluate(() => {
         const main = document.querySelector('main')!
         return { page: document.documentElement.scrollHeight - innerHeight, builder: main.scrollHeight - main.clientHeight }
@@ -273,6 +258,53 @@ test.describe("the owner's screen, 1900x870", () => {
     }
   })
 })
+
+// ---- SM-51: one row, and the rest behind "+4" ----
+
+for (const width of [1900, 1280, 700])
+  test(`SM-51: at ${width}px the sites are one row, and "+N" opens the rest`, width === 1900 ? { tag: '@live' } : {}, async ({ page }) => {
+    await page.setViewportSize({ width, height: 870 })
+    await page.goto('/?player=Luka+Doncic')
+    await expect(site(page, 'crafted')).toHaveAttribute('href', /craftednba/)
+    const row = sites(page)
+    const more = page.getByTestId('sites-more')
+    const all = await row.locator('a').count()
+    const shown = row.locator(':scope > a')
+    const list = page.getByTestId('sites-list')
+    const check = async () => {
+      const boxes = await row.locator(':scope > *').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map(({ top, bottom, right }) => ({ middle: Math.round((top + bottom) / 2), right })))
+      expect(new Set(boxes.map((b) => b.middle)).size).toBe(1)
+      const box = (await row.boundingBox())!
+      for (const b of boxes) expect(b.right).toBeLessThanOrEqual(box.x + box.width + 1)
+      // The number is how many are behind it, and none is lost.
+      const n = Number((await more.textContent())!.slice(1))
+      expect(n).toBeGreaterThan(0)
+      expect((await shown.count()) + n).toBe(all)
+      return n
+    }
+    const hidden = await check()
+    // The names alone.
+    await expect(shown.first()).toHaveText('Hoop Rotations↗')
+    await expect(shown.first()).toHaveAttribute('title', /^When he plays\n/)
+
+    await expect(list).toBeHidden()
+    const height = (await page.getByRole('region', { name: 'Your question' }).boundingBox())!.height
+    await more.click()
+    await expect(list.getByRole('link')).toHaveCount(hidden)
+    const open = (await list.boundingBox())!
+    expect(open.x).toBeGreaterThanOrEqual(0)
+    expect(open.x + open.width).toBeLessThanOrEqual(width)
+    expect((await page.getByRole('region', { name: 'Your question' }).boundingBox())!.height).toBe(height)
+    await page.keyboard.press('Escape')
+    await expect(list).toBeHidden()
+
+    // A new width is measured again.
+    if (width === 1900) {
+      await page.setViewportSize({ width: 1400, height: 870 })
+      await expect.poll(() => shown.count()).toBeLessThan(all - hidden)
+      expect(await check()).toBeGreaterThan(hidden)
+    }
+  })
 
 test('each kind of link opens the right page on the real site (live site only)', { tag: '@live' }, async ({ page, context }) => {
   test.skip(!process.env.BASE_URL, 'opens ESPN, Basketball-Reference and CraftedNBA; runs with e2e:prod')

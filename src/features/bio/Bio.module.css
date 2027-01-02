@@ -1,4 +1,105 @@
-/* The slot right of the last action button. Its size never depends on what is
+/* SM-51: the player's card, right of the question. Every part keeps its room
+   while the data loads, so nothing moves when it lands. The details box is
+   positioned against it. */
+.player {
+  position: relative;
+  grid-area: player;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  font-size: var(--text-md);
+  color: var(--color-muted);
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.photoRoom {
+  height: var(--face-h);
+}
+
+.photo {
+  display: block;
+  width: var(--face-w);
+  height: var(--face-h);
+  margin: 0 auto;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* The "i" button: the card's top-right corner. */
+.player > .more {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.facts {
+  min-width: 0;
+}
+
+/* One of its two lines of facts; it wraps between facts when it must. */
+.fact {
+  min-height: var(--bio-row);
+  line-height: var(--bio-row);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-1);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.fact .team,
+.fact .link {
+  min-height: var(--bio-row);
+  line-height: var(--bio-row);
+}
+
+.fact .dot {
+  color: var(--color-muted);
+}
+
+/* His minutes, points, rebounds and assists a game. */
+.tiles {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.tile {
+  height: var(--tile-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  background: var(--color-chip);
+  border-radius: var(--radius-sm);
+}
+
+.tile dt {
+  font-size: var(--text-xs);
+  line-height: var(--line-tight);
+}
+
+.tile dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-normal);
+  color: var(--color-ink);
+}
+
+.noGames {
+  margin: 0;
+  min-height: var(--tile-h);
+  display: grid;
+  place-items: center;
+}
+
+/* A team's line (SM-45) sits in a slot right of the last action button. Its size never depends on what is
    in it (it is there, empty, while the data loads), so it wraps to the next
    line of buttons, or not, the same way before and after. The details box is
    positioned against it. */
@@ -21,31 +122,7 @@
   min-width: 0;
 }
 
-/* SM-41: his numbers this season, under the line; a wider gap between the
-   groups (main numbers, shooting, games) than inside one. */
-.season {
-  margin: 0;
-  font-size: var(--text-sm);
-  min-height: var(--bio-row);
-  line-height: var(--bio-row);
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-4);
-}
-
-.group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-1);
-  white-space: nowrap;
-}
-
-.group:first-child {
-  color: var(--color-ink);
-}
-
-/* One row. When it is too long, BioLine drops parts (SM-26) or takes two rows
-   (SM-41) instead of cutting them with "…"; the details have everything. */
+/* One row of parts split by dots. */
 .line {
   flex: 0 1 auto;
   min-width: 0;
@@ -91,7 +168,7 @@
   flex: none;
 }
 
-/* SM-26: age and NBA year, one pair ("22 · 4th year") that never splits. */
+/* One part of a team's line; it never splits. */
 .pair {
   flex: none;
   display: inline-flex;
@@ -112,7 +189,7 @@
   transition: color var(--duration-nav), text-decoration-color var(--duration-nav);
 }
 
-/* SM-24: his team's logo and code; a button that opens that team's leaders. */
+/* SM-24: his team's code; a button that opens that team's leaders. */
 .team {
   flex: none;
   min-height: var(--hit);
@@ -129,12 +206,6 @@
   text-decoration-color: var(--color-muted);
   text-underline-offset: 3px;
   transition: color var(--duration-nav), text-decoration-color var(--duration-nav);
-}
-
-/* SM-24: his pay this season; short, so it is never cut. */
-.pay {
-  flex: none;
-  color: var(--color-ink);
 }
 
 .logo {
@@ -279,9 +350,43 @@
     align-items: flex-start;
   }
 
-  /* Two rows on a phone: his main numbers, then the rest. */
-  .season {
-    min-height: calc(2 * var(--bio-row));
+  /* SM-51: the card takes the whole width: his photo left, his facts right of it. */
+  .player {
+    display: grid;
+    grid-template-columns: var(--face-w-phone) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .photoRoom,
+  .photo {
+    width: var(--face-w-phone);
+    height: var(--face-h-phone);
+  }
+
+  /* Clear of the "i" button. */
+  .fact:first-child {
+    padding-right: var(--hit);
+  }
+
+  .fact {
+    justify-content: flex-start;
+  }
+
+  .fact,
+  .fact .team,
+  .fact .link {
+    min-height: var(--hit);
+    line-height: var(--hit);
+  }
+
+  .fact .team {
+    min-width: var(--hit);
+    justify-content: center;
+  }
+
+  .tiles,
+  .noGames {
+    grid-column: 1 / -1;
   }
 
   .line {
@@ -304,7 +409,6 @@
   }
 
   .text,
-  .pay,
   .pair {
     line-height: var(--hit);
   }
@@ -346,7 +450,6 @@
   .link,
   .team,
   .text,
-  .pay,
   .pair,
   .pair > * {
     min-height: var(--bio-row);
@@ -357,8 +460,11 @@
     min-height: var(--hit);
   }
 
-  .season {
+  .fact,
+  .fact .team,
+  .fact .link {
     min-height: var(--bio-row);
+    line-height: var(--bio-row);
   }
 
   .choice,

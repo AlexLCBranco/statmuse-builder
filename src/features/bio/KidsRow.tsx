@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { KIDS_CHOICES, kidsAnswer, kidsSearchUrl, markKids, parseKids, type KidsAnswer } from '../../domain/kids'
 import { readJson, writeJson } from '../../lib/storage'
-import styles from './BioLine.module.css'
+import styles from './Bio.module.css'
 
 export const KIDS_STORAGE_KEY = 'smb.kids'
 

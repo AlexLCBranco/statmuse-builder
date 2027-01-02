@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-02
+- SM-51 — The header in two zones (v0.64.0)
+  The question and its buttons are on the left and the player's card (photo, number, team, age, pay, four numbers) on the right; the other sites are one row of names, and "+3" opens the ones that do not fit.
+
 ## 2027-01-01
 - SM-50 — Narrow windows and split screen (v0.63.0)
   In half a window the filters sit closer to the question and nothing is cut or on top of anything; the Pinned list no longer lies over Recent there.

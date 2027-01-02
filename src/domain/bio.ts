@@ -9,9 +9,9 @@ import { stintText, type Stint } from './teams'
 import { movesLink } from './transactions'
 
 /**
- * A player's background (SM-4): where he was picked in the draft, his US
+ * A player's background (SM-4), on his card and in its box: where he was picked in the draft, his US
  * college seasons and where he is from. The data comes from ESPN (see
- * `data/bios.ts`); this file only says who gets a line and how it reads.
+ * `data/bios.ts`); this file only says who gets a card and how it reads.
  * A field the source does not have is left out, never guessed.
  */
 
@@ -237,94 +237,7 @@ export function collegeUrl(collegeId: string, year: number): string | null {
   return `https://www.espn.com/mens-college-basketball/team/stats/_/id/${collegeId}/season/${year}`
 }
 
-/** One piece of the short line; a link when there is a page to open. */
-export interface BioPart {
-  key: 'draft' | 'college' | 'home'
-  text: string
-  href?: string
-  /** What the link opens, in plain words (its hover and screen-reader name). */
-  linkLabel?: string
-}
-
 const isUsa = (country?: string): boolean => country === 'USA' || country === 'United States'
-
-function draftPart(bio: Bio, fit: BioFit): BioPart {
-  const draft = bio.draft
-  if (!draft) return { key: 'draft', text: 'Not drafted' }
-  const round = draft.round > 1 ? `round ${draft.round}, ` : ''
-  // Step 1 of fitting: the drafting team goes when it is his team now.
-  const sameTeam = fit >= 1 && draft.team === bio.team
-  const team = draft.team && !sameTeam ? ` (${draft.team})` : ''
-  return {
-    key: 'draft',
-    text: `Draft ${draft.year}, ${round}pick ${draft.pick}${team}`,
-    href: draftUrl(draft.year),
-    linkLabel: `See every pick of the ${draft.year} draft on ESPN`,
-  }
-}
-
-function collegePart(bio: Bio, fit: BioFit): BioPart | null {
-  // The line names the last school; the details list them all.
-  const last = bio.colleges?.at(-1)
-  // Step 2 of fitting: "No US college" goes; step 3: a real college moves into the details.
-  if (!last) return fit >= 2 ? null : { key: 'college', text: 'No US college' }
-  if (fit >= 3) return null
-  const years = yearsLabel(last.seasons)
-  const lastYear = last.seasons.at(-1)?.year
-  const href = lastYear ? collegeUrl(last.id, lastYear) : null
-  return {
-    key: 'college',
-    text: years ? `${last.name} ${years}` : last.name,
-    ...(href && lastYear && { href, linkLabel: `See the ${last.name} team of ${seasonLabel(lastYear)}` }),
-  }
-}
-
-function homePart(bio: Bio): BioPart | null {
-  const from = bio.from
-  if (!from) return null
-  // US-born: city and state. Born elsewhere: the country.
-  const text = isUsa(from.country) ? [from.city, from.state].filter(Boolean).join(', ') : (from.country ?? from.city ?? '')
-  return text ? { key: 'home', text } : null
-}
-
-/**
- * How much the line gave up to fit on a computer (SM-26):
- * 0 everything; 1 the drafting team, when it is his team now; 2 also
- * "No US college"; 3 also his college (it stays in the details); 4 also the
- * years left on his deal (SM-43), never his pay. Nothing is ever cut short
- * with "…".
- */
-export type BioFit = 0 | 1 | 2 | 3 | 4
-
-/** One way to lay the line out: what it gives up, on one row or on two. */
-export interface BioLayout {
-  fit: BioFit
-  wrap: boolean
-}
-
-/**
- * The layouts a computer tries, in order, until one fits (SM-41). The
- * birthday made the line longer, so it goes on two rows before it gives up
- * his college; the last one is used whether it fits or not.
- */
-export const BIO_LAYOUTS: readonly BioLayout[] = [
-  { fit: 0, wrap: false },
-  { fit: 1, wrap: false },
-  { fit: 2, wrap: false },
-  { fit: 0, wrap: true },
-  { fit: 1, wrap: true },
-  { fit: 2, wrap: true },
-  { fit: 3, wrap: true },
-  { fit: 4, wrap: true },
-]
-
-/**
- * Where he came from, the end of the line: "Draft 2023, pick 1 (SAS) · No US
- * college · France". His team, age, NBA year and pay come before it.
- */
-export function bioParts(bio: Bio, fit: BioFit = 0): BioPart[] {
-  return [draftPart(bio, fit), collegePart(bio, fit), homePart(bio)].filter((part) => part !== null)
-}
 
 /** "1st", "2nd", "3rd", "4th", "11th", "12th", "21st", "22nd". */
 export function ordinal(n: number): string {

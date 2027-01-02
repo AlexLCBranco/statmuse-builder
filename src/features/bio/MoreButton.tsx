@@ -1,4 +1,4 @@
-import styles from './BioLine.module.css'
+import styles from './Bio.module.css'
 
 interface Props {
   /** What it opens, for screen readers. */

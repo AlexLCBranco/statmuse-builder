@@ -3,7 +3,7 @@ import { Fragment, useCallback, useRef, useState } from 'react'
 import { teamDetails, teamLogo, teamParts } from '../../domain/teamInfo'
 import { teamLinks } from '../../domain/teamLinks'
 import { useDismiss } from '../../lib/useDismiss'
-import styles from './BioLine.module.css'
+import styles from './Bio.module.css'
 import { MoreButton } from './MoreButton'
 import { useTeamInfo } from './useTeamInfo'
 
