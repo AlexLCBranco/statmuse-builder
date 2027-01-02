@@ -119,3 +119,23 @@ From Claude chat, 2027-01-02 (the owner read databallr with Claude in a browser;
 5. It follows SM-51's row: the name on the chip, words in the hover.
 **Tests:** unit: a matched player's address (Jokic, Fox, Anunoby); a player not in the table gets the list page; Jaren Jackson Jr. never gets Andre Jackson Jr.'s address. One `@live` test: Jokic's address answers with his name in the title.
 **Estimate:** build ~40 min · suite ~5 min
+
+From Claude chat, 2027-01-02 (a deep dive on PBP Stats, pbpstats.com, read in a browser; the owner's words are in quotes).
+
+### SM-58 — "Other sites": PBP Stats with and without, for every name picked
+**In short:** "Other sites" gains a "PBP Stats · with / without" chip that opens the team's numbers for the minutes with and without every player in the With and Without boxes.
+**Batch:** B
+**Why (owner, 2027-01-02, Claude chat, of PBP Stats: "so what could we introduce via links or stuff that could be replaced completely by this", then "sure" to the two link chips proposed, then "write the stuff for this one up"):** SM-56's databallr chip is sure only for one teammate. PBP Stats (https://www.pbpstats.com, free, no login) takes several players on and off the floor in one address, and leaves garbage-time filters one click away on its page.
+**Read in a browser (2027-01-02, Claude chat):**
+- In the owner's Chrome this address opened with team, season and filter filled in and the full table of players: `https://www.pbpstats.com/wowy/nba?0Exactly0OnFloor=1628973&TeamId=1610612752&Season=2026-27&SeasonType=Regular%20Season&Type=Player` (Knicks, minutes with Brunson off the floor: Towns 348 min, +42). Ids are the NBA's, for players and teams. A season is written `2026-27`. `Type=Team` gives the team's one line.
+- A filter is `<n>Exactly<k>OnFloor=<ids with commas>`: filter number n (from 0), exactly k of these players on the floor. Read on its data feed (api.pbpstats.com, same words): `0Exactly0OnFloor=1628973,1626157` = neither on (115 min); `0Exactly0OnFloor=1628973&1Exactly1OnFloor=1626157` = Brunson off and Towns on (348 min).
+- Not read: the page itself opening with two ids in one filter or with two filters (only the feed was read for those), and k above 1.
+**What:**
+1. Step 1, before any code, in a browser: open the page with two ids in one filter, with two filters, and with `1Exactly2OnFloor=<two ids>`; write here what each shows. Build only the shapes that open filled in. Never guess an address.
+2. Player mode, with at least one name in Without or With: a chip "PBP Stats · with / without" in "Other sites". Its address: the player's team and the season picked (this season when none is), `Type=Player`; filter 0 = exactly 0 of the Without names on the floor; the next filter = all of the With names on the floor (k = how many there are). Hover: "Each <team> player in the minutes without <names> (and with <names>). Find his row."
+3. Team leaders mode with a team and a name in Without or With: the same chip and address. Hover: "Each <team> player in the minutes without <names>."
+4. No name in With or Without: no chip. A player or team whose NBA id is not sure: the chip opens `https://www.pbpstats.com/wowy/nba` and its hover says "pick the team and players there".
+5. The rest of the question (opponent, last N games, back-to-back, home or away) is not carried: no address for those was read. The hover ends with "Other filters: set them there."
+6. It follows SM-51's row: the name on the chip, words in the hover.
+**Tests:** unit: each address (one Without, two Without, one With plus one Without, Team leaders, unknown id, no names = no chip).
+**Estimate:** build ~30 min · suite ~5 min
