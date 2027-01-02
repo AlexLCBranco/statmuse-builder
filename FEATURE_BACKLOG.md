@@ -101,3 +101,21 @@ From Claude chat, 2027-01-02 (the owner read databallr with Claude in a browser;
 **Tests:** unit: each address (one teammate, none, a team, an unknown player).
 **Estimate:** build ~30 min · suite ~5 min
 
+
+### SM-57 — "Other sites": the player on nbarapm
+**In short:** "Other sites" gains a "nbarapm" chip that opens the player's impact page: how much he moves the score per 100 possessions, on offense and defense, now and over his career.
+**Batch:** B
+**Why (owner, 2027-01-02, Claude chat, of nbarapm.com, a site of databallr's makers: "see if theres something worth adding from this one too", then to the one chip proposed and a check in a browser first: "yeah please double check"):** every other link recorded that night answers a betting question about a game. This one answers "how good is he", which no other site in the row does in one page: RAPM now and by 1 to 5 year windows, DARKO, his peaks, and tabs for on/off by season, playtypes, passing, defense and contract value. Free, no account.
+**Read in a browser (2027-01-02, Claude chat):** `https://nbarapm.com/player/Nikola_Jokic` loads whole, numbers included. A tab (on/off was clicked) does not change the address, so a link can only open the first tab. Names in the address are the site's own and cannot be worked out from a player's name:
+- No accents: `Nikola_Jokic` works, `Nikola_Jokić` is "404".
+- Initials have periods: `O.G._Anunoby`, `P.J._Washington`, `T.J._McConnell`, `A.J._Green` (but `KZ_Okpala`, `TyTy_Washington_Jr.`). Apostrophes and hyphens stay: `De'Aaron_Fox`, `Shai_Gilgeous-Alexander`.
+- Some players have no first name in theirs: `Hardaway_Jr.` (Tim Hardaway Jr.), `Butler_III` (Jimmy Butler).
+- **A wrong name does not fail, it opens another player.** `Jaren_Jackson_Jr.` and `Jackson_Jr.` both opened Andre Jackson Jr. `Jaren_Jackson` opened a page with no numbers (+0.0, #0). So a guessed address can show the wrong man with no warning. Jaren Jackson Jr.'s own address was not found.
+**What:**
+1. Step 1, before any code: read the site's list, `https://nbarapm.com/players` (3,031 names, each with its address), and keep a table of NBA player → that address in the repo. A player is matched only when his full name equals one name on that list (accents dropped, periods and case ignored) and only one name matches. Surname-only entries such as `Hardaway_Jr.` are matched by hand for players of this season and written in the table with a note; any not sure is left out.
+2. Player mode, "Other sites": a chip "nbarapm" to `https://nbarapm.com/player/<address from the table>`. Hover: "How much he moves the score: RAPM, on/off, playtypes".
+3. A player not in the table: the chip opens `https://nbarapm.com/players` and its hover says "pick the player there". Never build an address from his name.
+4. Not in Team leaders mode and not for a team: the site has no team pages.
+5. It follows SM-51's row: the name on the chip, words in the hover.
+**Tests:** unit: a matched player's address (Jokic, Fox, Anunoby); a player not in the table gets the list page; Jaren Jackson Jr. never gets Andre Jackson Jr.'s address. One `@live` test: Jokic's address answers with his name in the title.
+**Estimate:** build ~40 min · suite ~5 min
