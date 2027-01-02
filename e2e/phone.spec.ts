@@ -508,7 +508,7 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   await playerBox(page).fill('Shai Gilgeous-Alexander')
   await playerBox(page).blur()
   const sites = page.getByRole('group', { name: 'Other sites', exact: true })
-  await expect(sites.getByRole('link')).toHaveCount(12)
+  await expect(sites.getByRole('link')).toHaveCount(13)
   await sites.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'other-sites')
   for (const link of await sites.getByRole('link').all()) {
@@ -526,7 +526,7 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
   await place(page, 'Team leaders').tap()
   await page.getByRole('button', { name: 'Show the team list' }).tap()
   await page.getByRole('listbox', { name: 'Leader teams' }).getByRole('option', { name: 'Trail Blazers' }).tap()
-  await expect(sites.getByRole('link')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗'])
+  await expect(sites.getByRole('link')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗', 'Transactions↗'])
   await expectFits(page, testInfo, 'other-sites-team')
 })
 
@@ -535,16 +535,16 @@ test('the other-sites buttons fit, are finger-sized, and open in a new tab', asy
 test('SM-14: the site buttons sit two per row, and go where they go on desktop', { tag: '@live' }, async ({ page, browser }, testInfo) => {
   await playerBox(page).fill('LeBron James')
   await playerBox(page).blur()
-  // The sites: name and arrow only, two per row, six rows at most
-  // (twelve buttons since SM-53).
+  // The sites: name and arrow only, two per row, seven rows at most
+  // (thirteen buttons since SM-54).
   const sites = page.getByRole('group', { name: 'Other sites', exact: true })
   const links = sites.getByRole('link')
-  await expect(links).toHaveCount(12)
+  await expect(links).toHaveCount(13)
   await sites.scrollIntoViewIfNeeded()
   await expectFits(page, testInfo, 'sm14-bio-and-sites')
   await expect(links.first()).toHaveAccessibleName('Hoop Rotations')
   const boxes = await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x, y, width, height })))
-  expect(new Set(boxes.map((b) => Math.round(b.y))).size).toBeLessThanOrEqual(6)
+  expect(new Set(boxes.map((b) => Math.round(b.y))).size).toBeLessThanOrEqual(7)
   expect(Math.round(boxes[0]!.y)).toBe(Math.round(boxes[1]!.y))
   for (const box of boxes) {
     expect(box.height).toBeGreaterThanOrEqual(44)
@@ -571,7 +571,7 @@ test('SM-14: the site buttons sit two per row, and go where they go on desktop',
     const desktop = await context.newPage()
     await desktop.goto(new URL('/?player=LeBron+James', page.url()).href)
     const desktopLinks = desktop.getByRole('group', { name: 'Other sites', exact: true }).locator('a')
-    await expect(desktopLinks).toHaveCount(12)
+    await expect(desktopLinks).toHaveCount(13)
     // Waits for his record: until it loads, ESPN is a search and two links have no address yet.
     await expect.poll(() => desktopLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(phoneHrefs)
   } finally {

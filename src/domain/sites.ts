@@ -29,7 +29,7 @@ import { movesLink } from './transactions'
  * (scripts/check-sites.mjs, and e2e/sites.spec.ts in live runs).
  */
 
-export type Site = 'rotations' | 'espn' | 'bbref' | 'trades' | 'crafted' | 'nba' | 'hoopsjunkie' | 'salaryswish' | 'radarnba' | 'propsmadness' | 'databallr' | 'databallr-last'
+export type Site = 'rotations' | 'espn' | 'bbref' | 'trades' | 'crafted' | 'nba' | 'hoopsjunkie' | 'salaryswish' | 'radarnba' | 'propsmadness' | 'databallr' | 'databallr-last' | 'transactions'
 
 export interface SiteLink {
   site: Site
@@ -103,6 +103,14 @@ export function previousSeason(season: string): string {
 export function playoffSeason(season: string, today: string): string {
   return today >= `${seasonEndYear(season)}-04-15` ? season : previousSeason(season)
 }
+
+/**
+ * Every trade, signing and waiver of the whole league that is done, newest
+ * first (SM-54). One fixed page for a player, a team and the league alike.
+ * Spotrac turns this repo's browser away (SM-43), so no script or test opens it.
+ */
+export const TRANSACTIONS_URL = 'https://spotrac.com/nba/transactions'
+const TRANSACTIONS: SiteLink = { site: 'transactions', name: 'Transactions', what: 'Trades and signings that are done, whole league', href: TRANSACTIONS_URL, tip: '' }
 
 /** What the question asks that NBA.com's address has no place for, in plain words. */
 function nbaLeftOut(query: QueryState): string[] {
@@ -212,6 +220,7 @@ export function siteLinks(
         tip: 'Basketball-Reference: the top 20 of the league in every number, all on one page.',
       },
       nbaLink(query, nbaPassingUrl(query, null, season, today), "the league's"),
+      TRANSACTIONS,
     ]
   }
 
@@ -235,6 +244,7 @@ export function siteLinks(
         tip: `Basketball-Reference: the ${team} season on one page: the roster, the results and every player's numbers.`,
       },
       nbaLink(query, nbaPassingUrl(query, tricode, season, today), `the ${team}`),
+      TRANSACTIONS,
     ]
   }
 
@@ -305,5 +315,6 @@ export function siteLinks(
     // Named by what it opens: with the names alone (SM-51) there would be two "Basketball-Reference".
     links.push({ site: 'trades', name: 'Trades', what: 'Every trade and signing', href: moves.href, tip: moves.title })
   }
+  links.push(TRANSACTIONS)
   return links
 }

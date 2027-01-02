@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2027-01-01, v0.63.0_
+_Last updated: 2027-01-02, v0.67.0_
 
 ## What it is
 
@@ -68,10 +68,14 @@ Layers: `app -> features -> lib -> domain -> styles`
     Junkie, then Radar NBA): /nba/players/<slug> for a roster player with a
     plain name (486 of 531). Its board linked no name with an accent,
     apostrophe, dot or suffix on 2026-12-24, so those players, teams, the
-    league and off-roster names open the board (/nba/props). Nine buttons
-    took three lines at 1280 and 1366 px (ten since SM-44), which the owner is fine with (at
-    1280 only with Basketball-Reference before ESPN); at his own screen (1900x870) the whole page must fit with nothing
-    to scroll (`e2e/sites.spec.ts`)
+    league and off-roster names open the board (/nba/props). At his own screen (1900x870) the whole
+    page must fit with nothing to scroll (`e2e/sites.spec.ts`)
+  - `databallr.ts` + `data/nbaIds.ts` (SM-53) — databallr's two buttons: his
+    Dashboard (/dashboard/<first-last>/<NBA id>) and Last X Games
+    (/last-games/<NBA id>/<first-last>, always his last 5), both read in a
+    browser on 2027-01-02. The ids come from NBA.com's player list
+    (`npm run sync:nba-ids`, by hand, 525 of 528); without one the tool
+    itself opens and the hover says to pick him there
   - `rotations.ts` — the Hoop Rotations button (first in Other sites):
     rotationkit link for the player or team, the site's placeholder name
     (`ROTATIONS_SITE_NAME`), and the 30 NBA tricodes
@@ -80,14 +84,11 @@ Layers: `app -> features -> lib -> domain -> styles`
   - `slug.ts`, `playerSearch.ts`, `teamSearch.ts`, `options.ts` (chips, teams)
   - `url.ts` — the screen in the address bar: `QueryState` to `?a=b` and back
   - `nav.ts` — the header's rules: the places and the tab title
-  - `bio.ts` — the team / draft / college / hometown line: who gets one, how it
-    reads, its links; `bioTeam` (SM-24) is his team now, whose click shows
-    that team's leaders; `bioSalary` (SM-24) is his pay this season, from
-    `data/salaries.ts` (`npm run sync:salaries`, ESPN; loaded with the bios
-    by `useBio`, merged with `withSalaries`); `bioAgeYear` (SM-26) is his
-    age today and NBA year ("22 · 4th year") from `born` / `experience` /
-    `debut` in the bios; `BIO_LAYOUTS` is what the line gives up, on one row
-    or two, to fit on a computer (BioLine measures it)
+  - `bio.ts` — what the player's card and its box say (SM-51, SM-52): who gets
+    a card (`bioPlayer`), his team now, whose click shows that team's leaders
+    (`bioTeam`), his pay (`bioSalary`, from `data/salaries.ts`, ESPN), his age
+    and NBA year (`bioAgeYear`), and the box's rows, each one short line with
+    the whole sentence as its hover (`bioRows`)
   - `teamInfo.ts` + `data/teamInfo.ts` (SM-45) — a team's line (`bio/TeamLine`):
     record, place, coach, and in the box home / away / last 10 / streak,
     owner, general manager, arena. `npm run sync:team-info` (ESPN; the arena
@@ -107,22 +108,21 @@ Layers: `app -> features -> lib -> domain -> styles`
     Google search for "<name> children". It sits above DRAFT, so a long box
     never pushes it off the screen. The app has no export, so it is in none
   - `season.ts` (SM-41) — his numbers this season: ESPN's address for them,
-    reading its answer, the short line and the whole words. The browser
+    reading its answer, the card's four tiles and the whole words. The browser
     asks ESPN when a player is picked (`bio/useSeasonStats.ts`)
-  - `teams.ts` + `data/stints.ts` (SM-31) — the TEAMS line in the ⓘ box:
-    each team he played for (ESPN's season log) and how he got there
+  - `teams.ts` + `data/stints.ts` (SM-31) — the Teams row in the ⓘ box
+    (`teamsText`, one line; `stintText` is its hover): each team he played for (ESPN's season log) and how he got there
     (his draft spot, or NBA.com's movement list: trades, first signings,
     waiver claims since July 2015; re-signings and rookie-scale contracts
     don't count). No import, so `scripts/sync-teams.mjs` runs the same
     file under Node (`npm run sync:teams`). A stint nothing explains
-    (a draft-night trade, before 2015) shows a dash
+    (a draft-night trade, before 2015) only has its years
   - `hometown.ts` + `data/places.ts` (SM-33) — the 30 arenas, and the
     teams within 100 km of his hometown (US and Canada) for the FROM
-    line's "His stats vs the Rockets" links (`npm run sync:places`,
+    row's "vs Rockets" links (`npm run sync:places`,
     Open-Meteo, no key)
-  - `transactions.ts` + `data/bbref.ts` (SM-32) — the link under the
-    TEAMS line (under DRAFT without one): "Every trade and signing, in
-    full", his Basketball-Reference page at `#all_transactions`. The ids
+  - `transactions.ts` + `data/bbref.ts` (SM-32) — the ↗ at the end of
+    the Teams row: every trade and signing, his Basketball-Reference page at `#all_transactions`. The ids
     come from its per-game pages (3 seasons) and the last 2 drafts, read
     in a real browser (`npm run sync:bbref`; 523 of 531 found). Without an
     id the link is its search, which since 2026-12-18 (or earlier) shows a
@@ -149,7 +149,7 @@ Layers: `app -> features -> lib -> domain -> styles`
   text box has the focus, so a phone's keyboard is up), `share` (the
   phone's share menu).
 - `features/` — the header (`nav/`: the places); question card and the
-  phone's Ask bar (`question/AskBar`); the background line (`bio/`); the
+  phone's Ask bar (`question/AskBar`); the player's card and a team's line (`bio/`); the
   other-sites row (`sites/`); filters (chips and switches, player and team
   comboboxes, their shared dropdown `SuggestionList`); Recent + Pinned list;
   the default-selections gear and popover.
@@ -158,7 +158,27 @@ Layers: `app -> features -> lib -> domain -> styles`
 - `reference/statmuse-builder.html` — the original single-file build this was
   ported from.
 
-## What works now (v0.38.0)
+## What works now (v0.67.0)
+
+Newest first. Older entries describe the header as it was then.
+
+- **The header in two zones, Batch A of 2027-01-02** (v0.64.0 to v0.67.0,
+  SM-51 to SM-54): `QuestionCard` is a grid: the question and its buttons
+  left, the player's card (`bio/PlayerCard`, `--player-card-w`) right, the
+  sites under the left zone. Under 640px the card goes under the question. No
+  roster player: no card, and the left zone takes the width; a team keeps its
+  line (`bio/TeamLine`) after the buttons and its logo in the corner.
+  - Card: photo, "#77 · LAL · 27", "9th year · $49.5M, 2 more yrs", four
+    tiles. All its room is kept while the data loads.
+  - Box: `bioRows`. `--player-box-w` is set so the widest From row in the
+    data fits on one line; the Teams row may take two (Dennis Schroder's 11
+    teams take three). With several colleges the row names the last one
+    ("3rd college") and the hover lists them all.
+  - Sites: `SiteRow` measures the chips and puts what does not fit behind
+    "+4". A phone keeps them all, two per row. A chip shows only its name; the
+    hover (`siteHover`) starts with its few words. The "Trades" chip is named
+    for what it opens, or there would be two "Basketball-Reference".
+  - "Transactions" (SM-54) is one fixed Spotrac page; nothing here opens it.
 
 - **Narrow windows, Batch B** (v0.63.0, SM-50): CalendarKit's
   `docs/NARROW.md` (its CK-201) has the rules and the window sizes; this is
@@ -189,7 +209,7 @@ Layers: `app -> features -> lib -> domain -> styles`
   commits do not raise the version. CraftedNBA pages already known are kept,
   not opened again. When NBA.com's list of moves does not answer, the known
   "how he got there" stays and a new team shows a dash. By hand still:
-  `sync:bbref`, `sync:places`, `sync:salaryswish`, `data/teamPeople.ts`.
+  `sync:bbref`, `sync:nba-ids`, `sync:places`, `sync:salaryswish`, `data/teamPeople.ts`.
   So: `git pull` before working, and no test may expect a roster detail that
   a trade changes. The player's box ends with "Data from 30 Dec"
   (`syncedDetail`), the day of the last update that changed something.

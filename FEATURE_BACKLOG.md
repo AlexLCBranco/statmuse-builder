@@ -15,18 +15,6 @@ A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures
 
 A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures of his live apps; the statmuse-builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### SM-54 — "Other sites": the league's transactions
-**In short:** "Other sites" gains a "Transactions" chip: every trade, signing and waiver in the league that really happened, newest first.
-**Batch:** A
-**Why (owner, 2027-01-01, Claude chat, "whats the best place to find nba trades and transactions not news of shit possibly happening just the news of when something actually happens", then "i want a direct link to it displayed somewhere"; asked whether it goes on calendarkit's Slate or here he said "both"; the other half is calendarkit CK-208):** the "Trades" chip (SM-44) is one player's moves; this is the whole league's, for when he wants to see what was done today. The page is Spotrac's, https://spotrac.com/nba/transactions (address checked on 2027-01-01 by a web search; free). He said on 2026-12-29 that he likes Spotrac's transactions section a lot.
-**What:**
-1. One chip in "Other sites", "Transactions", shown for a player, a team and the league alike: it is the same page for all three. Hover: "Trades and signings that are done, whole league".
-2. It opens https://spotrac.com/nba/transactions in a new tab. It is one fixed address, so Spotrac turning this repo's browser away (SM-43) does not matter here: nothing is looked up, and the tests never open it.
-3. It follows SM-51's row: the name on the chip, the words in the hover. It sits after the player's "Trades" chip when there is one.
-**Chosen in Claude chat, not yet confirmed by the owner:** the chip's name, its hover text and its place in the row.
-**Tests:** unit: the link of a player, a team and the league is that address.
-**Estimate:** build ~15 min · suite ~5 min
-
 From Claude chat, 2027-01-02 (the owner read databallr with Claude in a browser; his words are in quotes).
 
 ### SM-55 — "Potential assists" as a stat, answered on databallr

@@ -24,8 +24,9 @@ const q = (changes: Partial<QueryState>): QueryState => ({ ...DEFAULT_QUERY, ...
 const SEASON = '2026-27'
 const NOBODY: SitePlayer = { name: null, bio: null }
 const LEBRON: Bio = { espn: '1966', crafted: 'lebron-james', team: 'LAL' }
+/** Every link but Transactions, which is the same one everywhere and has its own test (SM-54). */
 const hrefs = (query: QueryState, player: SitePlayer = NOBODY) =>
-  siteLinks(query, player, SEASON).map((link) => `${link.name} · ${link.what} -> ${link.href}`)
+  siteLinks(query, player, SEASON).filter((link) => link.site !== 'transactions').map((link) => `${link.name} · ${link.what} -> ${link.href}`)
 
 describe('siteLinks', () => {
   it('has nothing to link while there is no subject', () => {
@@ -61,6 +62,17 @@ describe('siteLinks', () => {
     expect(trades(q({ player: 'Michael Jordan' }))).toBeUndefined()
   })
 
+  it('SM-54: Transactions is the same page for a player, a team and the league, after Trades when there is one', () => {
+    const last = (query: QueryState, player: SitePlayer = NOBODY) => siteLinks(query, player, SEASON).at(-1)!
+    const lebron = siteLinks(q({ player: 'LeBron James' }), { name: 'LeBron James', bio: LEBRON }, SEASON)
+    expect(lebron.slice(-2).map((l) => l.site)).toEqual(['trades', 'transactions'])
+    for (const link of [lebron.at(-1)!, last(q({ player: 'Michael Jordan' })), last(q({ player: 'warriors' })), last(q({ mode: 'leaders', team: 'Nets' })), last(q({ mode: 'leaders', team: 'NBA' }))]) {
+      expect(link.href).toBe('https://spotrac.com/nba/transactions')
+      expect(link.name).toBe('Transactions')
+      expect(siteHover(link)).toBe('Trades and signings that are done, whole league')
+    }
+  })
+
   it('Game by game: ESPN opens his game log instead', () => {
     expect(hrefs(q({ player: 'LeBron James', view: 'gamelog' }), { name: 'LeBron James', bio: LEBRON })[1]).toBe(
       'ESPN · Every game -> https://www.espn.com/nba/player/gamelog/_/id/1966',
@@ -69,7 +81,7 @@ describe('siteLinks', () => {
 
   it('while his record loads: the same three buttons, ESPN as a search, CraftedNBA not yet a link', () => {
     const links = siteLinks(q({ player: 'LeBron James' }), { name: 'LeBron James', bio: null }, SEASON)
-    expect(links.map((l) => l.site)).toEqual(['bbref', 'espn', 'crafted', 'nba', 'trades'])
+    expect(links.map((l) => l.site)).toEqual(['bbref', 'espn', 'crafted', 'nba', 'trades', 'transactions'])
     expect(links[1]!.href).toBe('https://www.espn.com/search/_/q/LeBron%20James')
     // Its final words already, so nothing moves when the record lands (SM-44).
     expect(links[1]!.what).toBe('Home, away, wins')
@@ -122,7 +134,7 @@ describe('siteLinks', () => {
       ...siteLinks(q({ mode: 'leaders', team: 'Celtics' }), NOBODY, SEASON),
       ...siteLinks(q({ mode: 'leaders', team: 'NBA' }), NOBODY, SEASON),
     ]
-    for (const link of all) {
+    for (const link of all.filter((l) => l.site !== 'transactions')) {
       expect(link.name && link.what && link.tip.startsWith(link.site === 'trades' ? 'Basketball-Reference' : link.name)).toBeTruthy()
       expect(link.href).toMatch(/^https:\/\/(www\.espn\.com|www\.basketball-reference\.com|craftednba\.com|www\.nba\.com)\//)
     }
@@ -134,7 +146,7 @@ describe('addresses', () => {
     expect(['GSW', 'NOP', 'NYK', 'SAS', 'UTA', 'WAS', 'BOS'].map(espnTeamCode)).toEqual(['gs', 'no', 'ny', 'sa', 'utah', 'wsh', 'bos'])
     expect(['BKN', 'CHA', 'PHX', 'BOS'].map(bbrefTeamCode)).toEqual(['BRK', 'CHO', 'PHO', 'BOS'])
     // Every team gets both.
-    for (const team of TEAMS) expect(siteLinks(q({ mode: 'leaders', team }), NOBODY, SEASON), team).toHaveLength(3)
+    for (const team of TEAMS) expect(siteLinks(q({ mode: 'leaders', team }), NOBODY, SEASON), team).toHaveLength(4)
     expect(Object.keys(TEAM_TRICODES)).toHaveLength(30)
   })
 

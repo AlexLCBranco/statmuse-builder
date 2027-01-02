@@ -25,7 +25,7 @@ test.describe('at 1280x800', () => {
     await expect(sites(page)).toHaveCount(0)
 
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'Radar NBA↗', 'databallr↗', 'databallr · last games↗', 'Basketball-Reference↗', 'ESPN↗', 'CraftedNBA↗', 'NBA.com↗', 'Trades↗', 'Salary Swish↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'Radar NBA↗', 'databallr↗', 'databallr · last games↗', 'Basketball-Reference↗', 'ESPN↗', 'CraftedNBA↗', 'NBA.com↗', 'Trades↗', 'Transactions↗', 'Salary Swish↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/splits/_/id/5104157')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Victor+Wembanyama')
     await expect(site(page, 'crafted')).toHaveAttribute('href', 'https://craftednba.com/players/victor-wembanyama')
@@ -51,7 +51,7 @@ test.describe('at 1280x800', () => {
 
   test('a name that is not on a roster: both searches, no CraftedNBA', async ({ page }) => {
     await playerBox(page).fill('Michael Jordan')
-    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'Basketball-Reference↗', 'ESPN↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'Basketball-Reference↗', 'ESPN↗', 'Transactions↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/search/_/q/Michael%20Jordan')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Michael+Jordan')
   })
@@ -75,7 +75,7 @@ test.describe('at 1280x800', () => {
   test('a team and the league: the team pages, and the league table sorted by the chosen stat', async ({ page }) => {
     // A team in the Player box.
     await playerBox(page).fill('warriors')
-    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗', 'Transactions↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/team/stats/_/name/gs')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/teams/GSW/2027.html')
 
@@ -90,7 +90,7 @@ test.describe('at 1280x800', () => {
 
     // The league: sorted by the stat chip.
     await page.goto('/?mode=leaders&team=NBA&stat=blocks')
-    await expect(sites(page).locator('a')).toHaveText(['Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoops Junkie↗', 'PropsMadness↗', 'ESPN↗', 'Basketball-Reference↗', 'NBA.com↗', 'Transactions↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/stats/player/_/table/defensive/sort/avgBlocks/dir/desc')
     await page.getByRole('group', { name: 'Stat', exact: true }).getByRole('button', { name: 'Assists', exact: true }).click()
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/stats/player/_/table/offensive/sort/avgAssists/dir/desc')

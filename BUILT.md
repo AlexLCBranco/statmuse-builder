@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-02
+- SM-54 — "Other sites": the league's transactions (v0.67.0)
+  A new button, "Transactions", opens Spotrac's list of every trade and signing in the league that is done, newest first.
 - SM-53 — databallr in "Other sites" (v0.66.0)
   Two new buttons for a player: "databallr" opens his percentiles, and "databallr · last games" opens his last 5 games against his season.
 - SM-52 — The player's box in short lines (v0.65.0)
