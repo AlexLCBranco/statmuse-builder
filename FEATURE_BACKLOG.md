@@ -15,27 +15,6 @@ A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures
 
 A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures of his live apps; the statmuse-builder ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### SM-52 — The player's box in short lines
-**In short:** Every row of the player's box is one short line of facts, not a sentence.
-**Batch:** A
-**Why (owner, 2027-01-01, note 19, "same for this section"; of three drawn versions he chose B, the same rows cut to one line each):** the picture showed the box for Luka Doncic: rows Season, Age, NBA, Kids, Draft, Teams, College, From, Pay, Updated, each a full sentence ("He played 27 games this season. Each game: 35.9 minutes…").
-**What:**
-1. Same rows, same order, same links. Each is one line:
-   - Shooting: "46.0 FG · 36.2 3P · 84.0 FT"
-   - Age: "27 · born 28 Feb 1999"
-   - NBA: "9th season · since 2018-19"
-   - Kids: "yes · no · ?" and "search ↗", as today (SM-48)
-   - Draft: "2018 · round 1, pick 3 · ATL" and "every pick ↗"
-   - Teams: "DAL 2018-24 → LAL 2025- (traded Feb 2025)" and "↗" (SM-31, SM-32)
-   - From: "Ljubljana, Slovenia · no US college" (the College row joins it)
-   - Pay: "$49.5M this season · deal ends 2028-29"
-   - last line, grey: "Data from 1 Jan"
-2. The Season row goes: its averages are on the header's card (SM-51). Its shooting numbers stay, as the Shooting row.
-3. A player with many teams: the Teams row may run to two lines; nothing else wraps at the box's width.
-**Chosen in Claude chat, not yet confirmed by the owner:** dropping the Season row (he was told with the options; he chose B without objecting).
-**Tests:** unit: each row's text for a drafted player, an undrafted one and one with seven teams. e2e: the box is at most half as tall as before for the player of the picture.
-**Estimate:** build ~40 min · suite ~5 min
-
 ### SM-53 — databallr in "Other sites"
 **In short:** "Other sites" gains databallr: the player's dashboard and his last games against his season.
 **Batch:** A

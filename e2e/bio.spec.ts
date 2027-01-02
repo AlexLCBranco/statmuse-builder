@@ -79,7 +79,8 @@ test.describe('at 1280x800', () => {
     await expect(pay).toHaveText(payText('Victor Wembanyama'))
     await expect(pay).toHaveAttribute('title', `${payHover('Victor Wembanyama')} Click to see his whole contract on Salary Swish.`)
     await more(page).click()
-    await expect(details(page)).toContainText(payHover('Victor Wembanyama').split(' His deal')[0]!)
+    await expect(page.getByTestId('bio-row-pay')).toContainText(`${payText('Victor Wembanyama').split(',')[0]} this season`)
+    await expect(page.getByTestId('bio-row-pay')).toHaveAttribute('title', payHover('Victor Wembanyama'))
 
     // No salary in the data: no pay at all, not "$0".
     await playerBox(page).fill(withoutPay(['Jalen Duren', 'Cam Thomas', 'Gabe Vincent', 'Nick Richards', 'Pat Spencer', 'Tacko Fall']))
@@ -113,19 +114,17 @@ test.describe('at 1280x800', () => {
     await line(page).hover()
     await expect(details(page)).toBeVisible()
     await expect(details(page)).toContainText('Stephen Curry')
-    await expect(details(page)).toContainText('2009: round 1, pick 7, by the Golden State Warriors.')
-    await expect(details(page)).toContainText('Davidson, 2007-08: 25.9 points, 4.6 rebounds, 2.9 assists a game.')
-    await expect(details(page)).toContainText('Akron, OH.')
-    await expect(details(page).getByRole('link', { name: /Every pick of the 2009 draft/ })).toHaveAttribute('href', 'https://www.espn.com/nba/draft/rounds/_/season/2009')
+    await expect(page.getByTestId('bio-row-draft')).toHaveText('Draft2009 · round 1, pick 7 · GSW every pick ↗ career stats ↗')
+    await expect(page.getByTestId('bio-row-from')).toHaveText('FromAkron, OH · Davidson 2006-09 ↗ · vs Cavaliers ↗')
+    await expect(page.getByTestId('bio-row-from')).toHaveAttribute('title', /Davidson, 2007-08: 25\.9 points, 4\.6 rebounds, 2\.9 assists a game\./)
+    await expect(details(page).getByRole('link', { name: 'every pick' })).toHaveAttribute('href', 'https://www.espn.com/nba/draft/rounds/_/season/2009')
     // SM-49: Basketball-Reference stays as a second, smaller link.
-    const careers = details(page).getByRole('link', { name: /career stats of this class/ })
+    const careers = details(page).getByRole('link', { name: 'career stats' })
     await expect(careers).toHaveAttribute('href', 'https://www.basketball-reference.com/draft/NBA_2009.html')
     await expect(careers).toHaveAttribute('target', '_blank')
     const size = (link: Locator) => link.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-    expect(await size(careers)).toBeLessThan(await size(details(page).getByRole('link', { name: /Every pick of the 2009 draft/ })))
-    // One link per college season: three Davidson teams.
-    await expect(details(page).getByRole('link', { name: /His teammates that season/ })).toHaveCount(3)
-    await details(page).getByRole('link', { name: /His teammates that season/ }).last().hover()
+    expect(await size(careers)).toBeLessThan(await size(details(page).getByRole('link', { name: 'every pick' })))
+    await details(page).getByRole('link', { name: /^Davidson/ }).hover()
     await expect(details(page)).toBeVisible()
     // Inside the window, on top of the page, and the page did not grow.
     const box = (await details(page).boundingBox())!
@@ -212,8 +211,9 @@ test.describe('SM-41 at 1280x800', () => {
     await expect(page.getByTestId('bio-age')).toHaveAttribute('title', 'Born January 4, 2004: he is 22.')
     await expect(season(page)).toHaveAttribute('title', /Each game: [\d.]+ minutes/)
     await more(page).click()
-    await expect(details(page)).toContainText('Born January 4, 2004: he is 22.')
-    await expect(page.getByTestId('bio-season-text')).toContainText(/Each game: [\d.]+ minutes, [\d.]+ points, [\d.]+ rebounds and [\d.]+ assists\. He makes [\d.]+% of all his shots \(FG\)/)
+    await expect(page.getByTestId('bio-row-age')).toHaveText('Age22 · born 4 Jan 2004')
+    await expect(page.getByTestId('bio-row-shooting')).toHaveText(/^Shooting[\d.]+ FG · [\d.]+ 3P · [\d.]+ FT$/)
+    await expect(page.getByTestId('bio-row-shooting')).toHaveAttribute('title', /He makes [\d.]+% of all his shots \(FG\)/)
   })
 
   test('no games yet: it says so; ESPN not answering: dashes, nothing moves', async ({ page, context }) => {
@@ -253,7 +253,7 @@ test('SM-47: the box ends with the day the data is from', { tag: '@live' }, asyn
   await playerBox(page).fill('Stephen Curry')
   await playerBox(page).blur()
   await more(page).click()
-  await expect(details(page).locator(':scope > div').last()).toHaveText(/^UpdatedData from \d{1,2} [A-Z][a-z]{2}\. The app looks for new data once a day\.\s*$/)
+  await expect(details(page).locator(':scope > div').last()).toHaveText(/^Data from \d{1,2} [A-Z][a-z]{2}$/)
 })
 
 // ---- SM-48: does he have kids ----
@@ -305,104 +305,70 @@ test('SM-48: Kids starts at "?", one click saves it for that player, and a link 
   await expect(picked).toHaveText('?')
 })
 
-// ---- SM-31: the TEAMS line in the details ----
+// ---- SM-52: one short line per row ----
 
-test.describe('SM-31 at 1280x800', () => {
+test.describe('SM-52 at 1280x800', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('the details list every team he played for and how he got there, between DRAFT and COLLEGE', { tag: '@live' }, async ({ page }) => {
-    await playerBox(page).fill("De'Aaron Fox")
+  /** How many lines of text each row takes. */
+  const lines = (page: Page) =>
+    details(page)
+      .locator('[data-testid^="bio-row-"] > span:last-child')
+      .evaluateAll((els) => Object.fromEntries(els.map((el) => [el.parentElement!.dataset.testid!.replace('bio-row-', ''), Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))])))
+
+  test("the box of the owner's picture is at most half as tall as before", { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill('Luka Doncic')
     await playerBox(page).blur()
     await more(page).click()
-    const stints = details(page).getByTestId('bio-stint')
-    await expect(stints).toHaveText([
-      'TeamsSacramento Kings, 2017-18 to 2024-25: drafted (round 1, pick 5).',
-      'San Antonio Spurs, 2024-25 to now: traded there in February 2025.',
-    ])
-    // Between DRAFT and COLLEGE.
-    const labels = await details(page).locator('[class*="label"]').allTextContents()
-    // SM-32: the link to every trade and signing comes after the teams, with no label of its own.
-    expect(labels.slice(labels.indexOf('Draft'), labels.indexOf('College') + 1)).toEqual(['Draft', 'Teams', '', '', 'College'])
+    await expect(page.getByTestId('bio-row-shooting')).toBeVisible()
+    await expect(page.getByTestId('bio-row-teams')).toContainText('DAL 2018-24 → LAL 2025')
+    // 598 px on v0.63.0, at every desktop width.
+    expect((await details(page).boundingBox())!.height).toBeLessThanOrEqual(598 / 2)
+    expect(Object.values(await lines(page)).every((n) => n === 1)).toBe(true)
   })
 
-  test('a stint the sources cannot explain shows a dash, with a hover that says why', async ({ page }) => {
-    await playerBox(page).fill('LeBron James')
-    await playerBox(page).blur()
-    await more(page).click()
-    const heat = details(page).getByTestId('bio-stint').filter({ hasText: 'Miami Heat' })
-    await expect(heat).toHaveText('Miami Heat, 2010-11 to 2013-14: —')
-    await expect(heat).toHaveAttribute('title', 'The sources do not say how he got to this team.')
-    await expect(details(page).getByTestId('bio-stint').first()).toHaveText('TeamsCleveland Cavaliers, 2003-04 to 2009-10: drafted (round 1, pick 1).')
+  test('the widest rows stay on one line; only many teams take a second', async ({ page }) => {
+    // The longest From rows in the data (three hometown teams, a long college), and the most teams but one.
+    for (const name of ['Jamir Watkins', 'Tolu Smith', 'Jalen Brunson', 'Svi Mykhailiuk', 'Kentavious Caldwell-Pope']) {
+      await playerBox(page).fill(name)
+      await playerBox(page).blur()
+      await more(page).click()
+      await expect(page.getByTestId('bio-row-shooting')).toBeVisible()
+      const { teams, ...others } = await lines(page)
+      expect(teams, name).toBeLessThanOrEqual(2)
+      for (const [row, n] of Object.entries(others)) expect(n, `${name}, ${row}`).toBe(1)
+      const box = (await details(page).boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      await page.keyboard.press('Escape')
+    }
   })
-})
 
-// ---- SM-33: his stats against the teams near his hometown ----
-
-test.describe('SM-33 at 1280x800', () => {
-  test.use({ viewport: { width: 1280, height: 800 } })
-
-  test('the FROM line links to his stats vs his hometown team on StatMuse', { tag: '@live' }, async ({ page }) => {
-    await playerBox(page).fill("De'Aaron Fox")
+  test('SM-31, SM-32: his teams on one row, and the arrow opens every trade and signing', { tag: '@live' }, async ({ page }) => {
+    await playerBox(page).fill('James Harden')
     await playerBox(page).blur()
     await more(page).click()
-    const link = details(page).getByTestId('bio-home-link')
-    await expect(link).toHaveText('His stats vs the Rockets ↗')
-    await expect(link).toHaveAttribute('href', 'https://www.statmuse.com/nba/ask/deaaron-fox-stats-vs-rockets')
+    const teams = page.getByTestId('bio-row-teams')
+    await expect(teams).toContainText('OKC 2009-12 → HOU 2012-')
+    await expect(teams).toHaveAttribute('title', /Oklahoma City Thunder, 2009-10 to 2011-12: drafted \(round 1, pick 3\)\./)
+    const link = teams.getByRole('link', { name: /^Every trade and signing, in full/ })
+    await expect(link).toHaveText('↗')
+    await expect(link).toHaveAttribute('href', 'https://www.basketball-reference.com/players/h/hardeja01.html#all_transactions')
     await expect(link).toHaveAttribute('target', '_blank')
-    await expect(details(page)).toContainText('Houston, TX. His stats vs the Rockets')
   })
 
-  test('two teams that close get one link each; from abroad, none', async ({ page }) => {
+  test('SM-33: the From row links to his stats vs the teams near home; from abroad, none', { tag: '@live' }, async ({ page }) => {
     await playerBox(page).fill('Jalen Brunson')
     await playerBox(page).blur()
     await more(page).click()
-    await expect(details(page).getByTestId('bio-home-link')).toHaveText(['His stats vs the Nets ↗', 'His stats vs the Knicks ↗', 'His stats vs the 76ers ↗'])
+    const links = details(page).getByTestId('bio-home-link')
+    await expect(links).toHaveText(['vs Nets ↗', 'Knicks ↗', '76ers ↗'])
+    await expect(links.first()).toHaveAttribute('href', 'https://www.statmuse.com/nba/ask/jalen-brunson-stats-vs-nets')
+    await expect(links.first()).toHaveAttribute('title', /^His stats vs the Nets\./)
     await page.keyboard.press('Escape')
     await playerBox(page).fill('Victor Wembanyama')
     await playerBox(page).blur()
     await more(page).click()
-    await expect(details(page)).toContainText('France.')
-    await expect(details(page).getByTestId('bio-home-link')).toHaveCount(0)
-  })
-})
-
-// ---- SM-32: every trade and signing, in full ----
-
-test.describe('SM-32 at 1280x800', () => {
-  test.use({ viewport: { width: 1280, height: 800 } })
-
-  const moves = (page: Page) => details(page).getByTestId('bio-moves')
-
-  test('under the TEAMS line, a link opens his Transactions on Basketball-Reference', { tag: '@live' }, async ({ page }) => {
-    await playerBox(page).fill('James Harden')
-    await playerBox(page).blur()
-    await more(page).click()
-    const link = moves(page).getByRole('link')
-    await expect(link).toHaveText('Every trade and signing, in full ↗')
-    await expect(link).toHaveAttribute('href', 'https://www.basketball-reference.com/players/h/hardeja01.html#all_transactions')
-    await expect(link).toHaveAttribute('target', '_blank')
-    await expect(moves(page)).toHaveAttribute('title', /every trade, signing and waiver of James Harden/)
-    // Right after his last team.
-    const rows = await details(page).locator(':scope > div').evaluateAll((divs) => divs.map((d) => d.getAttribute('data-testid')))
-    expect(rows[rows.indexOf('bio-moves') - 1]).toBe('bio-stint')
-  })
-
-  test('with no TEAMS line (no NBA games yet), it comes under DRAFT', async ({ page }) => {
-    await playerBox(page).fill('Jayden Quaintance')
-    await playerBox(page).blur()
-    await more(page).click()
-    await expect(details(page).getByTestId('bio-stint')).toHaveCount(0)
-    await expect(moves(page).getByRole('link')).toHaveAttribute('href', /\/players\/q\/[a-z]+\d{2}\.html#all_transactions$/)
-    const labels = await details(page).locator('[class*="label"]').allTextContents()
-    expect(labels[labels.indexOf('Draft') + 1]).toBe('')
-  })
-
-  test('a player Basketball-Reference has no page for gets its search', async ({ page }) => {
-    await playerBox(page).fill('Michael Ajayi')
-    await playerBox(page).blur()
-    await more(page).click()
-    await expect(moves(page).getByRole('link')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Michael+Ajayi')
-    await expect(moves(page)).toHaveAttribute('title', 'Basketball-Reference: pick Michael Ajayi in the list, then scroll down to Transactions.')
+    await expect(page.getByTestId('bio-row-from')).toHaveText(/^FromParis, France · no US college$/)
   })
 })
 

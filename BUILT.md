@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-02
+- SM-52 — The player's box in short lines (v0.65.0)
+  Every row of the box is one short line, like "DAL 2018-24 → LAL 2025- (traded Feb 2025)", and the box is less than half as tall; rest the mouse on a row to read it in whole sentences.
 - SM-51 — The header in two zones (v0.64.0)
   The question and its buttons are on the left and the player's card (photo, number, team, age, pay, four numbers) on the right; the other sites are one row of names, and "+3" opens the ones that do not fit.
 

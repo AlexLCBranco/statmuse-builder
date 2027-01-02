@@ -105,7 +105,9 @@
   --bio-row: 24px;
   --bio-h: calc(3 * var(--bio-row));
   --bio-details-w: 460px;
-  --bio-label-w: 64px;
+  /* SM-52: wide enough for every row of a player's box on one line. */
+  --player-box-w: 632px;
+  --bio-label-w: 76px;
 
   /* ---- The header: one line, one fixed height per screen size ---- */
   --header-pad: 6px;

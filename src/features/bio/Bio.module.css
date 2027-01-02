@@ -267,6 +267,17 @@
   box-shadow: var(--shadow-popover);
 }
 
+/* SM-52: the player's box, one short line per row. */
+.short {
+  gap: var(--space-1);
+  max-width: min(var(--player-box-w), calc(100vw - 2 * var(--gutter-phone) - 2 * var(--space-5)));
+  font-size: var(--text-md);
+}
+
+.short .label {
+  line-height: calc(var(--text-md) * var(--line-normal));
+}
+
 .name {
   font-weight: var(--weight-semibold);
 }
@@ -288,6 +299,12 @@
 .detailLink {
   color: var(--color-selected-ink);
   white-space: nowrap;
+}
+
+/* The last row: how old the data is, quieter than the rest. */
+.data {
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--color-muted);
 }
 
 /* SM-49: the second link of a row, less important than the first. */
@@ -437,6 +454,7 @@
   /* A finger-sized link inside the details too. */
   .detailLink {
     display: inline-block;
+    min-width: var(--hit);
     min-height: var(--hit);
     line-height: var(--hit);
   }

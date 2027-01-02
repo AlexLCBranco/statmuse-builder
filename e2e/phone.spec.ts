@@ -393,14 +393,11 @@ test('SM-31: the TEAMS rows fit inside the screen', async ({ page }, testInfo) =
   await playerBox(page).fill('Kyle Anderson')
   await playerBox(page).blur()
   await page.getByRole('button', { name: 'More about Kyle Anderson' }).tap()
-  const stints = page.getByTestId('bio-details').getByTestId('bio-stint')
-  await expect(stints.first()).toContainText('San Antonio Spurs, 2014-15 to 2017-18: drafted (round 1, pick 30).')
-  expect(await stints.count()).toBeGreaterThan(3)
-  for (const row of await stints.all()) {
-    const box = (await row.boundingBox())!
-    expect(box.x).toBeGreaterThanOrEqual(0)
-    expect(box.x + box.width).toBeLessThanOrEqual(390)
-  }
+  const row = page.getByTestId('bio-row-teams')
+  await expect(row).toContainText('SAS 2014-18 → ')
+  const box = (await row.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
   await expectFits(page, testInfo, 'background-teams')
 })
 
@@ -411,7 +408,7 @@ test('SM-33: the hometown links are finger-sized and inside the screen', async (
   await playerBox(page).blur()
   await page.getByRole('button', { name: 'More about Jalen Brunson' }).tap()
   // SM-47: the box says how old the data is, on a phone too.
-  await expect(page.getByTestId('bio-details')).toContainText(/Data from \d{1,2} [A-Z][a-z]{2}\./)
+  await expect(page.getByTestId('bio-details')).toContainText(/Data from \d{1,2} [A-Z][a-z]{2}/)
   const links = page.getByTestId('bio-details').getByTestId('bio-home-link')
   await expect(links).toHaveCount(3)
   for (const link of await links.all()) {
@@ -450,7 +447,7 @@ test('SM-32: the trades and signings link is finger-sized and inside the screen'
   await playerBox(page).fill('Fred VanVleet')
   await playerBox(page).blur()
   await page.getByRole('button', { name: 'More about Fred VanVleet' }).tap()
-  const link = page.getByTestId('bio-details').getByTestId('bio-moves').getByRole('link')
+  const link = page.getByTestId('bio-details').getByTestId('bio-row-teams').getByRole('link')
   await expect(link).toHaveAttribute('href', 'https://www.basketball-reference.com/players/v/vanvlfr01.html#all_transactions')
   const box = (await link.boundingBox())!
   expect(box.height).toBeGreaterThanOrEqual(44)
@@ -488,9 +485,8 @@ test('SM-51: his card goes under the question, full width, and works by tap', { 
   await expect(page.getByTestId('bio-details')).toHaveCount(0)
   await more.tap()
   const details = page.getByTestId('bio-details')
-  await expect(details).toContainText('2018: round 2, pick 33, by the Dallas Mavericks.')
-  await expect(details).toContainText('Villanova, 2017-18: 18.9 points, 3.1 rebounds, 4.6 assists a game.')
-  await expect(details).toContainText('New Brunswick, NJ.')
+  await expect(details).toContainText('2018 · round 2, pick 33 · DAL')
+  await expect(details).toContainText('New Brunswick, NJ · Villanova 2015-18')
   const box = (await details.boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(390)

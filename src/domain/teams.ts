@@ -187,13 +187,38 @@ export function arrivalText(how: Arrival | undefined): string {
 }
 
 /**
- * One row of the TEAMS line: "Sacramento Kings, 2017-18 to 2024-25: drafted
+ * One team in full, for the hover of the box's Teams row: "Sacramento Kings, 2017-18 to 2024-25: drafted
  * (round 1, pick 5)." The last stint reads "to now" when it runs into this
  * season (`now`, the year it ends) with the team he is on today (`team`).
  */
 export function stintText(stint: Stint, now: number, team?: string): string {
   const isNow = stint.to >= now && stint.code === team
   const years = isNow ? (stint.from >= now ? `${season(stint.from)}, now` : `${season(stint.from)} to now`) : stint.from === stint.to ? season(stint.from) : `${season(stint.from)} to ${season(stint.to)}`
-  const how = arrivalText(stint.how)
-  return `${stint.team}, ${years}: ${how}${stint.how ? '.' : ''}`
+  return stint.how ? `${stint.team}, ${years}: ${arrivalText(stint.how)}.` : `${stint.team}, ${years}.`
+}
+
+/** How he got to the team he is on, short: "traded Feb 2025"; null for a draft pick (the Draft row says it) or when not known. */
+function shortArrival(how: Arrival | undefined): string | null {
+  if (!how || how.by === 'draft') return null
+  const word = { trade: 'traded', signing: 'signed', waivers: 'picked up' }[how.by]
+  const [month, year] = monthYear(how.date).split(' ') as [string, string]
+  return `${word} ${month.slice(0, 3)} ${year}`
+}
+
+/**
+ * The box's Teams row (SM-52), all of them on one line: "DAL 2018-24 → LAL
+ * 2025- (traded Feb 2025)". A team he joined in the middle of a season starts
+ * with that year. Only his last team says how he got there; the hover has
+ * every team in full (`stintText`).
+ */
+export function teamsText(stints: readonly Stint[], now: number, team?: string): string {
+  return stints
+    .map((stint, i) => {
+      const last = i === stints.length - 1
+      const start = stint.how && stint.how.by !== 'draft' ? Number(stint.how.date.slice(0, 4)) : stint.from - 1
+      const end = last && stint.to >= now && stint.code === team ? '-' : start >= stint.to ? '' : `-${String(stint.to % 100).padStart(2, '0')}`
+      const how = last ? shortArrival(stint.how) : null
+      return `${stint.code} ${start}${end}${how ? ` (${how})` : ''}`
+    })
+    .join(' → ')
 }

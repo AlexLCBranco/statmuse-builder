@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bioDetails, hometownLinks, withPlaces, type Bio } from './bio'
+import { bioRows, hometownLinks, withPlaces, type Bio } from './bio'
 import { PLACES } from './data/places'
 import { ARENAS, distanceKm, nearTeams, placeKey } from './hometown'
 import { TEAM_TRICODES } from './rotations'
@@ -51,14 +51,15 @@ describe('the FROM line links (SM-33)', () => {
   it('the question for one player, built as the builder builds it', () => {
     const [link] = hometownLinks("De'Aaron Fox", { ...fox, home: HOUSTON })
     expect(link).toEqual({
-      text: 'His stats vs the Rockets',
+      text: 'vs Rockets',
       href: 'https://www.statmuse.com/nba/ask/deaaron-fox-stats-vs-rockets',
-      title: "Ask StatMuse: De'Aaron Fox stats vs Rockets",
+      title: "His stats vs the Rockets. Ask StatMuse: De'Aaron Fox stats vs Rockets",
+      home: true,
     })
   })
 
   it('a Rockets player from Houston still gets it', () => {
-    expect(hometownLinks('X', { team: 'HOU', home: HOUSTON }).map((l) => l.text)).toEqual(['His stats vs the Rockets'])
+    expect(hometownLinks('X', { team: 'HOU', home: HOUSTON }).map((l) => l.text)).toEqual(['vs Rockets'])
   })
 
   it('a player from abroad, or a place the lookup could not find: no link', () => {
@@ -72,11 +73,10 @@ describe('the FROM line links (SM-33)', () => {
     expect(hometownLinks('Y', merged.york!)).toEqual([])
   })
 
-  it('the FROM row of the details carries the links, after the place', () => {
-    const from = bioDetails({ ...fox, home: HOUSTON }, 2027, '2026-12-18', "De'Aaron Fox").find((d) => d.label === 'From')
-    expect(from).toMatchObject({ text: 'Houston, TX.' })
-    expect(from!.links!.map((l) => l.text)).toEqual(['His stats vs the Rockets'])
-    expect(bioDetails(fox, 2027, '2026-12-18', "De'Aaron Fox").find((d) => d.label === 'From')!.links).toBeUndefined()
+  it('the FROM row of the box carries the links, after the place', () => {
+    const from = (bio: Bio) => bioRows(bio, { name: "De'Aaron Fox", season: 2027, today: '2026-12-18', stats: null }).find((row) => row.key === 'from')!.parts
+    expect(from({ ...fox, home: HOUSTON })).toMatchObject(['Houston, TX ·', 'no US college', '·', { text: 'vs Rockets' }])
+    expect(from(fox)).toEqual(['Houston, TX ·', 'no US college'])
   })
 
   it('the synced spots are all in the US or Canada', () => {

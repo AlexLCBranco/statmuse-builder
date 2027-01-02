@@ -14,7 +14,7 @@
 
 const BBREF = 'https://www.basketball-reference.com'
 
-/** What the link says. */
+/** What the link says to a screen reader; on the screen it is only "↗" (SM-52). */
 export const MOVES_TEXT = 'Every trade and signing, in full'
 
 export interface MovesLink {

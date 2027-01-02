@@ -5,7 +5,8 @@ import { nearTeams, placeKey, type Spot } from './hometown'
 import { buildQuestion, DEFAULT_QUERY, type QueryState } from './query'
 import { TEAM_TRICODES } from './rotations'
 import { statmuseUrl } from './slug'
-import { stintText, type Stint } from './teams'
+import { NO_GAMES, seasonText, shootingText, type SeasonStats } from './season'
+import { stintText, teamsText, type Stint } from './teams'
 import { movesLink } from './transactions'
 
 /**
@@ -104,14 +105,17 @@ export function withPlaces(bios: Readonly<Record<string, Bio>>, places: Readonly
   )
 }
 
-/** A link on the FROM line (SM-33): his stats against a team near where he is from. */
-export interface HomeLink {
-  /** "His stats vs the Rockets" */
+/** A link in one of the box's rows. */
+export interface BioLink {
+  /** What it says; '' shows only the arrow, and the hover names it. */
   text: string
-  /** The StatMuse page of the question. */
   href: string
-  /** "Ask StatMuse: De'Aaron Fox stats vs Rockets" */
+  /** Its hover: what opens, in whole words. */
   title: string
+  /** SM-49: less important than the one before it. */
+  small?: boolean
+  /** SM-33: his stats against a team near his hometown. */
+  home?: boolean
 }
 
 /**
@@ -120,11 +124,11 @@ export interface HomeLink {
  * found). The question is built the way the builder builds it: his name,
  * "stats", "vs" the team. His own team is not left out.
  */
-export function hometownLinks(name: string, bio: Bio): HomeLink[] {
+export function hometownLinks(name: string, bio: Bio): BioLink[] {
   if (!bio.home) return []
-  return nearTeams(bio.home).map((team) => {
+  return nearTeams(bio.home).map((team, i) => {
     const question = buildQuestion({ ...DEFAULT_QUERY, player: name, opponent: [team] })
-    return { text: `His stats vs the ${team}`, href: statmuseUrl(question), title: `Ask StatMuse: ${question}` }
+    return { text: i === 0 ? `vs ${team}` : team, href: statmuseUrl(question), title: `His stats vs the ${team}. Ask StatMuse: ${question}`, home: true }
   })
 }
 
@@ -321,20 +325,24 @@ export function bioAgeYear(bio: Bio, today: string, season: number): BioAgeYear 
   }
 }
 
-/** One line of the full details, with the page it can open. */
-export interface BioDetail {
+/** One row of the player's box (SM-52): a label, then short facts and links on one line. */
+export interface BioRow {
+  key: 'shooting' | 'age' | 'nba' | 'draft' | 'teams' | 'from' | 'pay' | 'data'
   label: string
-  text: string
-  href?: string
-  linkText?: string
-  /** Its hover, when the row needs a word more. */
+  parts: (string | BioLink)[]
+  /** The same in whole sentences, for the hover. */
   title?: string
-  /** What the row is, when the page needs to find it: 'stint' is one team on the TEAMS line (SM-31), 'moves' the link under it (SM-32). */
-  kind?: 'stint' | 'moves'
-  /** SM-33: more links after the text (the FROM line's "His stats vs the Rockets"). */
-  links?: HomeLink[]
-  /** SM-49: a second, smaller link after the first (the DRAFT line's career stats). */
-  small?: { href: string; text: string; title: string }
+}
+
+/** What the box needs besides his record. */
+export interface BioContext {
+  name: string
+  /** The year this season ends (2027 is 2026-27). */
+  season: number
+  /** "YYYY-MM-DD". */
+  today: string
+  /** His numbers this season (SM-41); null while they load, 'none' when he has no games. */
+  stats: SeasonStats | 'none' | null
 }
 
 const perGame = (season: BioSeason): string => {
@@ -346,82 +354,100 @@ const perGame = (season: BioSeason): string => {
   return numbers.length ? `${numbers.join(', ')} a game` : ''
 }
 
-/**
- * Everything, in full sentences: the draft with the team's whole name, each
- * college season with its per-game numbers and a link to that team, and the
- * birthplace with its city, and his pay this season (`season`: the year it
- * ends) when known.
- */
-export function bioDetails(bio: Bio, season?: number, today?: string, name?: string): BioDetail[] {
-  const details: BioDetail[] = []
-  // SM-26: his age and NBA year first, in full.
-  const ageYear = season === undefined || today === undefined ? null : bioAgeYear(bio, today, season)
-  if (ageYear?.ageText) details.push({ label: 'Age', text: ageYear.ageText })
-  if (ageYear?.yearText) details.push({ label: 'NBA', text: ageYear.yearText })
-  const draft = bio.draft
-  if (draft) {
-    const by = draft.teamName ? `, by the ${draft.teamName}` : ''
-    details.push({
-      label: 'Draft',
-      text: `${draft.year}: round ${draft.round}, pick ${draft.pick}${by}.`,
-      href: draftUrl(draft.year),
-      linkText: `Every pick of the ${draft.year} draft`,
-      small: {
-        href: draftStatsUrl(draft.year),
-        text: 'career stats of this class',
-        title: `Basketball-Reference: every player picked in ${draft.year}, with his numbers over his whole NBA career.`,
-      },
-    })
-  } else {
-    details.push({ label: 'Draft', text: 'No team picked him in the draft. He signed with a team afterwards.' })
-  }
-
-  // SM-31: his NBA teams, one row each, oldest first; the label only on the first.
-  if (season !== undefined)
-    bio.stints?.forEach((stint, i) =>
-      details.push({
-        label: i === 0 ? 'Teams' : '',
-        kind: 'stint',
-        text: stintText(stint, season, bio.team),
-        ...(!stint.how && { title: 'The sources do not say how he got to this team.' }),
-      }),
+/** Every college season in words, one per line: "Davidson, 2007-08: 25.9 points, 4.6 rebounds, 2.9 assists a game." */
+function collegeText(colleges: readonly BioCollege[]): string {
+  return colleges
+    .flatMap((college) =>
+      college.seasons.length === 0
+        ? [`${college.name}.`]
+        : college.seasons.map((season) => {
+            const numbers = perGame(season)
+            return `${college.name}, ${seasonLabel(season.year)}${numbers ? `: ${numbers}` : ''}.`
+          }),
     )
-  // SM-32: under the TEAMS line (under DRAFT when there is none), every trade and signing in full.
-  if (name) {
-    const moves = movesLink(name, bio.bbref)
-    details.push({ label: '', kind: 'moves', text: '', href: moves.href, linkText: moves.text, title: moves.title })
-  }
-
-  const colleges = bio.colleges ?? []
-  if (colleges.length === 0) details.push({ label: 'College', text: 'He did not play for a US college.' })
-  for (const college of colleges) {
-    if (college.seasons.length === 0) details.push({ label: 'College', text: `${college.name}.` })
-    for (const season of college.seasons) {
-      const numbers = perGame(season)
-      const href = collegeUrl(college.id, season.year)
-      details.push({
-        label: 'College',
-        text: `${college.name}, ${seasonLabel(season.year)}${numbers ? `: ${numbers}` : ''}.`,
-        ...(href && { href, linkText: 'His teammates that season' }),
-      })
-    }
-  }
-
-  const from = bio.from
-  const place = from && [from.city, from.state, isUsa(from.country) ? '' : from.country].filter(Boolean).join(', ')
-  // SM-33: his stats against the teams near his hometown, after the place.
-  const homeLinks = name ? hometownLinks(name, bio) : []
-  if (place) details.push({ label: 'From', text: `${place}.`, ...(homeLinks.length > 0 && { links: homeLinks }) })
-  // SM-24: his pay, when the source has it for this season.
-  const pay = season === undefined ? null : bioSalary(bio, season)
-  if (pay) details.push({ label: 'Pay', text: pay.title })
-  return details
+    .join('\n')
 }
 
-/** The last row of the details (SM-47): how old the data is ("Data from 29 Dec."), `synced` being the day of the last update that changed something. */
-export function syncedDetail(synced: string): BioDetail {
-  const day = shortDate(synced).replace(/ \d{4}$/, '')
-  return { label: 'Updated', text: `Data from ${day}. The app looks for new data once a day.` }
+/** Where he is from, his last college (the hover has them all), and his stats against the teams near home. */
+function fromRow(bio: Bio, name: string): BioRow {
+  const from = bio.from
+  const place = from && [from.city, from.state, isUsa(from.country) ? '' : from.country].filter(Boolean).join(', ')
+  const parts: (string | BioLink)[] = place ? [`${place} ·`] : []
+  const colleges = bio.colleges ?? []
+  const last = colleges.at(-1)
+  if (!last) parts.push('no US college')
+  else {
+    const years = yearsLabel(last.seasons)
+    const lastYear = last.seasons.at(-1)?.year
+    const href = lastYear ? collegeUrl(last.id, lastYear) : null
+    const text = years ? `${last.name} ${years}` : last.name
+    parts.push(href && lastYear ? { text, href, title: `His teammates at ${last.name} in ${seasonLabel(lastYear)}, on ESPN.` } : text)
+    if (colleges.length > 1) parts.push(`(${ordinal(colleges.length)} college)`)
+  }
+  const homeLinks = hometownLinks(name, bio)
+  if (homeLinks.length > 0) parts.push('·', ...homeLinks)
+  return { key: 'from', label: 'From', parts, title: last ? collegeText(colleges) : 'He did not play for a US college.' }
+}
+
+/** The box's rows, each one short line (SM-52). A fact the sources do not have leaves its row out. */
+export function bioRows(bio: Bio, { name, season, today, stats }: BioContext): BioRow[] {
+  const rows: BioRow[] = []
+  const shooting = stats === 'none' ? NO_GAMES : stats && shootingText(stats)
+  if (shooting) rows.push({ key: 'shooting', label: 'Shooting', parts: [shooting], ...(stats && stats !== 'none' && { title: seasonText(stats) }) })
+
+  // SM-26: his age and NBA year.
+  const ageYear = bioAgeYear(bio, today, season)
+  if (ageYear?.age) rows.push({ key: 'age', label: 'Age', parts: [`${ageYear.age} · ${ageYear.born}`], title: ageYear.ageText })
+  if (ageYear?.year) {
+    const nth = ordinal(bio.experience! + 1)
+    rows.push({ key: 'nba', label: 'NBA', parts: [`${nth} season · since ${seasonLabel(bio.debut ?? season - bio.experience!)}`], title: ageYear.yearText })
+  }
+
+  const draft = bio.draft
+  rows.push(
+    draft
+      ? {
+          key: 'draft',
+          label: 'Draft',
+          parts: [
+            [draft.year, `round ${draft.round}, pick ${draft.pick}`, draft.team].filter(Boolean).join(' · '),
+            { text: 'every pick', href: draftUrl(draft.year), title: `See every pick of the ${draft.year} draft on ESPN.` },
+            {
+              text: 'career stats',
+              href: draftStatsUrl(draft.year),
+              title: `Basketball-Reference: every player picked in ${draft.year}, with his numbers over his whole NBA career.`,
+              small: true,
+            },
+          ],
+          title: `${draft.year}: round ${draft.round}, pick ${draft.pick}${draft.teamName ? `, by the ${draft.teamName}` : ''}.`,
+        }
+      : { key: 'draft', label: 'Draft', parts: ['Not drafted'], title: 'No team picked him in the draft. He signed with a team afterwards.' },
+  )
+
+  // SM-31, SM-32: his NBA teams, and every trade and signing in full behind the arrow.
+  const moves = movesLink(name, bio.bbref)
+  const stints = bio.stints ?? []
+  rows.push({
+    key: 'teams',
+    label: 'Teams',
+    parts: [stints.length > 0 ? teamsText(stints, season, bio.team) : 'No NBA games yet', { text: '', href: moves.href, title: `${moves.text}. ${moves.title}` }],
+    ...(stints.length > 0 && { title: stints.map((stint) => stintText(stint, season, bio.team)).join('\n') }),
+  })
+
+  rows.push(fromRow(bio, name))
+
+  // SM-24: his pay, when the source has it for this season.
+  const pay = bioSalary(bio, season)
+  if (pay) {
+    const ends = bio.salary?.lastSeason ? ` · deal ends ${seasonLabel(bio.salary.lastSeason)}` : ''
+    rows.push({ key: 'pay', label: 'Pay', parts: [`${pay.text} this season${ends}`], title: pay.title })
+  }
+  return rows
+}
+
+/** The last row of the box (SM-47): how old the data is ("Data from 29 Dec"), `synced` being the day of the last update that changed something. */
+export function syncedRow(synced: string): BioRow {
+  return { key: 'data', label: '', parts: [`Data from ${shortDate(synced).replace(/ \d{4}$/, '')}`], title: 'The app looks for new data once a day.' }
 }
 
 /** His team now at the start of the line (SM-24): its logo, its code, and the team to pick in Team leaders. */

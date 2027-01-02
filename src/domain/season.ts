@@ -93,5 +93,10 @@ export function seasonText(stats: SeasonStats): string {
   return [played, main.length > 0 && `Each game: ${list(main)}.`, shooting.length > 0 && `He makes ${list(shooting)}.`].filter(Boolean).join(' ')
 }
 
+/** How he shoots, for the box's Shooting row (SM-52): "46.0 FG · 36.2 3P · 84.0 FT"; '' when he has not tried a shot. */
+export function shootingText(stats: SeasonStats): string {
+  return kept([stats.fieldGoals && `${stats.fieldGoals} FG`, stats.threes && `${stats.threes} 3P`, stats.freeThrows && `${stats.freeThrows} FT`]).join(' · ')
+}
+
 /** ESPN has no games of his this season. */
 export const NO_GAMES = 'No games yet this season'

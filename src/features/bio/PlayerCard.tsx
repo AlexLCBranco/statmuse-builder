@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useRef, useState } from 'react'
 
-import { bioAgeYear, bioDetails, bioSalary, bioTeam, syncedDetail, type BioDetail } from '../../domain/bio'
+import { bioAgeYear, bioRows, bioSalary, bioTeam, syncedRow, type BioRow } from '../../domain/bio'
 import type { Picture } from '../../domain/face'
 import { contractUrl } from '../../domain/salaryswish'
 import { NO_GAMES, seasonText, seasonTiles } from '../../domain/season'
@@ -26,32 +26,31 @@ function today(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
-/** One row of the box: its label, its sentence and the pages it can open. */
-function DetailRow({ detail }: { detail: BioDetail }) {
+/** One row of the box: its label, its facts and the pages it can open. */
+function Row({ row }: { row: BioRow }) {
   return (
-    <div className={styles.detail} title={detail.title} data-testid={detail.kind && `bio-${detail.kind}`}>
-      <span className={styles.label}>{detail.label}</span>
+    <div className={row.key === 'data' ? `${styles.detail} ${styles.data}` : styles.detail} title={row.title} data-testid={`bio-row-${row.key}`}>
+      {row.label && <span className={styles.label}>{row.label}</span>}
       <span>
-        {detail.text}{' '}
-        {detail.href && (
-          <a className={styles.detailLink} href={detail.href} target="_blank" rel="noopener noreferrer">
-            {detail.linkText} <span aria-hidden="true">↗</span>
-          </a>
-        )}
-        {detail.small && (
-          <>
-            {' '}
-            <a className={`${styles.detailLink} ${styles.smallLink}`} href={detail.small.href} target="_blank" rel="noopener noreferrer" title={detail.small.title}>
-              {detail.small.text} <span aria-hidden="true">↗</span>
-            </a>
-          </>
-        )}
-        {detail.links?.map((link) => (
-          <Fragment key={link.href}>
-            {' '}
-            <a className={styles.detailLink} href={link.href} target="_blank" rel="noopener noreferrer" title={link.title} data-testid="bio-home-link">
-              {link.text} <span aria-hidden="true">↗</span>
-            </a>
+        {row.parts.map((part, i) => (
+          <Fragment key={i}>
+            {i > 0 && ' '}
+            {typeof part === 'string' ? (
+              part
+            ) : (
+              <a
+                className={part.small ? `${styles.detailLink} ${styles.smallLink}` : styles.detailLink}
+                href={part.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={part.title}
+                aria-label={part.text ? undefined : part.title}
+                data-testid={part.home ? 'bio-home-link' : undefined}
+              >
+                {part.text && `${part.text} `}
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
           </Fragment>
         ))}
       </span>
@@ -179,23 +178,16 @@ export function PlayerCard({ name, picture, onPickTeam }: Props) {
         </dl>
       )}
       {bio && open && (
-        <div className={styles.details} role="group" aria-label={`About ${name}`} data-testid="bio-details">
+        <div className={`${styles.details} ${styles.short}`} role="group" aria-label={`About ${name}`} data-testid="bio-details">
           <div className={styles.name}>{name}</div>
-          {/* SM-41: the card's short forms, in whole words. */}
-          {stats && (
-            <div className={styles.detail} data-testid="bio-season-text">
-              <span className={styles.label}>Season</span>
-              <span>{stats === 'none' ? `${NO_GAMES}.` : seasonText(stats)}</span>
-            </div>
-          )}
-          {bioDetails(bio, season, today(), name).map((detail, i) => (
-            <Fragment key={i}>
+          {bioRows(bio, { name, season, today: today(), stats }).map((row) => (
+            <Fragment key={row.key}>
               {/* SM-48: with his age, above the draft, so it is on the screen without scrolling. */}
-              {detail.label === 'Draft' && <KidsRow name={name} />}
-              <DetailRow detail={detail} />
+              {row.key === 'draft' && <KidsRow name={name} />}
+              <Row row={row} />
             </Fragment>
           ))}
-          <DetailRow detail={syncedDetail(bioSynced())} />
+          <Row row={syncedRow(bioSynced())} />
         </div>
       )}
     </div>

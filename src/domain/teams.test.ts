@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { bioDetails, withStints, type Bio } from './bio'
+import { bioRows, withStints, type Bio } from './bio'
 import { STINTS, STINTS_SEASON } from './data/stints'
 import sample from './fixtures/nba-player-movement.sample.json'
-import { arrivalText, buildStints, parseMoves, playerKey, playerSlug, seasonOf, stintText, type LogSeason, type Move } from './teams'
+import { arrivalText, buildStints, parseMoves, playerKey, playerSlug, seasonOf, stintText, teamsText, type LogSeason, type Move } from './teams'
 
 const KINGS = { code: 'SAC', name: 'Sacramento Kings' }
 const SPURS = { code: 'SAS', name: 'San Antonio Spurs' }
@@ -66,6 +66,15 @@ describe('buildStints (SM-31)', () => {
     ])
   })
 
+  it('SM-52: on one line, the years he started and ended with each team', () => {
+    const kings = { team: 'Sacramento Kings', code: 'SAC', from: 2018, to: 2025 }
+    const spurs = { team: 'San Antonio Spurs', code: 'SAS', from: 2025, to: 2025, how: { by: 'trade' as const, date: '2025-02-03' } }
+    expect(teamsText([{ ...kings, how: { by: 'draft', round: 1, pick: 5 } }], 2025, 'SAC')).toBe('SAC 2017-')
+    // Half a season is one year; a player who left the league has no open end.
+    expect(teamsText([kings, spurs], 2027)).toBe('SAC 2017-25 → SAS 2025 (traded Feb 2025)')
+    expect(teamsText([kings, { ...spurs, to: 2027, how: { by: 'waivers', date: '2024-10-20' } }], 2027, 'SAS')).toBe('SAC 2017-25 → SAS 2024- (picked up Oct 2024)')
+  })
+
   it('a signed free agent, and an undrafted player who signed', () => {
     const vet = buildStints(log([2023, KINGS], [2024, HEAT]), [move('2023-07-07', 'signing', 'MIA')], { round: 2, pick: 40, team: 'SAC' })
     expect(stintText(vet[1]!, 2027)).toBe('Miami Heat, 2023-24: signed in July 2023.')
@@ -90,7 +99,7 @@ describe('buildStints (SM-31)', () => {
     // Drafted by another team (traded on draft night): no move, nothing guessed.
     const stints = buildStints(log([2019, KINGS]), [], { round: 1, pick: 3, team: 'ATL' })
     expect(stints[0]!.how).toBeUndefined()
-    expect(stintText(stints[0]!, 2027)).toBe('Sacramento Kings, 2018-19: —')
+    expect(stintText(stints[0]!, 2027)).toBe('Sacramento Kings, 2018-19.')
   })
 
   it('a move from a season before the team before him does not count', () => {
@@ -120,25 +129,16 @@ describe('the TEAMS line on the card (SM-31)', () => {
     ],
   }
 
-  it('one row per stint, between DRAFT and COLLEGE, "Teams" on the first only', () => {
-    const rows = bioDetails(fox, 2027, '2026-12-18').map((d) => [d.label, d.text])
-    const at = rows.findIndex(([label]) => label === 'Teams')
-    expect(rows[at - 1]![0]).toBe('Draft')
-    expect(rows.slice(at, at + 3)).toEqual([
-      ['Teams', 'Sacramento Kings, 2017-18 to 2024-25: drafted (round 1, pick 5).'],
-      ['', 'San Antonio Spurs, 2024-25 to now: traded there in February 2025.'],
-      ['College', 'Kentucky, 2016-17.'],
-    ])
+  const row = (bio: Bio) => bioRows(bio, { name: 'X', season: 2027, today: '2026-12-18', stats: null }).find((r) => r.key === 'teams')!
+
+  it('one row for all his teams; its hover has each one in full', () => {
+    expect(row(fox).parts[0]).toBe('SAC 2017-25 → SAS 2025- (traded Feb 2025)')
+    expect(row(fox).title).toBe('Sacramento Kings, 2017-18 to 2024-25: drafted (round 1, pick 5).\nSan Antonio Spurs, 2024-25 to now: traded there in February 2025.')
   })
 
-  it('no stints: no TEAMS line', () => {
-    expect(bioDetails({ ...fox, stints: undefined }, 2027, '2026-12-18').some((d) => d.kind === 'stint')).toBe(false)
+  it('no stints: it says so', () => {
+    expect(row({ ...fox, stints: undefined }).parts[0]).toBe('No NBA games yet')
     expect(withStints({ A: { team: 'SAS' } }, { A: [] }).A).toEqual({ team: 'SAS' })
-  })
-
-  it('a dash row says in its hover why', () => {
-    const rows = bioDetails({ stints: [{ team: 'Miami Heat', code: 'MIA', from: 2011, to: 2014 }] }, 2027, '2026-12-18')
-    expect(rows.find((d) => d.kind === 'stint')).toMatchObject({ text: 'Miami Heat, 2010-11 to 2013-14: —', title: 'The sources do not say how he got to this team.' })
   })
 
   it('the synced data: every stint in order, inside the seasons, and "how" only of the known kinds', () => {

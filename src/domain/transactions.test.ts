@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bioDetails, withBbref, withStints, type Bio } from './bio'
+import { bioRows, withBbref, withStints, type Bio } from './bio'
 import { BBREF_IDS } from './data/bbref'
 import { BIOS } from './data/bios'
 import { PLAYERS } from './data/players'
@@ -55,27 +55,22 @@ describe('matching names between the sites (SM-32)', () => {
   })
 })
 
-describe('on the card (SM-32)', () => {
+describe('in the box (SM-32)', () => {
   const bios = withBbref(withStints(BIOS, STINTS), BBREF_IDS)
-  const moves = (bio: Bio, name: string) => bioDetails(bio, 2027, '2026-12-18', name)
+  /** The arrow at the end of his Teams row. */
+  const moves = (bio: Bio, name: string) => bioRows(bio, { name, season: 2027, today: '2026-12-18', stats: null }).find((row) => row.key === 'teams')!.parts[1]
 
-  it('comes right under the last team on the TEAMS line', () => {
-    const details = moves(bios['Stephen Curry']!, 'Stephen Curry')
-    const at = details.findIndex((d) => d.kind === 'moves')
-    expect(details[at - 1]!.kind).toBe('stint')
-    expect(details[at]).toMatchObject({ label: '', href: page('curryst01'), linkText: MOVES_TEXT })
+  it('the arrow after his teams opens every trade and signing, and its hover says so', () => {
+    expect(moves(bios['Stephen Curry']!, 'Stephen Curry')).toMatchObject({ text: '', href: page('curryst01'), title: expect.stringContaining(MOVES_TEXT) })
   })
 
-  it('without a TEAMS line, it comes right under DRAFT', () => {
+  it('is there with no NBA team yet too', () => {
     const { stints: _, ...rookie } = bios['Fred VanVleet']!
-    const details = moves(rookie, 'Fred VanVleet')
-    const at = details.findIndex((d) => d.kind === 'moves')
-    expect(details[at - 1]!.label).toBe('Draft')
-    expect(details[at]!.href).toBe(page('vanvlfr01'))
+    expect(moves(rookie, 'Fred VanVleet')).toMatchObject({ href: page('vanvlfr01') })
   })
 
   it('a player with no id gets the search', () => {
     const { bbref: _, ...bio } = bios['Stephen Curry']!
-    expect(moves(bio, 'Stephen Curry').find((d) => d.kind === 'moves')!.href).toContain('/search/search.fcgi?search=Stephen+Curry')
+    expect(moves(bio, 'Stephen Curry')).toMatchObject({ href: expect.stringContaining('/search/search.fcgi?search=Stephen+Curry') })
   })
 })
