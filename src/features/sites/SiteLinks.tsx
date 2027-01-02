@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { bioPlayer } from '../../domain/bio'
 import { PLAYERS, PLAYERS_SEASON } from '../../domain/data/players'
 import type { QueryState } from '../../domain/query'
+import { databallrSiteLinks } from '../../domain/databallr'
 import { hoopsJunkieSiteLink } from '../../domain/hoopsjunkie'
 import { propsMadnessSiteLink } from '../../domain/propsmadness'
 import { radarNbaSiteLink } from '../../domain/radarnba'
@@ -25,7 +26,7 @@ interface Props {
  *
  * First comes the owner's own rotations site (SM-7), its name in orange so
  * it stands out from the others, then Hoops Junkie (SM-28), PropsMadness
- * (SM-39) and Radar NBA (SM-38). Salary Swish (SM-29) comes last.
+ * (SM-39), Radar NBA (SM-38) and databallr's two (SM-53). Salary Swish (SM-29) comes last.
  */
 export function SiteLinks({ query }: Props) {
   const name = bioPlayer(query, PLAYERS)
@@ -37,6 +38,7 @@ export function SiteLinks({ query }: Props) {
     hoopsJunkieSiteLink(query, player),
     propsMadnessSiteLink(query, player),
     radarNbaSiteLink(query, player),
+    ...databallrSiteLinks(query, player),
     ...siteLinks(query, player, PLAYERS_SEASON),
     salarySwishSiteLink(query, player),
   ].filter((link) => link !== null)

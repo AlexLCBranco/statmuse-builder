@@ -29,7 +29,7 @@ import { movesLink } from './transactions'
  * (scripts/check-sites.mjs, and e2e/sites.spec.ts in live runs).
  */
 
-export type Site = 'rotations' | 'espn' | 'bbref' | 'trades' | 'crafted' | 'nba' | 'hoopsjunkie' | 'salaryswish' | 'radarnba' | 'propsmadness'
+export type Site = 'rotations' | 'espn' | 'bbref' | 'trades' | 'crafted' | 'nba' | 'hoopsjunkie' | 'salaryswish' | 'radarnba' | 'propsmadness' | 'databallr' | 'databallr-last'
 
 export interface SiteLink {
   site: Site
@@ -39,13 +39,13 @@ export interface SiteLink {
   what: string
   /** Null: shown, but there is nowhere to go (the site has no page for him). */
   href: string | null
-  /** The whole story for the hover: what opens, and why it is worth it. */
+  /** The rest of the hover: what opens, and why it is worth it; '' when `what` says it all. */
   tip: string
 }
 
 /** The button's hover (SM-51: the button shows only the name): a few words, then the whole story. */
 export function siteHover(link: SiteLink): string {
-  return `${link.what}\n${link.tip}`
+  return link.tip ? `${link.what}\n${link.tip}` : link.what
 }
 
 const ESPN = 'https://www.espn.com'

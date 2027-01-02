@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-02
+- SM-53 — databallr in "Other sites" (v0.66.0)
+  Two new buttons for a player: "databallr" opens his percentiles, and "databallr · last games" opens his last 5 games against his season.
 - SM-52 — The player's box in short lines (v0.65.0)
   Every row of the box is one short line, like "DAL 2018-24 → LAL 2025- (traded Feb 2025)", and the box is less than half as tall; rest the mouse on a row to read it in whole sentences.
 - SM-51 — The header in two zones (v0.64.0)

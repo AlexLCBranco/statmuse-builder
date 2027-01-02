@@ -25,7 +25,7 @@ test.describe('at 1280x800', () => {
     await expect(sites(page)).toHaveCount(0)
 
     await playerBox(page).fill('Victor Wembanyama')
-    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'Radar NBA↗', 'Basketball-Reference↗', 'ESPN↗', 'CraftedNBA↗', 'NBA.com↗', 'Trades↗', 'Salary Swish↗'])
+    await expect(sites(page).locator('a')).toHaveText(['Hoop Rotations↗', 'Hoops Junkie↗', 'PropsMadness↗', 'Radar NBA↗', 'databallr↗', 'databallr · last games↗', 'Basketball-Reference↗', 'ESPN↗', 'CraftedNBA↗', 'NBA.com↗', 'Trades↗', 'Salary Swish↗'])
     await expect(site(page, 'espn')).toHaveAttribute('href', 'https://www.espn.com/nba/player/splits/_/id/5104157')
     await expect(site(page, 'bbref')).toHaveAttribute('href', 'https://www.basketball-reference.com/search/search.fcgi?search=Victor+Wembanyama')
     await expect(site(page, 'crafted')).toHaveAttribute('href', 'https://craftednba.com/players/victor-wembanyama')
@@ -257,6 +257,19 @@ test.describe("the owner's screen, 1900x870", () => {
       await expect(page.getByTestId('filter-row').last(), name).toBeInViewport({ ratio: 1 })
     }
   })
+})
+
+test('SM-53: databallr opens his dashboard and his last games', { tag: '@live' }, async ({ page, context }) => {
+  await context.route('https://databallr.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>stub</title>' }))
+  await page.setViewportSize({ width: 1900, height: 870 })
+  await page.goto('/?player=Jalen+Brunson')
+  await expect(page.getByTestId('site-databallr')).toHaveAttribute('href', 'https://databallr.com/dashboard/jalen-brunson/1628973')
+  const last = page.getByTestId('site-databallr-last')
+  await expect(last).toHaveAttribute('href', 'https://databallr.com/last-games/1628973/jalen-brunson')
+  await expect(last).toHaveAttribute('title', 'Last 5 against his season')
+  const popup = page.waitForEvent('popup')
+  await last.click()
+  expect((await popup).url()).toBe('https://databallr.com/last-games/1628973/jalen-brunson')
 })
 
 // ---- SM-51: one row, and the rest behind "+4" ----

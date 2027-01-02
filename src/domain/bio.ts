@@ -59,6 +59,8 @@ export interface Bio {
   home?: Spot
   /** SM-32: his Basketball-Reference id ('vanvlfr01'), from `data/bbref.ts`. Missing: not found there. */
   bbref?: string
+  /** SM-53: his NBA.com id, from `data/nbaIds.ts`. Missing: not found there. */
+  nba?: number
 }
 
 /** One player's pay this season, from `data/salaries.ts` (SM-24). */
@@ -92,6 +94,11 @@ export function withStints(
 /** Each player's record with his Basketball-Reference id added (SM-32), for the players who have one. */
 export function withBbref(bios: Readonly<Record<string, Bio>>, ids: Readonly<Record<string, string>>): Readonly<Record<string, Bio>> {
   return Object.fromEntries(Object.entries(bios).map(([name, bio]) => [name, ids[name] ? { ...bio, bbref: ids[name] } : bio]))
+}
+
+/** Each player's record with his NBA.com id added (SM-53), for the players who have one. */
+export function withNbaIds(bios: Readonly<Record<string, Bio>>, ids: Readonly<Record<string, number>>): Readonly<Record<string, Bio>> {
+  return Object.fromEntries(Object.entries(bios).map(([name, bio]) => [name, ids[name] ? { ...bio, nba: ids[name] } : bio]))
 }
 
 /** Each player's record with his hometown's spot on the map added (SM-33), for the places that have one. */
