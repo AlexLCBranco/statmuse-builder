@@ -81,3 +81,52 @@ From Claude chat, 2027-01-02 (a deep dive on PBP Stats, pbpstats.com, read in a 
 6. It follows SM-51's row: the name on the chip, words in the hover.
 **Tests:** unit: each address (one Without, two Without, one With plus one Without, Team leaders, unknown id, no names = no chip).
 **Estimate:** build ~30 min · suite ~5 min
+
+From Claude chat, 2027-01-02 (a deep dive on Cleaning the Glass, cleaningtheglass.com, read in a browser; the owner's words are in quotes).
+
+### SM-59 — "Other sites": the player on Cleaning the Glass
+**In short:** "Other sites" gains a "Cleaning the Glass" chip that opens the player's on/off page: how his team does with him on the floor and off it, season by season.
+**Batch:** C
+**Why (owner, 2027-01-02, Claude chat, the deep dive on Cleaning the Glass; to the five free links proposed: "add all these in"):** Cleaning the Glass (https://cleaningtheglass.com, by Ben Falk, who worked for the Sixers and the Blazers) takes garbage time and end-of-quarter heaves out of every number and puts a percentile beside each. It costs $5 a month or $50 a year, but every page shows its first table free and locks the rest. A player's on/off page is the free part no other chip in the row has in this form: by season, the team's points per possession and four factors with him on and off, garbage time left out, each with a percentile.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out; pages were loaded and read as text, not looked at):** `https://cleaningtheglass.com/stats/player/2631` answered "Jamal Murray" and `/stats/player/2631/onoff` his on/off table (efficiency and four factors by season, free; the shooting and play-context versions are for subscribers). The number is the site's own, not the NBA's. The site's search box loads `https://cleaningtheglass.com/stats/ajax/player-autocomplete-list`: JSON, no key, 2,627 entries (2,597 players and the 30 teams), each with `id`, `type` ("player" or "team"), `label` and `value` (the name), `age`, `height`. Names have no accents ("Nikola Jokic", id 1883). Seven names are there twice: Chris Johnson, Chris Wright, Jameer Nelson, Marcus Williams, Mike James, Steven Smith, Tony Mitchell. Not read: whether that list answers a script outside a browser.
+**What:**
+1. Step 1, before any code: a script (beside the other `scripts/sync-*.mjs`) reads that list once and keeps a table of NBA player → the site's number in the repo. A player is matched only when his full name equals one name on the list (accents dropped, periods and case ignored) and only one name matches. A name that is there twice is matched only when the list's `age` settles which one he is; any not sure is left out. Run by hand, never on every build, and never faster than one request every 5 seconds (the site's robots.txt asks for that delay).
+2. Player mode, "Other sites": a chip "Cleaning the Glass" to `https://cleaningtheglass.com/stats/player/<number from the table>/onoff`. Hover: "His team with him on the floor and off it, garbage time left out. The first table is free."
+3. A player not in the table: the chip opens `https://cleaningtheglass.com/stats` and its hover says "search the player there". Never build an address from his name or his NBA id.
+4. A link only: nothing of the site is drawn or read by the app while it is used.
+5. It follows SM-51's row: the name on the chip, words in the hover.
+**Chosen in Claude chat, not yet confirmed by the owner:** the chip opens the on/off page, not the player's first page (season-by-season usage and passing, also free).
+**If step 1 fails:** if the list does not answer the script in step 1, do not copy ids by hand: write `Blocked:` here with the question "the player list only answers a browser; should Claude chat read it in Chrome and commit the table?" and build SM-60 alone.
+**Tests:** unit: a matched player's address (Murray 2631, Jokic 1883); a player not in the table gets the stats page; a name that is there twice and not settled gets the stats page. One `@live` test: Murray's address answers with his name in the title.
+**Estimate:** build ~40 min · suite ~5 min
+
+### SM-60 — "Other sites": the team on Cleaning the Glass
+**In short:** With a team picked, "Other sites" gains a "Cleaning the Glass" chip that opens the team's page: its offense and defense season by season, garbage time left out.
+**Batch:** C
+**Why (owner, 2027-01-02, Claude chat, the deep dive on Cleaning the Glass: "add all these in"; Claude chat called this one marginal):** the team's page gives, free, its point differential, expected wins and four factors on offense and defense for every season, each with its rank.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out; pages were loaded and read as text, not looked at):** `https://cleaningtheglass.com/stats/team/27/team` answered San Antonio's table of every season (free; shooting by location and play context are for subscribers). The site's own team numbers, read off `https://cleaningtheglass.com/stats/teams` (its 30 links, by team name; the pairing with the three-letter codes is Claude chat's): ATL 1, BOS 2, BKN 3, CHA 4, CHI 5, CLE 6, DAL 7, DEN 8, DET 9, GSW 10, HOU 11, IND 12, LAC 13, LAL 14, MEM 15, MIA 16, MIL 17, MIN 18, NOP 19, NYK 20, OKC 21, ORL 22, PHI 23, PHX 24, POR 25, SAC 26, SAS 27, TOR 28, UTA 29, WAS 30. `/stats/team/27` answered "San Antonio" and `/stats/team/8/lineups` answered "Denver"; the other 28 were not opened.
+**What:**
+1. A team picked (Team leaders mode, or a team in the Player box, as in SM-56): a chip "Cleaning the Glass" to `https://cleaningtheglass.com/stats/team/<number>/team`, from the list above.
+2. Hover: "<Team>'s offense and defense by season, garbage time left out. The first table is free."
+3. A team with no number in the list: `https://cleaningtheglass.com/stats/teams`, hover "pick the team there".
+4. It follows SM-51's row.
+**Tests:** unit: the link of a team in the list (SAS 27, DEN 8) and of one not in it.
+**Estimate:** build ~15 min · suite ~5 min
+
+From Claude chat, 2027-01-02 (a deep dive on DARKO, darko.app, read in a browser; the owner's words are in quotes).
+
+### SM-61 — "Other sites": the player on DARKO
+**In short:** "Other sites" gains a "DARKO" chip that opens the player's page on DARKO: how good it thinks he is right now, the stat line it expects from him, and the players most like him.
+**Batch:** C
+**Why (owner, 2027-01-02, Claude chat, the deep dive on DARKO; to the two links Claude chat said it would build: "im fine with whatever u suggest here"):** DARKO (https://www.darko.app, by @kmedved, free, no account) is a projection system: DPM is its forecast of the points per 100 possessions a player adds in his next game, updated every day. A player's page has what no other chip in the row has: a projected box score (per 100 possessions and per game at his projected minutes), the ten most similar player-seasons at his age with what happened to them next, the ten current players most like him, every season since 1996-97, and his contract against what DARKO thinks he is worth. The nbarapm page (SM-57) shows his DARKO number only.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out):** `https://www.darko.app/player/203999` answered "Nikola Jokic" with all of the above and no lock; `/player/1641705` answered Victor Wembanyama. The number is the NBA's own player id, so no table of the site's names is needed. `https://www.darko.app/?q=Jokic` opened the site's leaderboard narrowed to him. The page's sections (Career, Percentiles, Box score, Comps & futures, Season by season, Contract & longevity) are on one page; an address that opens on one section was not read.
+**What:**
+1. Player mode, "Other sites": a chip "DARKO" to `https://www.darko.app/player/<NBA player id>`. Hover: "How good DARKO thinks he is now, the stat line it expects, and players like him."
+2. The id is the NBA's, the same one SM-53's databallr chips use: take it from wherever that item takes it, never from his name.
+3. A player with no NBA id known: the chip opens `https://www.darko.app/?q=<his surname, no accents>` and its hover says "pick the player there".
+4. Not in Team leaders mode and not for a team (the team's page is idea I-12).
+5. A link only: nothing of the site is drawn or read by the app.
+6. It follows SM-51's row: the name on the chip, words in the hover.
+**If the app has no NBA player ids when this is built:** do not make a table by hand: write `Blocked: waits for statmuse-builder SM-53` here.
+**Tests:** unit: a player's address (Jokic 203999); a player with no id gets the leaderboard search. One `@live` test: Jokic's address answers with his name in the title.
+**Estimate:** build ~20 min · suite ~5 min
