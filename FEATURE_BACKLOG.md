@@ -170,3 +170,21 @@ From Claude chat, 2027-01-02 (a deep dive on Cleaning the Glass, cleaningtheglas
 4. It follows SM-51's row.
 **Tests:** unit: the link of a team in the list (SAS 27, DEN 8) and of one not in it.
 **Estimate:** build ~15 min · suite ~5 min
+
+From Claude chat, 2027-01-02 (a deep dive on DARKO, darko.app, read in a browser; the owner's words are in quotes).
+
+### SM-61 — "Other sites": the player on DARKO
+**In short:** "Other sites" gains a "DARKO" chip that opens the player's page on DARKO: how good it thinks he is right now, the stat line it expects from him, and the players most like him.
+**Batch:** C
+**Why (owner, 2027-01-02, Claude chat, the deep dive on DARKO; to the two links Claude chat said it would build: "im fine with whatever u suggest here"):** DARKO (https://www.darko.app, by @kmedved, free, no account) is a projection system: DPM is its forecast of the points per 100 possessions a player adds in his next game, updated every day. A player's page has what no other chip in the row has: a projected box score (per 100 possessions and per game at his projected minutes), the ten most similar player-seasons at his age with what happened to them next, the ten current players most like him, every season since 1996-97, and his contract against what DARKO thinks he is worth. The nbarapm page (SM-57) shows his DARKO number only.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out):** `https://www.darko.app/player/203999` answered "Nikola Jokic" with all of the above and no lock; `/player/1641705` answered Victor Wembanyama. The number is the NBA's own player id, so no table of the site's names is needed. `https://www.darko.app/?q=Jokic` opened the site's leaderboard narrowed to him. The page's sections (Career, Percentiles, Box score, Comps & futures, Season by season, Contract & longevity) are on one page; an address that opens on one section was not read.
+**What:**
+1. Player mode, "Other sites": a chip "DARKO" to `https://www.darko.app/player/<NBA player id>`. Hover: "How good DARKO thinks he is now, the stat line it expects, and players like him."
+2. The id is the NBA's, the same one SM-53's databallr chips use: take it from wherever that item takes it, never from his name.
+3. A player with no NBA id known: the chip opens `https://www.darko.app/?q=<his surname, no accents>` and its hover says "pick the player there".
+4. Not in Team leaders mode and not for a team (the team's page is idea I-12).
+5. A link only: nothing of the site is drawn or read by the app.
+6. It follows SM-51's row: the name on the chip, words in the hover.
+**If the app has no NBA player ids when this is built:** do not make a table by hand: write `Blocked: waits for statmuse-builder SM-53` here.
+**Tests:** unit: a player's address (Jokic 203999); a player with no id gets the leaderboard search. One `@live` test: Jokic's address answers with his name in the title.
+**Estimate:** build ~20 min · suite ~5 min
