@@ -155,9 +155,10 @@
    the two copy buttons, Put on whiteboard, Clear all, Swap players) share
    the lines under it, as many per line as fit. */
 @media (max-width: 640px) {
-  /* Room to spare for "Share, Put on whiteboard, Clear all" on one line. */
+  /* Room to spare for "Share, Put on whiteboard, Clear all" on one line, also
+     where letters are drawn a little wider (Linux). */
   .actions {
-    gap: var(--space-2);
+    gap: var(--space-2) var(--space-1);
   }
 
   /* SM-16: no address line; the Ask button right under it opens that address. */

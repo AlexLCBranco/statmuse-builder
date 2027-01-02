@@ -1,6 +1,6 @@
 # StatMuse Builder — project summary
 
-_Last updated: 2027-01-02, v0.67.0_
+_Last updated: 2027-01-02, v0.67.1_
 
 ## What it is
 

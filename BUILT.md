@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-02
+- Phone: the buttons under the question stay on two lines on every phone (v0.67.1)
+  They sit a little closer together, so a phone with wider letters does not push one to a third line.
 - SM-54 — "Other sites": the league's transactions (v0.67.0)
   A new button, "Transactions", opens Spotrac's list of every trade and signing in the league that is done, newest first.
 - SM-53 — databallr in "Other sites" (v0.66.0)
