@@ -54,6 +54,7 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 **In short:** "Other sites" gains databallr: the player's dashboard and his last games against his season.
 **Batch:** A
 **Why (owner, 2027-01-01, note 11, "incorporate databallr to everything thats relevant lets talk about it really cool website"; in the chat he said "im fine with ur suggestions": links first, its data later as an idea):** databallr (https://databallr.com, free) has tools the owner wants one click away. Read on 2027-01-01: its home page and llms.txt list only tool addresses (`/wowy`, `/StatLineShift`, `/last-games`, `/matchups`, `/dashboard`, `/live`), no address that opens a tool on one player, pair or game. So step 1 of this item is to find out, in a browser, whether a tool's address changes when a player (or pair, or game) is picked. Where it does, the link opens the tool already on him; where it does not, the link opens the tool and its hover text says "pick the player there". Never guess an address pattern.
+**Addresses read in a browser (2027-01-02, Claude chat), so "step 1" is done for these:** player ids are the NBA's; a name is lower case with dashes and no apostrophe (`deaaron-fox`). Stat Line Shift: `https://databallr.com/StatLineShift/<TEAM>/<year>/<year>/<player id>,<teammate id>/regular` (NBA code in capitals, a season by its end year: `NYK/2027/2027/1626157,1628973/regular` is Towns with and without Brunson; the first id is the player whose line is shown; one id alone opens on him, `-` opens on the team). WOWY: `https://databallr.com/wowy?team=NYK&from=2027&to=2027` (on the team; an address with players picked was not read). Last X Games: `https://databallr.com/last-games/<player id>/<first-last>` (always opens on his last 5; `?games=10` was ignored). A player's table: `https://databallr.com/stats/player/<first-last>/<player id>`. Dashboard: no address on one player was read. Matchup Matrix is one player against another, not two teams: `https://databallr.com/matchups/<id>/<first-last>/<id>/<first-last>/<from year>/<to year>`; no address for two teams was found. A day: `https://databallr.com/live/<YYYY-MM-DD>`. A game: `/live/<date>/game/<its own game id>` with `?tab=lineups`, `pre-game`, `play-by-play`, `shots`, `flow`, `team`, and `?beyond=1` for the box score with potential assists: its game ids are not the NBA's (21718407 for SAS at WAS, 2027-01-01), so only the day can be linked.
 **What:**
 1. Two chips in "Other sites": "databallr" (the player's Dashboard; hover: "Percentiles against his peers") and "databallr · last games" (Last X Games; hover: "Last 10 against his season").
 2. They follow SM-51's row: names on the chips, words in the hover.
@@ -71,3 +72,32 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 **Chosen in Claude chat, not yet confirmed by the owner:** the chip's name, its hover text and its place in the row.
 **Tests:** unit: the link of a player, a team and the league is that address.
 **Estimate:** build ~15 min · suite ~5 min
+
+From Claude chat, 2027-01-02 (the owner read databallr with Claude in a browser; his words are in quotes).
+
+### SM-55 — "Potential assists" as a stat, answered on databallr
+**In short:** "Potential assists" can be picked as the stat, and the question then opens the player's last games on databallr, where every game has its potential assists.
+**Batch:** B
+**Why (owner, 2027-01-02: "can the potential assists become a question on statmuse builder"; owner, 2027-01-02, Claude chat, after a night of reading databallr and other sites in a browser: "yeah we gotta incorporate this fucking thing as much as possible", then of the list of links: "im cool with the list u made write it up"):** StatMuse does not know potential assists. databallr's Last X Games shows a player's last 5 games against his earlier ones, and under it a game log with potential assists, touches and time on the ball for every game of the season. Read in a browser: `https://databallr.com/last-games/1628973/jalen-brunson`.
+**What:**
+1. Player mode: the stat chips gain "Potential assists". It is picked alone: picking it unpicks the other stats, and picking another stat unpicks it.
+2. While it is picked the main button reads "Open on databallr ↗" and opens `https://databallr.com/last-games/<NBA player id>/<first-last>` in a new tab. The question's line reads "<player> potential assists, game by game (databallr)".
+3. databallr cannot take the rest of the question (`?games=10` was tried and ignored; it has no opponent, With, Without or back-to-back filter for this). So while it is picked every other filter is greyed out, and one line under the question says: "databallr opens on his last 5 games. Type another number there. The list under it has every game and who it was against." Unpick the stat and every filter is as it was.
+4. A player whose NBA id is not known: the button opens `https://databallr.com/last-games` and its hover says "pick the player there".
+5. Not offered in Team leaders mode.
+6. The "NBA.com · Potential assists" button (SM-8) stays.
+**Tests:** unit: the address of a player; the greyed filters come back unchanged; the stat is never picked with another. e2e (desktop and phone): pick it, the button's text and address. One `@live` test.
+**Estimate:** build ~45 min · suite ~5 min
+
+### SM-56 — "Other sites": databallr's with and without
+**In short:** "Other sites" gains two databallr chips: a player's numbers with and without a teammate, and a team's lineups with and without its players.
+**Batch:** B
+**Why (owner, 2027-01-02, Claude chat, after a night of reading databallr and other sites in a browser: "yeah we gotta incorporate this fucking thing as much as possible", then of the list of links: "im cool with the list u made write it up"; in chat: "that corner is really really connected with my corner"):** StatMuse's "without" counts only the games a teammate missed. databallr counts every minute the two were not on the floor together, so the sample is bigger and it works when nobody missed a game.
+**What:**
+1. Player mode: a chip "databallr · with / without". With exactly one player in Without or With: `https://databallr.com/StatLineShift/<TEAM>/<year>/<year>/<player id>,<that player's id>/regular` (the season picked, by its end year; this season when none is). Hover: "His numbers with and without <name>, by minutes together". With none picked: the same address with his id alone, hover "pick a teammate there". With more than one: only a pair's address was read; step 1 reads in a browser whether more ids can follow with commas (the page takes up to four teammates), and if that is not sure the first one is used and the hover says "add the others there".
+2. A team picked (Team leaders mode, or a team in the Player box): a chip "databallr · WOWY" to `https://databallr.com/wowy?team=<TEAM>&from=<year>&to=<year>`. Hover: "This team with and without any of its players. Pick them there."
+3. A player or team whose id or code is not sure: the tool itself (`/StatLineShift`, `/wowy`) and the hover says "pick the player there".
+4. They follow SM-51's row: names on the chips, words in the hover.
+**Tests:** unit: each address (one teammate, none, a team, an unknown player).
+**Estimate:** build ~30 min · suite ~5 min
+
